@@ -62,84 +62,116 @@ const orderDetail=async(req,res)=>{
 
 const cancelOrder = async (req, res) => {
   try {
-
     const order = await Order.findOne({
       _id: req.params.id,
       userId: req.session.user
-    })
+    });
 
     if (!order) {
-      return res.json({ success:false, message:"Order not found" })
+      return res.json({ success:false, message:"Order not found" });
     }
 
-    if (["Cancelled","Delivered","Returned"].includes(order.address.status)) {
-      return res.json({ success:false, message:"Order cannot be cancelled" })
+    if (["Cancelled","Delivered","Returned"].includes(order.status)) {
+      return res.json({ success:false, message:"Order cannot be cancelled" });
     }
 
-    order.address.cancelReason = req.body.reason || ""
+    order.cancelReason = req.body.reason || "";
+    order.status = "Cancelled";
 
-    order.address.status = "Cancelled"
+    let refundAmount = 0;
 
-    // restore stock
+    // restore stock for all active items
     for (let item of order.items) {
-      await Product.findByIdAndUpdate(
-        item.productId,
-        { $inc: { quantity: item.quantity } }
-      )
+      if (item.status !== "Cancelled") {
+        await Product.findByIdAndUpdate(
+          item.productId,
+          { $inc: { quantity: item.quantity } }
+        );
+        refundAmount += (item.price * item.quantity);
+        item.status = "Cancelled";
+      }
     }
 
-    await order.save()
+    // Process refund if online payment (not COD)
+    if (order.paymentMethod && order.paymentMethod.toLowerCase() !== "cod") {
+      const totalRefund = order.totalAmount || (refundAmount * 1.05 + 50);
+      const User = require("../../models/userSchema");
+      const user = await User.findById(order.userId);
+      if (user) {
+        user.wallet = (user.wallet || 0) + totalRefund;
+        await user.save();
+      }
+    }
+
+    await order.save();
 
     res.json({
       success:true,
       message:"Order cancelled successfully"
-    })
+    });
 
   } catch (error) {
-    console.log(error)
-    res.json({ success:false })
+    console.log("Cancel order error:", error);
+    res.json({ success:false, message: "Something went wrong" });
   }
-}
+};
 
 
 const cancelItem=async(req,res)=>{
-try {
-    const{itemId}=req.body
+  try {
+    const{itemId}=req.body;
     if(!itemId){
-        return res.json({success:false,message:"Item ID required"})
+      return res.json({success:false,message:"Item ID required"});
     }
     const order=await Order.findOne({
-        _id:req.params.id,
-        userId:req.session.user
-    })
+      _id:req.params.id,
+      userId:req.session.user
+    });
     if(!order){
-        return res.json({success:false,message:"order not found"})
+      return res.json({success:false,message:"Order not found"});
     }
-    if(["Cancelled","Delivered","Returned"].includes(order.address?.status)){
-        return res.json({success:false,message:"order cannot be modified"})
+    if(["Cancelled","Delivered","Returned"].includes(order.status)){
+      return res.json({success:false,message:"Order cannot be modified"});
     }
-    const itemIndex=order.items.findIndex(i=>i._id.toString()===itemId)
-if(itemIndex===-1){
-    return res.json({success:false,message:"Item not found"})
-}
-const item=order.items[itemIndex]
-await Product.findByIdAndUpdate(item.productId,{
-    $inc:{quantity:item.quantity
+    const itemIndex=order.items.findIndex(i=>i._id.toString()===itemId);
+    if(itemIndex===-1){
+      return res.json({success:false,message:"Item not found"});
     }
-})
-  order.items.splice(itemIndex, 1);
+    const item=order.items[itemIndex];
+    if (item.status === "Cancelled") {
+      return res.json({success:false,message:"Item is already cancelled"});
+    }
 
-    order.subtotal = order.items.reduce(
+    await Product.findByIdAndUpdate(item.productId,{
+      $inc:{quantity:item.quantity}
+    });
+
+    // Mark status as Cancelled instead of splicing (Flipkart style)
+    item.status = "Cancelled";
+
+    // Recalculate order totals
+    const activeItems = order.items.filter(i => i.status !== "Cancelled");
+    order.subtotal = activeItems.reduce(
       (sum, i) => sum + i.price * i.quantity,
       0
     );
 
-     order.tax = Math.round(order.subtotal * 0.05);
-    order.totalAmount =
-      order.subtotal + order.deliveryCharge + order.tax;
+    order.tax = Math.round(order.subtotal * 0.05);
+    order.totalAmount = order.subtotal + order.deliveryCharge + order.tax;
 
-    if (order.items.length === 0) {
-      order.address.status = "Cancelled";
+    if (activeItems.length === 0) {
+      order.status = "Cancelled";
+    }
+
+    // Process refund if online payment (not COD)
+    if (order.paymentMethod && order.paymentMethod.toLowerCase() !== "cod") {
+      const itemRefund = (item.price * item.quantity) * 1.05; // including 5% tax
+      const User = require("../../models/userSchema");
+      const user = await User.findById(order.userId);
+      if (user) {
+        user.wallet = (user.wallet || 0) + itemRefund;
+        await user.save();
+      }
     }
 
     await order.save();
@@ -148,8 +180,8 @@ await Product.findByIdAndUpdate(item.productId,{
       success: true,
       message: "Item cancelled successfully"
     });
-} catch (error) {
-     console.error("Cancel item error:", error);
+  } catch (error) {
+    console.error("Cancel item error:", error);
     return res.json({
       success: false,
       message: "Something went wrong"
@@ -162,8 +194,13 @@ const returnOrder = async (req, res) => {
         const order = await Order.findOne({ _id: req.params.id, userId: req.session.user });
 
         // Only Delivered orders can be returned
-        if (!order || order.address?.status !== "Delivered") {
+        if (!order || order.status !== "Delivered") {
             return res.json({ success: false, message: "Only delivered orders can be returned" });
+        }
+
+        // Prevent duplicate return requests
+        if (order.returnStatus && order.returnStatus !== "None" && order.returnStatus !== "Rejected") {
+            return res.json({ success: false, message: "A return request already exists for this order" });
         }
 
         // Reason is mandatory
@@ -171,9 +208,10 @@ const returnOrder = async (req, res) => {
             return res.json({ success: false, message: "Please provide a return reason" });
         }
 
-        // Save reason and set status to "Return Requested" — admin must approve
-        order.address.returnReason = req.body.reason.trim();
-        order.address.status = "Return Requested";
+        // Save reason and set returnStatus to "Requested" — admin must approve
+        order.returnStatus = "Requested";
+        order.returnReason = req.body.reason.trim();
+        order.returnRequestedAt = new Date();
 
         await order.save();
         res.json({ success: true, message: "Return request submitted. Awaiting admin approval." });
@@ -193,101 +231,147 @@ const downloadInvoice = async (req, res) => {
 
     if (!order) return res.redirect("/orders?error=notfound");
 
-
     const subtotal = order.items.reduce((sum, item) => sum + (item.price * item.quantity), 0);
-    const delivery = 50
-    const tax      = order.tax           || order.address?.tax            || 0;
-    const total    = subtotal+delivery
+    const delivery = order.deliveryCharge || 50;
+    const tax      = order.tax || 0;
+    const total    = order.totalAmount || (subtotal + delivery + tax);
 
-    const orderStatus  = order.address?.status  || order.status  || "Pending";
-    const paymentMethod = order.paymentMethod   || "COD";
+    const orderStatus  = order.status || "Pending";
+    const paymentMethod = order.paymentMethod || "COD";
 
     res.setHeader("Content-Type", "application/pdf");
-    res.setHeader(
-      "Content-Disposition",
-      `attachment; filename=invoice_${order.orderID}.pdf`
-    );
+    res.setHeader("Content-Disposition", `attachment; filename=Invoice_${order.orderID}.pdf`);
 
-    const doc = new PDFDocument({ margin: 40 });
+    const doc = new PDFDocument({ margin: 50, size: 'A4' });
     doc.pipe(res);
 
+    // Document styling variables
+    const primaryColor = '#1a1a2e';
+    const secondaryColor = '#8c8c8c';
+    const tableHeaderBg = '#f3f4f6';
+    const borderColor = '#e5e7eb';
 
-    doc
-      .fontSize(22)
-      .text("My Store", 50, 40)
-      .fontSize(10)
-      .text("Kerala, India")
-      .text("support@mystore.com");
+    // --- Header Section ---
+    doc.fillColor(primaryColor)
+       .fontSize(28)
+       .font('Helvetica-Bold')
+       .text("Male Fashion", 50, 50);
 
-    doc.fontSize(18).text("INVOICE", 450, 40);
+    doc.fillColor(secondaryColor)
+       .fontSize(10)
+       .font('Helvetica')
+       .text("Premium Menswear Label", 50, 85)
+       .text("Kerala, India")
+       .text("support@malefashion.com");
 
-    doc
-      .fontSize(10)
-      .text(`Invoice No: ${order.orderID}`, 450, 70)
-      .text(`Date: ${new Date(order.createdAt).toLocaleDateString()}`, 450, 150);
+    // "INVOICE" Title
+    doc.fillColor(primaryColor)
+       .fontSize(24)
+       .font('Helvetica-Bold')
+       .text("INVOICE", 50, 50, { align: "right" });
 
-    doc.moveDown(3);
+    doc.fillColor(secondaryColor)
+       .fontSize(10)
+       .font('Helvetica')
+       .text(`Invoice No: ${order.orderID}`, 50, 85, { align: "right" })
+       .text(`Date: ${new Date(order.createdAt).toLocaleDateString()}`, { align: "right" })
+       .text(`Payment: ${paymentMethod}`, { align: "right" });
 
-    doc.fontSize(12).text("Bill To:", 50, 130);
-    doc
-      .fontSize(10)
-      .text(order.address?.name  || "Customer", 50, 145)
-      .text(order.address?.phone || "",          50, 160)
-      .text(order.address?.city  || "",          50, 175);
+    // Header Divider
+    doc.moveTo(50, 130).lineTo(545, 130).strokeColor(borderColor).lineWidth(1).stroke();
 
+    // --- Bill To Section ---
+    doc.fillColor(primaryColor)
+       .fontSize(12)
+       .font('Helvetica-Bold')
+       .text("Bill To:", 50, 150);
 
-    const tableTop = 220;
-    doc
-      .fontSize(11)
-      .text("Product", 50,  tableTop)
-      .text("Qty",     300, tableTop)
-      .text("Price",   350, tableTop)
-      .text("Total",   450, tableTop);
+    doc.fillColor(secondaryColor)
+       .fontSize(10)
+       .font('Helvetica')
+       .text(order.address?.name || "Customer", 50, 170)
+       .text(order.address?.address_line || "", 50, 185)
+       .text(`${order.address?.city || ""}, ${order.address?.state || ""} - ${order.address?.pincode || ""}`, 50, 200)
+       .text(`Phone: ${order.address?.phone || "N/A"}`, 50, 215);
 
-    doc.moveTo(50, tableTop + 15).lineTo(550, tableTop + 15).stroke();
+    // --- Order Details Section ---
+    doc.fillColor(primaryColor)
+       .fontSize(12)
+       .font('Helvetica-Bold')
+       .text("Order Information:", 350, 150);
 
+    doc.fillColor(secondaryColor)
+       .fontSize(10)
+       .font('Helvetica')
+       .text(`Order ID: ${order.orderID}`, 350, 170)
+       .text(`Status: ${orderStatus}`, 350, 185);
 
-    let position = tableTop + 30;
+    // --- Table Header ---
+    const tableTop = 270;
+    
+    // Table Header Background
+    doc.rect(50, tableTop - 10, 495, 30).fillColor(tableHeaderBg).fill();
 
-    order.items.forEach(item => {
+    doc.fillColor(primaryColor)
+       .fontSize(10)
+       .font('Helvetica-Bold')
+       .text("Item Details", 60, tableTop)
+       .text("Qty", 300, tableTop, { width: 50, align: "center" })
+       .text("Unit Price", 380, tableTop, { width: 70, align: "right" })
+       .text("Amount", 460, tableTop, { width: 70, align: "right" });
+
+    let position = tableTop + 35;
+
+    // --- Table Items ---
+    doc.font('Helvetica');
+    order.items.forEach((item, i) => {
       const product = item.productId;
-      doc
-        .fontSize(10)
-        .text(product?.productName || "Product",       50,  position)
-        .text(item.quantity.toString(),                300, position)
-        .text(`Rs.${item.price}`,                      350, position)
-        .text(`Rs.${item.price * item.quantity}`,      450, position);
-      position += 25;
+      const amount = item.price * item.quantity;
+      
+      const y = position + (i * 30);
+      
+      doc.fillColor(secondaryColor)
+         .text(product?.productName || "Product", 60, y, { width: 230 })
+         .text(item.quantity.toString(), 300, y, { width: 50, align: "center" })
+         .text(`Rs. ${item.price.toLocaleString("en-IN")}`, 380, y, { width: 70, align: "right" })
+         .text(`Rs. ${amount.toLocaleString("en-IN")}`, 460, y, { width: 70, align: "right" });
+
+      // Item divider
+      doc.moveTo(50, y + 20).lineTo(545, y + 20).strokeColor(borderColor).lineWidth(0.5).stroke();
     });
 
+    // --- Totals Section ---
+    const totalsTop = position + (order.items.length * 30) + 15;
 
-    const totalsTop = position + 20;
+    doc.fillColor(primaryColor)
+       .font('Helvetica')
+       .text("Subtotal:", 380, totalsTop, { width: 70, align: "right" })
+       .text(`Rs. ${subtotal.toLocaleString("en-IN")}`, 460, totalsTop, { width: 70, align: "right" });
 
-    doc.moveTo(350, totalsTop - 10).lineTo(550, totalsTop - 10).stroke();
+    doc.text("Tax:", 380, totalsTop + 20, { width: 70, align: "right" })
+       .text(`Rs. ${tax.toLocaleString("en-IN")}`, 460, totalsTop + 20, { width: 70, align: "right" });
 
-    doc
-      .fontSize(11)
-      .text(`Subtotal: Rs.${subtotal}`,  350, totalsTop)
-      .text(`Delivery: Rs.${delivery}`,  350, totalsTop + 20)
-      .text(`Tax:      Rs.${tax}`,       350, totalsTop + 40);
+    doc.text("Delivery:", 380, totalsTop + 40, { width: 70, align: "right" })
+       .text(`Rs. ${delivery.toLocaleString("en-IN")}`, 460, totalsTop + 40, { width: 70, align: "right" });
 
-    doc
-      .fontSize(13)
-      .text(`Total: Rs.${total}`, 350, totalsTop + 70);
+    // Total Background and Text
+    doc.rect(370, totalsTop + 65, 175, 30).fillColor(primaryColor).fill();
 
+    doc.fillColor('#ffffff')
+       .font('Helvetica-Bold')
+       .text("Total:", 380, totalsTop + 73, { width: 70, align: "right" })
+       .text(`Rs. ${total.toLocaleString("en-IN")}`, 460, totalsTop + 73, { width: 70, align: "right" });
 
-    doc
-      .fontSize(10)
-      .text(`Order Status:   ${orderStatus}`,   50, totalsTop + 20)  
-      .text(`Payment Method: ${paymentMethod}`, 50, totalsTop + 40); 
-
-
-    doc
-      .fontSize(10)
-      .text("Thank you for your purchase!", 50, 720, {
-        align: "center",
-        width: 500
-      });
+    // --- Footer ---
+    const pageBottom = doc.page.height - 100;
+    
+    doc.moveTo(50, pageBottom - 20).lineTo(545, pageBottom - 20).strokeColor(borderColor).lineWidth(1).stroke();
+    
+    doc.fillColor(secondaryColor)
+       .font('Helvetica')
+       .fontSize(10)
+       .text("Thank you for shopping with Male Fashion!", 50, pageBottom, { align: "center", width: 495 })
+       .text("If you have any questions about this invoice, please contact support@malefashion.com", 50, pageBottom + 15, { align: "center", width: 495 });
 
     doc.end();
 
@@ -335,4 +419,43 @@ const selectedAddress = req.session.address
         })
     }
 }
-module.exports={listOrder,placeOrder,orderSuccess,cancelOrder,orderDetail,cancelItem,returnOrder,downloadInvoice}
+const requestReturn=async(req,res)=>{
+  const orderId=req.params.id
+  await Order.findByIdAndUpdate(orderId,{returnStatus:"Requested",returnReason:req.body.reason})
+  res.redirect("/orders")
+}
+
+const returnItem = async (req, res) => {
+    try {
+        const { itemId, reason } = req.body;
+        const order = await Order.findOne({ _id: req.params.id, userId: req.session.user });
+
+        if (!order || order.status !== "Delivered") {
+            return res.json({ success: false, message: "Only delivered orders can have items returned" });
+        }
+
+        const item = order.items.id(itemId);
+        if (!item) {
+            return res.json({ success: false, message: "Item not found" });
+        }
+
+        if (item.returnStatus && item.returnStatus !== "None" && item.returnStatus !== "Rejected") {
+            return res.json({ success: false, message: "A return request already exists for this item" });
+        }
+
+        if (!reason || !reason.trim()) {
+            return res.json({ success: false, message: "Please provide a return reason" });
+        }
+
+        item.returnStatus = "Requested";
+        item.returnReason = reason.trim();
+        await order.save();
+
+        res.json({ success: true, message: "Return request submitted. Awaiting admin approval." });
+    } catch (error) {
+        console.error("Return item error", error);
+        res.json({ success: false, message: "Something went wrong" });
+    }
+}
+
+module.exports={listOrder,placeOrder,orderSuccess,cancelOrder,orderDetail,cancelItem,returnOrder,downloadInvoice,requestReturn,returnItem}

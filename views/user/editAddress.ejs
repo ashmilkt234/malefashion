@@ -3,166 +3,290 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Edit Address</title>
+  <title>Edit Address | Dashboard</title>
+  
+  <!-- Google Fonts & Icons -->
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
   <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+  
+  <!-- Site Styles -->
+  <link rel="stylesheet" href="/css/bootstrap.min.css">
+  <link rel="stylesheet" href="/css/style.css">
+  <link rel="stylesheet" href="/css/userprofile.css">
+  <link rel="shortcut icon" href="/img/hero/cr.jpg">
+
   <style>
+    :root {
+      --primary-bg: #f8fafc;
+      --section-bg: #ffffff;
+      --accent-color: #000;
+      --text-dark: #1e293b;
+      --text-light: #64748b;
+      --border-color: #e2e8f0;
+      --shadow-sm: 0 1px 3px rgba(0,0,0,0.1);
+      --section-radius: 12px;
+    }
+
     body {
-      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-      background-color: #f4f7fa;
-      margin: 0;
-      padding: 20px;
-    }
-
-    .address-form {
-      max-width: 700px;
-      margin: 40px auto;
-      background: #ffffff;
-      padding: 30px;
-      border-radius: 12px;
-      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
-    }
-
-    .form-row {
-      display: flex;
-      gap: 20px;
-      margin-bottom: 20px;
-    }
-
-    .form-group {
-      flex: 1;
+      background-color: var(--primary-bg);
+      color: var(--text-dark);
+      font-family: 'Inter', sans-serif;
       display: flex;
       flex-direction: column;
+      min-height: 100vh;
     }
 
-    label {
-      font-weight: 600;
-      margin-bottom: 8px;
-      color: #333;
-      font-size: 14px;
+    .page-wrapper {
+      display: flex;
+      flex-direction: row;
+      min-height: calc(100vh - 70px);
+      width: 100%;
+      background: var(--primary-bg);
     }
 
-    input[type="text"],
-    textarea {
-      padding: 12px 14px;
-      border: 1px solid #d0d7e2;
-      border-radius: 8px;
-      font-size: 15px;
-      background-color: #fafbfc;
-      transition: border-color 0.2s, box-shadow 0.2s;
+    .main-content {
+      flex: 1;
+      min-width: 0;
+      padding: 40px;
+      max-width: 860px;
     }
 
-    input[type="text"]:focus,
-    textarea:focus {
-      outline: none;
-      border-color: #007bff;
-      box-shadow: 0 0 0 3px rgba(0, 123, 255, 0.15);
-      background-color: #ffffff;
-    }
-
-    textarea {
-      min-height: 100px;
-      resize: vertical;
-    }
-
-    button {
-      background-color: #007bff;
-      color: white;
-      padding: 12px 28px;
-      font-size: 16px;
-      font-weight: 600;
-      border: none;
-      border-radius: 8px;
-      cursor: pointer;
-      transition: background-color 0.3s;
-      margin-top: 10px;
-    }
-
-    button:hover {
-      background-color: #0056b3;
-    }
-
-    button:active {
-      transform: translateY(1px);
-    }
-
-    /* Responsive: stack columns on smaller screens */
     @media (max-width: 768px) {
-      .form-row {
+      .page-wrapper {
         flex-direction: column;
-        gap: 0;
       }
-      
-      .address-form {
-        padding: 20px;
-        margin: 20px auto;
+      .main-content {
+        padding: 20px 15px;
+        max-width: 100%;
       }
+    }
+
+    .form-container {
+      background: var(--section-bg);
+      padding: 40px;
+      border-radius: var(--section-radius);
+      box-shadow: var(--shadow-sm);
+      border: 1px solid var(--border-color);
+    }
+
+    .section-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 25px;
+      padding-bottom: 15px;
+      border-bottom: 1px solid var(--border-color);
+    }
+
+    .section-title {
+      font-size: 18px;
+      font-weight: 700;
+      color: var(--text-dark);
+      margin: 0;
+    }
+
+    .form-group label {
+      font-weight: 600;
+      font-size: 13px;
+      margin-bottom: 8px;
+      display: block;
+    }
+
+    .form-control-modern {
+      border-radius: 8px;
+      padding: 12px 15px;
+      border: 1px solid var(--border-color);
+      width: 100%;
+    }
+
+    .form-control-modern:focus {
+      border-color: #000;
+      outline: none;
+      box-shadow: 0 0 0 3px rgba(0,0,0,0.05);
+    }
+
+    .btn-update {
+      background: #000;
+      color: #fff;
+      padding: 14px;
+      border-radius: 8px;
+      font-weight: 700;
+      border: none;
+      width: 100%;
+      margin-top: 20px;
+      transition: all 0.2s;
+    }
+
+    .btn-update:hover {
+      background: #1a1a1a;
+      transform: translateY(-1px);
+    }
+
+    .back-btn {
+      color: var(--text-light);
+      text-decoration: none;
+      font-size: 14px;
+      font-weight: 500;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .back-btn:hover {
+      color: var(--text-dark);
+    }
+
+    .error-text {
+      font-size: 11px;
+      color: #ef4444;
+      margin-top: 4px;
+      display: block;
+      font-weight: 500;
+      min-height: 15px;
+    }
+
+    footer {
+      flex-shrink: 0;
     }
   </style>
 </head>
 <body>
 
-  <form action="/address/edit/<%= address._id %>" method="POST" class="address-form">
+  <!-- ✅ HEADER -->
+  <%- include('../partials/user/header', { hideHeaderTop: true }) %>
 
-    <div class="form-row">
-      <div class="form-group">
-        <label>First Name</label>
-        <input type="text" name="first_name" value="<%= address.name.split(' ')[0] %>">
+  <div class="page-wrapper">
+    <!-- ✅ TOP NAV -->
+    <%- include('../partials/user/profile-sidebar-header', { activePage: 'address' }) %>
+
+    <main class="main-content">
+      <div class="form-container">
+        <div class="section-header">
+          <h2 class="section-title">Edit Address</h2>
+          <a href="/address" class="back-btn">
+             <i class="fas fa-arrow-left"></i> Cancel
+          </a>
+        </div>
+
+        <form action="/address/edit/<%= address._id %>" method="POST" class="row g-3" id="editAddressForm">
+          <div class="col-md-6">
+            <label class="form-label">First Name *</label>
+            <input type="text" name="first_name" id="first_name" class="form-control-modern" 
+                   value="<%= address.name.split(' ')[0] %>">
+            <small class="error-text" id="first_name_err"></small>
+          </div>
+          <div class="col-md-6">
+            <label class="form-label">Last Name *</label>
+            <input type="text" name="last_name" id="last_name" class="form-control-modern" 
+                   value="<%= address.name.split(' ')[1] || '' %>">
+            <small class="error-text" id="last_name_err"></small>
+          </div>
+          <div class="col-md-12">
+            <label class="form-label">Phone Number *</label>
+            <input type="tel" name="phone" id="phone" class="form-control-modern" 
+                   value="<%= address.phone %>" maxlength="10">
+            <small class="error-text" id="phone_err"></small>
+          </div>
+          <div class="col-md-6">
+            <label class="form-label">Pincode *</label>
+            <input type="text" name="pincode" id="pincode" class="form-control-modern" 
+                   value="<%= address.pincode %>" maxlength="6">
+            <small class="error-text" id="pincode_err"></small>
+          </div>
+          <div class="col-md-6">
+            <label class="form-label">Country *</label>
+            <input type="text" name="country" id="country" class="form-control-modern" 
+                   value="<%= address.country %>">
+            <small class="error-text" id="country_err"></small>
+          </div>
+          <div class="col-12">
+            <label class="form-label">Address (Area and Street) *</label>
+            <textarea name="address_line" id="address_line" class="form-control-modern" rows="3"><%= address.address_line %></textarea>
+            <small class="error-text" id="address_line_err"></small>
+          </div>
+          <div class="col-md-4">
+            <label class="form-label">City *</label>
+            <input type="text" name="city" id="city" class="form-control-modern" value="<%= address.city %>">
+            <small class="error-text" id="city_err"></small>
+          </div>
+          <div class="col-md-4">
+            <label class="form-label">District *</label>
+            <input type="text" name="district" id="district" class="form-control-modern" value="<%= address.district %>">
+            <small class="error-text" id="district_err"></small>
+          </div>
+          <div class="col-md-4">
+            <label class="form-label">State *</label>
+            <input type="text" name="state" id="state" class="form-control-modern" value="<%= address.state %>">
+            <small class="error-text" id="state_err"></small>
+          </div>
+          <div class="col-md-6">
+            <label class="form-label">Landmark</label>
+            <input type="text" name="landmark" class="form-control-modern" value="<%= address.landmark %>">
+          </div>
+          <div class="col-md-6">
+            <label class="form-label">Alternate Phone *</label>
+            <input type="tel" name="alternate_phone" id="alternate_phone" class="form-control-modern" 
+                   value="<%= address.alternate_phone %>" maxlength="10">
+            <small class="error-text" id="alternate_phone_err"></small>
+          </div>
+          <div class="col-12">
+            <button type="submit" class="btn-update">Update Address</button>
+          </div>
+        </form>
       </div>
+    </main>
+  </div>
 
-      <div class="form-group">
-        <label>Last Name</label>
-        <input type="text" name="last_name" value="<%= address.name.split(' ')[1] || '' %>">
-      </div>
-    </div>
+  <!-- ✅ FOOTER -->
+  <%- include('../partials/user/footer') %>
 
-    <div class="form-group">
-      <label>Phone</label>
-      <input type="text" name="phone" value="<%= address.phone %>">
-    </div>
+  <script>
+    document.getElementById('editAddressForm').addEventListener('submit', function(e) {
+      let isValid = true;
+      const fields = ['first_name', 'last_name', 'phone', 'pincode', 'country', 'address_line', 'city', 'district', 'state', 'alternate_phone'];
+      
+      // Clear previous errors
+      document.querySelectorAll('.error-text').forEach(el => el.textContent = '');
 
-    <div class="form-group">
-      <label>Address</label>
-      <textarea name="address_line"><%= address.address_line %></textarea>
-    </div>
+      fields.forEach(field => {
+        const input = document.getElementById(field);
+        if (!input) return;
+        const value = input.value.trim();
+        const errEl = document.getElementById(field + '_err');
 
-    <div class="form-row">
-      <div class="form-group">
-        <label>Landmark</label>
-        <input type="text" name="landmark" value="<%= address.landmark %>">
-      </div>
+        if (!value) {
+          errEl.textContent = 'This field is required';
+          isValid = false;
+        } else {
+          if ((field === 'phone' || field === 'alternate_phone') && !/^\d{10}$/.test(value)) {
+            errEl.textContent = 'Enter a valid 10-digit phone number';
+            isValid = false;
+          }
+          if (field === 'pincode' && !/^\d{6}$/.test(value)) {
+            errEl.textContent = 'Enter a valid 6-digit pincode';
+            isValid = false;
+          }
+        }
+      });
 
-      <div class="form-group">
-        <label>City</label>
-        <input type="text" name="city" value="<%= address.city %>">
-      </div>
-    </div>
+      if (!isValid) {
+        e.preventDefault();
+      }
+    });
 
-    <div class="form-row">
-      <div class="form-group">
-        <label>District</label>
-        <input type="text" name="district" value="<%= address.district %>">
-      </div>
+    // Pincode constraint: only numbers, max 6
+    document.getElementById('pincode').addEventListener('input', function(e) {
+      this.value = this.value.replace(/[^0-9]/g, '').slice(0, 6);
+    });
 
-      <div class="form-group">
-        <label>State</label>
-        <input type="text" name="state" value="<%= address.state %>">
-      </div>
-    </div>
-
-    <div class="form-row">
-      <div class="form-group">
-        <label>Pincode</label>
-        <input type="text" name="pincode" value="<%= address.pincode %>">
-      </div>
-
-      <div class="form-group">
-        <label>Country</label>
-        <input type="text" name="country" value="<%= address.country %>">
-      </div>
-    </div>
-
-    <button type="submit">Update Address</button>
-  </form>
+    // Phone constraints: only numbers, max 10
+    ['phone', 'alternate_phone'].forEach(id => {
+      document.getElementById(id).addEventListener('input', function(e) {
+        this.value = this.value.replace(/[^0-9]/g, '').slice(0, 10);
+      });
+    });
+  </script>
 
 </body>
 </html>

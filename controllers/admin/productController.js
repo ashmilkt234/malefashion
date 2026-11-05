@@ -101,6 +101,11 @@ const getAllProducts = async (req, res) => {
     const page = parseInt(req.query.page) || 1;
     const limit = 4;
        const query = {};
+       if(search){
+        query.productName={
+          $regex:search,$options:"i"
+        }
+       }
 // 
     // Find products by name
     const productData = await Product.find(query)
@@ -343,7 +348,11 @@ const updatestock=async(req,res)=>{
     if(!product){
       return res.status(404).json({ success: false, message: "Product not found" });
     }
-    return res.status(404).json({ success: false, message: "Product not found" });
+return res.status(200).json({ 
+  success: true, 
+  message: "Stock updated", 
+  product 
+});
   } catch (error) {
     console.error(error);
     res.status(500).json({ success: false, message: "Server error" });

@@ -1,3 +1,15 @@
+<%- include('../partials/admin/header') %>
+
+<link rel="stylesheet" href="/css/dashboard.css">
+<link rel="stylesheet" href="/css/orderadmin.css">
+
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+ <script src="https://cdnjs.cloudflare.com/ajax/libs/sweetalert/2.1.2/sweetalert.min.js"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <link rel="stylesheet" href="/css/product.css">
+<link rel="stylesheet" href="/css/dashboard.css">
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
 
@@ -334,7 +346,13 @@ async function adjustStock(productId, action) {
       // ✅ Update stock display
       document.getElementById(`stock-${productId}`).value = data.stock;
 
-      // ✅ Add to history list
+      // ✅ Update row UI
+      updateRowStatus(productId, data.stock);
+
+      // ✅ Update top stats
+      updateStats();
+
+      // ✅ Add history
       const historyList = document.getElementById('historyList');
       const time = new Date().toLocaleTimeString();
       const productName = document.querySelector(`#row-${productId} .product-name`).textContent;
@@ -343,16 +361,13 @@ async function adjustStock(productId, action) {
       item.className = 'history-item';
       item.innerHTML = `
         <div class="h-name">${productName}</div>
-        <div class="h-action">Admin Overwrite</div>
+        <div class="h-action">${action === 'inc' ? 'Stock Increased' : 'Stock Decreased'}</div>
         <div class="h-time">${time}</div>
       `;
       historyList.prepend(item);
 
-      // ✅ Update status and alert badge without reload
-      updateRowStatus(productId, data.stock);
-
     } else {
-      Swal.fire({ icon: 'error', title: 'Failed', text: data.message || 'Could not update stock' });
+      Swal.fire({ icon: 'error', title: 'Failed', text: data.message });
     }
 
   } catch (err) {
@@ -363,27 +378,53 @@ async function adjustStock(productId, action) {
 function updateRowStatus(productId, stock) {
   const row = document.getElementById(`row-${productId}`);
   const statusEl = row.querySelector('.stock-status');
-  const badgeEl  = row.querySelector('.alert-badge');
+  let badgeEl  = row.querySelector('.alert-badge');
+  const productCell = row.querySelector('td:first-child');
 
-  // Update status text
+  // Remove badge if exists
+  if (badgeEl) badgeEl.remove();
+
+  // Create new badge
   if (stock === 0) {
     statusEl.className = 'stock-status out';
     statusEl.innerHTML = 'Out of<br>Stock';
-    if (badgeEl) {
-      badgeEl.className = 'alert-badge critical';
-      badgeEl.textContent = '⚠ CRITICAL: OUT OF STOCK. IMMEDIATE REPLENISHMENT REQUIRED.';
-    }
+
+    badgeEl = document.createElement('span');
+    badgeEl.className = 'alert-badge critical';
+    badgeEl.textContent = '⚠ CRITICAL: OUT OF STOCK. IMMEDIATE REPLENISHMENT REQUIRED.';
+    productCell.appendChild(badgeEl);
+
   } else if (stock <= 5) {
     statusEl.className = 'stock-status low';
     statusEl.textContent = 'Low Stock';
-    if (badgeEl) {
-      badgeEl.className = 'alert-badge low';
-      badgeEl.textContent = '⚠ LOW STOCK WARNING';
-    }
+
+    badgeEl = document.createElement('span');
+    badgeEl.className = 'alert-badge low';
+    badgeEl.textContent = '⚠ LOW STOCK WARNING';
+    productCell.appendChild(badgeEl);
+
   } else {
     statusEl.className = 'stock-status ok';
     statusEl.textContent = 'In Stock';
-    if (badgeEl) badgeEl.remove();
   }
+}
+
+function updateStats() {
+  const rows = document.querySelectorAll('#inventoryBody tr');
+
+  let total = rows.length;
+  let low = 0;
+  let out = 0;
+
+  rows.forEach(row => {
+    const qty = parseInt(row.querySelector('.qty-display').value);
+
+    if (qty === 0) out++;
+    else if (qty <= 5) low++;
+  });
+
+  document.querySelector('.stat-card:nth-child(1) .value').textContent = total;
+  document.querySelector('.stat-card:nth-child(2) .value').textContent = low;
+  document.querySelector('.stat-card:nth-child(3) .value').textContent = out;
 }
 </script>

@@ -227,3 +227,42 @@
     text-align: left;
   }
 }
+
+@media (max-width: 768px) {
+  .cart-wrapper {
+    padding: 20px 16px;
+    gap: 24px;
+  }
+
+  .cart-left h2 {
+    font-size: 22px;
+  }
+
+  .cart-card {
+    padding: 16px;
+    gap: 12px;
+  }
+
+  .cart-details h4 {
+    font-size: 15px;
+  }
+
+  .cart-details p {
+    font-size: 13px;
+  }
+}
+
+@media (max-width: 480px) {
+  .cart-wrapper {
+    padding: 12px 10px;
+  }
+
+  .cart-image img {
+    width: 70px;
+    height: 85px;
+  }
+
+  .cart-details {
+    margin-left: 12px;
+  }
+}

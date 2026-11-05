@@ -4,6 +4,20 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>order</title>
+  <style>
+    body {
+      display: flex;
+      flex-direction: column;
+      min-height: 100vh;
+      margin: 0;
+    }
+    .main-wrapper {
+      flex: 1 0 auto;
+    }
+    footer {
+      flex-shrink: 0;
+    }
+  </style>
 </head>
   <%- include("partials/user/header") %>
 
@@ -25,20 +39,17 @@
     <link rel="shortcut icon" href="/img/hero/cr.jpg" type="image/png">
 <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
 <body>
+<div class="main-wrapper">
 <link rel="stylesheet" href="/css/order.css">
 <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
 
 <!-- Filters / Search -->
 <div class="order-controls">
-  <form class="search-form" action="/order" method="GET">
-    <input
-      type="text"
-      name="search"
-      placeholder="Search by Order ID..."
-      value="<%= search %>"
-    />
-    <button type="submit">Search</button>
-  </form>
+ <form class="search-form" action="/order" method="GET">
+  <input type="text" id="searchInput" name="search" placeholder="Search by Order ID..." value="<%= search %>"/>
+  <button type="submit">Search</button>
+  <button type="button" id="clearSearch">Clear</button>
+</form>
 </div>
 
 <% if (orders.length === 0) { %>
@@ -81,10 +92,17 @@
         <div class="order-info">
           <div class="order-status">
             <strong>Status:</strong>
-            <span class="status-badge <%= (order.address?.status || 'pending').toLowerCase().replace(/\s/g,'-') %>">
-              <%= order.address?.status || 'Pending' %>
+            <span class="status-badge <%= order.status%>">
+              <%= order.status %>
             </span>
           </div>
+
+          <% if (order.returnStatus && order.returnStatus !== 'None') { %>
+          <div class="order-status" style="margin-top:4px;">
+            <strong>Return:</strong>
+            <span class="status-badge"><%= order.returnStatus %></span>
+          </div>
+          <% } %>
 
           <div class="payment-status">
             <strong>Payment:</strong>
@@ -103,15 +121,15 @@
       <div class="order-actions">
         <a href="/order/<%= order._id %>" class="btn-view">View Details</a>
 
-        <!-- ✅ Cancel button with SweetAlert -->
-        <% if (!['Cancelled','Delivered','Returned'].includes(order.address?.status)) { %>
+        <!--  Cancel button with SweetAlert -->
+        <% if (!['Cancelled','Delivered','Returned'].includes(order.status)) { %>
         <button class="btn-cancel" onclick="cancelOrder('<%= order._id %>')">
           Cancel
         </button>
         <% } %>
 
-        <!-- ✅ Return button with SweetAlert -->
-        <% if (order.address?.status === 'Delivered') { %>
+        <!--  Return button with SweetAlert -->
+        <% if (order.status === 'Delivered' && (!order.returnStatus || order.returnStatus === 'None' || order.returnStatus === 'Rejected')) { %>
         <button class="btn-return" onclick="returnOrder('<%= order._id %>')">
           Return
         </button>
@@ -145,7 +163,7 @@
 <% } %>
 
 <script>
-// ✅ Cancel order with SweetAlert
+//  Cancel order with SweetAlert
 async function cancelOrder(id) {
   const { value: reason } = await Swal.fire({
     title: 'Cancel Order?',
@@ -187,7 +205,7 @@ async function cancelOrder(id) {
   }
 }
 
-// ✅ Return order with SweetAlert
+//Return order with SweetAlert
 async function returnOrder(id) {
   const { value: reason } = await Swal.fire({
     title: 'Return Order?',
@@ -231,7 +249,14 @@ async function returnOrder(id) {
     });
   }
 }
+document.getElementById('clearSearch').addEventListener('click', function(){
+  const input = document.getElementById('searchInput');
+  input.value = '';
+  input.form.submit(); // submit empty search
+});
+
 </script>
+</div>
 </body>
 </html>
 

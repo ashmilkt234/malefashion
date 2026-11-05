@@ -1,85 +1,158 @@
+<script>
+  // Immediate theme initialization to prevent flicker
+  (function() {
+    const savedTheme = localStorage.getItem('theme');
+    if (savedTheme === 'dark') {
+      document.body.classList.add('dark-mode');
+    }
+  })();
+</script>
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
-
-<header class="header" style="position: relative; z-index: 500;">
 <link rel="stylesheet" href="/css/header.css">
-  
 
+<header class="site-header">
   <% if (!locals.hideHeaderTop) { %>
   <div class="header__top">
     <div class="container">
       <div class="row">
         <div class="col-lg-6 col-md-7">
-          <div class="header__top__left">
-          </div>
+          <div class="header__top__left"></div>
         </div>
       </div>
     </div>
   </div>
   <% } %>
 
-<nav class="navbar navbar-expand-lg">
-  <!-- Logo on left -->
-  <a class="navbar-brand d-flex align-items-center" href="#" style="background: linear-gradient(90deg, #667eea, #764ba2);">
-    <img src="/img/hero/cr.jpg" alt="Logo" width="108px" height="131px" class="me-2">
-   
-  </a>
+  <nav class="main-nav">
+    <!-- Logo -->
+    <a class="nav-logo" href="/">
+      <img src="/img/hero/cr.jpg" alt="Male Fashion Logo" width="60" height="73">
+    </a>
 
+    <!-- Desktop nav links -->
+    <ul class="nav-links">
+      <li><a href="/">Home</a></li>
+      <li><a href="/Shop">Shop</a></li>
+      <li><a href="./about.html">About Us</a></li>
+      <li><a href="./blog.html">Blog</a></li>
+      <li><a href="./contact.html">Contact</a></li>
+    </ul>
 
-      <div class="col-lg-6 col-md-6" >
-        <nav class="header__menu mobile-menu">
-          
-          <ul>
-            
-            <li><a href="/">Home</a></li>
-        <li><a href="/Shop">Shop</a></li> 
-        
-               <ul class="dropdown"> 
-          <li><a href="./about.html">About Us</a></li> 
-
-   
-            <li><a href="./blog.html">Blog</a></li>
-            <li><a href="./contact.html">Contacts</a></li>
-          </ul>
-        </nav>
-      </div>
-
-      <div class="col-lg-3 col-md-3">
-        <div class="header__nav__option">
-          <% if (typeof user!=="undefined"&&user) { %>
-  <div class="dropdown">
-    <a href="#" class="sign-in-link"><%= user.name %></a>
-    <div class="dropdown-content">
-      <a href="/userprofile">Profile</a>
-      <a href="/logout">Logout</a>
-    </div>
-  </div>
-<% } else { %>
-  <a href="/signup" class="sign-in-link">Sign Up</a>
-  <a href="/login" class="sign-in-link">Log In</a>
-<% } %>
-  <a href="/wishlist" class="wishlist-icon">
-        <i class="fa-regular fa-heart"></i>
-        <span class="wishlist-count">0<span>
-      </a>
-<a href="/cart" class="cart-icon">
-    <i class="fa-solid fa-cart-shopping"></i>
-    <span class="cart-count"><%=cartCount %></span>
-  </a>
-
-
-  
-          <!-- <a href="#">
-            <img src="img/icon/heart.png" alt="">
-          </a> -->
-         
+    <!-- Right side icons -->
+    <div class="nav-actions">
+      <% if (typeof user !== "undefined" && user) { %>
+        <div class="dropdown">
+          <a href="#" class="sign-in-link nav-user-btn"><%= user.name %></a>
+          <div class="dropdown-content">
+            <a href="/userprofile"><i class="fas fa-user-circle"></i> Profile</a>
+            <a href="/logout"><i class="fas fa-sign-out-alt"></i> Logout</a>
+            <div class="theme-switch-wrapper">
+              <span><i class="fas fa-moon"></i> Dark Mode</span>
+              <label class="theme-switch" for="theme-checkbox">
+                <input type="checkbox" id="theme-checkbox" />
+                <div class="slider round">
+                  <i class="fas fa-sun"></i>
+                  <i class="fas fa-moon"></i>
+                </div>
+              </label>
+            </div>
+          </div>
         </div>
-      </div>
+      <% } else { %>
+        <a href="/signup" class="sign-in-link">Sign Up</a>
+        <a href="/login" class="sign-in-link">Log In</a>
+      <% } %>
+
+      <a href="/wishlist" class="wishlist-icon">
+        <i class="fa-regular fa-heart"></i>
+        <span id="wishlist-count" class="wishlist-badge"><%= wishlistCount %></span>
+      </a>
+      <a href="/cart" class="cart-icon">
+        <i class="fa-solid fa-cart-shopping"></i>
+        <span class="cart-count"><%= cartCount %></span>
+      </a>
+
+      <!-- Hamburger button -->
+      <button class="hamburger" id="hamburgerBtn" aria-label="Toggle menu" aria-expanded="false">
+        <span></span><span></span><span></span>
+      </button>
     </div>
+  </nav>
 
-    <!-- <div class="canvas__open"><i class="fa fa-bars"></i></div> -->
+  <!-- Mobile drawer -->
+  <div class="mobile-drawer" id="mobileDrawer">
+    <ul class="mobile-nav-links">
+      <li><a href="/">Home</a></li>
+      <li><a href="/Shop">Shop</a></li>
+      <li><a href="./about.html">About Us</a></li>
+      <li><a href="./blog.html">Blog</a></li>
+      <li><a href="./contact.html">Contact</a></li>
+      <% if (typeof user !== "undefined" && user) { %>
+        <li><a href="/userprofile"><i class="fas fa-user-circle"></i> Profile</a></li>
+        <li><a href="/logout"><i class="fas fa-sign-out-alt"></i> Logout</a></li>
+      <% } else { %>
+        <li><a href="/signup">Sign Up</a></li>
+        <li><a href="/login">Log In</a></li>
+      <% } %>
+    </ul>
   </div>
+  <div class="drawer-overlay" id="drawerOverlay"></div>
 </header>
-<!-- Header Section End -->
 
+<script>
+  document.addEventListener('DOMContentLoaded', () => {
+    const themeCheckbox = document.getElementById('theme-checkbox');
+    const body = document.body;
 
+    if (body.classList.contains('dark-mode') && themeCheckbox) {
+      themeCheckbox.checked = true;
+    }
 
+    if (themeCheckbox) {
+      themeCheckbox.addEventListener('change', () => {
+        if (themeCheckbox.checked) {
+          body.classList.add('dark-mode');
+          localStorage.setItem('theme', 'dark');
+        } else {
+          body.classList.remove('dark-mode');
+          localStorage.setItem('theme', 'light');
+        }
+      });
+    }
+
+    // Hamburger toggle
+    const hamburgerBtn = document.getElementById('hamburgerBtn');
+    const mobileDrawer = document.getElementById('mobileDrawer');
+    const drawerOverlay = document.getElementById('drawerOverlay');
+
+    function openDrawer() {
+      mobileDrawer.classList.add('open');
+      drawerOverlay.classList.add('open');
+      hamburgerBtn.classList.add('open');
+      hamburgerBtn.setAttribute('aria-expanded', 'true');
+      body.style.overflow = 'hidden';
+    }
+
+    function closeDrawer() {
+      mobileDrawer.classList.remove('open');
+      drawerOverlay.classList.remove('open');
+      hamburgerBtn.classList.remove('open');
+      hamburgerBtn.setAttribute('aria-expanded', 'false');
+      body.style.overflow = '';
+    }
+
+    if (hamburgerBtn) {
+      hamburgerBtn.addEventListener('click', () => {
+        if (mobileDrawer.classList.contains('open')) {
+          closeDrawer();
+        } else {
+          openDrawer();
+        }
+      });
+    }
+
+    if (drawerOverlay) {
+      drawerOverlay.addEventListener('click', closeDrawer);
+    }
+  });
+</script>

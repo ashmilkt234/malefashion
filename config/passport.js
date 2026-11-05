@@ -12,7 +12,7 @@ passport.use(
     },
     async (accessToken, refreshToken, profile, done) => {
       try {
-     
+
         let user = await User.findOne({ googleId: profile.id });
         if (user) return done(null, user);
 
@@ -25,14 +25,14 @@ passport.use(
         return done(null, user);
       } catch (error) {
         return done(error, null);
-    
+
       }
     }
   )
 );
 
 passport.serializeUser((user, done) => done(null, user.id));
-passport.deserializeUser(async(id, done) => {
+passport.deserializeUser(async (id, done) => {
   User.findById(id)
     .then(user => done(null, user))
     .catch(err => done(err, null));

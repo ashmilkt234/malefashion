@@ -5,14 +5,6 @@
   font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
 }
 
-body {
-  min-height: 100vh;
-  margin: 0;
-  background: white;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
 
 .change-email-container {
   background: #ffffff;
@@ -82,4 +74,30 @@ body {
   margin-bottom: 15px;
   font-size: 14px;
   text-align: center;
+}
+
+
+
+body {
+  min-height: 100vh;
+  margin: 0;
+  background: white;
+}
+
+/* Center only the form, not whole page */
+.page-wrapper {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  min-height: 70vh;
+}
+
+/* Back button style */
+.back-btn {
+  display: block;
+  margin-top: 15px;
+  text-align: center;
+  font-size: 14px;
+  color: #555;
+  text-decoration: none;
 }

@@ -76,7 +76,7 @@ if (product.quantity <= 0) {
 
     await wishlist.save();
 
-    res.json({ success: true });
+    res.json({ success: true ,  count:wishlist.products.length });
 
   } catch (error) {
     console.log("Add Wishlist Error:", error);

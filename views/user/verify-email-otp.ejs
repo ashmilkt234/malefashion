@@ -80,18 +80,18 @@
     const otpInputs = Array.from(document.querySelectorAll(".otp-box input"));
     const resendLink = document.getElementById("resendLink");
     const timerEl = document.getElementById("timer");
-    const countdownEl = document.getElementById("countdown");
     const verifyBtn = document.getElementById("verifyBtn");
 
     // ────────────────────────────────────────────────
     // Timer Functions
     // ────────────────────────────────────────────────
     function startTimer(seconds = 60) {
-      if (!timerEl || !countdownEl) return;
+      if (!timerEl) return;
 
       clearInterval(timerInterval);
       timeLeft = seconds;
-      countdownEl.textContent = timeLeft;
+      timerEl.innerHTML = `Resend OTP in: <span id="countdown">${timeLeft}</span> sec`;
+
       timerEl.style.display = "block";
       timerEl.classList.remove("warning");
       resendLink.classList.remove("active");
@@ -100,14 +100,15 @@
 
       timerInterval = setInterval(() => {
         timeLeft--;
-        countdownEl.textContent = timeLeft;
+        const currentCountdownEl = document.getElementById("countdown");
+        if (currentCountdownEl) currentCountdownEl.textContent = timeLeft;
 
         if (timeLeft <= 10) timerEl.classList.add("warning");
 
         if (timeLeft <= 0) {
           clearInterval(timerInterval);
           isOtpExpired = true;
-          timerEl.textContent = "OTP expired! You can resend now.";
+          timerEl.innerHTML = "OTP expired! You can resend now.";
           resendLink.classList.add("active");
           resendLink.style.pointerEvents = "auto";
           resendLink.style.opacity = "1";
@@ -244,7 +245,7 @@
             timer: 2500,
             showConfirmButton: false
           }).then(() => {
-            window.location.href = "/profile";
+            window.location.href = "/userProfile";
           });
         } else {
           Swal.fire({
@@ -286,5 +287,5 @@
       });
     <% } %>
   </script>
-</body>~
+</body>
 </html>

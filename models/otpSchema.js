@@ -8,7 +8,7 @@ const otpSchema = new mongoose.Schema(
     },
 
     otp: {
-      type: String, // hashed OTP
+      type: String, 
       required: true,
     },
 

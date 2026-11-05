@@ -269,26 +269,58 @@
         <div class="card-subtitle">Items included in <%= order.orderID %></div>
 
         <!-- Current status badge -->
-        <span class="status-badge <%= order.address?.status?.toLowerCase().replace(/\s+/g,'-') || 'pending' %>">
-          <%= order.address?.status || 'Pending' %>
+        <span class="status-badge <%= order.status.toLowerCase().replace(/\s+/g,'-') %>">
+          <%= order.status %>
         </span>
 
         <!-- Product items -->
         <% order.items.forEach(item => { %>
-        <div class="product-item">
+        <div class="product-item" style="flex-wrap: wrap;">
           <div class="product-icon">📦</div>
           <div class="product-info">
             <div class="product-name"><%= item.productId?.productName || 'Product' %></div>
             <div class="product-qty">Qty: <%= item.quantity %> × ₹<%= item.productId?.salesPrice || 0 %></div>
           </div>
           <div class="product-price">₹<%= (item.quantity * (item.productId?.salesPrice || 0)).toLocaleString() %></div>
+          
+          <% if (item.status === 'Cancelled') { %>
+          <div style="flex-basis: 100%; margin-top:8px;">
+            <span class="badge bg-danger" style="padding:5px 10px; font-size:11px;">Cancelled</span>
+          </div>
+          <% } else { %>
+            <% if (!["Cancelled", "Delivered", "Returned"].includes(order.status)) { %>
+            <div style="flex-basis: 100%; margin-top:8px;">
+              <form action="/admin/orders/<%= order._id %>/cancel-item/<%= item._id %>" method="POST" onsubmit="return confirm('Are you sure you want to cancel this item?');" style="display:inline;">
+                <button type="submit" class="btn btn-sm btn-outline-danger" style="padding: 3px 8px; font-size: 11px; font-weight:600;">Cancel Item</button>
+              </form>
+            </div>
+            <% } %>
+            
+            <% if (item.returnStatus && item.returnStatus !== 'None') { %>
+            <div style="flex-basis: 100%; margin-top:8px; padding:10px; background:#fff8e1; border-radius:8px; border:1px solid #ffe082;">
+              <strong style="font-size:13px;">Item Return Status:</strong> <span style="color:#e65100; font-size:13px; font-weight:700;"><%= item.returnStatus %></span>
+              <p style="margin:4px 0; font-size:12px; color:#555;"><strong>Reason:</strong> <%= item.returnReason || 'N/A' %></p>
+              <% if (item.returnStatus === 'Requested') { %>
+              <div style="display:flex; gap:8px; margin-top:6px;">
+                <form action="/admin/orders/<%= order._id %>/approve-item-return/<%= item._id %>" method="POST">
+                  <button type="submit" class="status-btn" style="border-color:#2e7d32; color:#2e7d32; padding:4px 10px; font-size:12px;">Approve Return</button>
+                </form>
+                <form action="/admin/orders/<%= order._id %>/reject-item-return/<%= item._id %>" method="POST">
+                  <button type="submit" class="status-btn" style="border-color:#c62828; color:#c62828; padding:4px 10px; font-size:12px;">Reject Return</button>
+                </form>
+              </div>
+              <% } %>
+            </div>
+            <% } %>
+          <% } %>
+          
         </div>
         <% }) %>
 
         <!-- Order Total -->
         <div class="order-total">
           <span>Order Total</span>
-          <span>₹<%= order.items.reduce((sum, i) => sum + (i.quantity * (i.productId?.salesPrice || 0)), 0).toLocaleString() %></span>
+          <span>₹<%= (order.totalAmount || (order.items.filter(i => i.status !== 'Cancelled').reduce((sum, i) => sum + (i.quantity * (i.productId?.salesPrice || 0)), 0) + (order.deliveryCharge || 50) + (order.tax || 0))).toLocaleString() %></span>
         </div>
       </div>
 
@@ -297,13 +329,13 @@
         <div class="card-title">Update Status</div>
 
         <form method="POST" action="/admin/orders/edit/<%= order._id %>">
-          <input type="hidden" name="status" id="statusInput" value="<%= order.address?.status || 'Pending' %>">
+          <input type="hidden" name="status" id="statusInput" value="<%= order.status %>">
 
           <div class="status-buttons">
             <% ['Pending','Shipped','Out for Delivery','Delivered','Cancelled'].forEach(s => { %>
               <button 
                 type="button" 
-                class="status-btn <%= (order.address?.status || 'Pending') === s ? 'active' : '' %>"
+                class="status-btn <%= order.status === s ? 'active' : '' %>"
                 onclick="selectStatus(this, '<%= s %>')">
                 <%= s %>
               </button>
@@ -312,6 +344,25 @@
 
           <button type="submit" class="submit-btn">Update Order Status</button>
         </form>
+
+        <% if (order.returnStatus && order.returnStatus !== 'None') { %>
+        <div style="margin-top:16px; padding:14px; background:#fff8e1; border-radius:10px; border:1px solid #ffe082;">
+          <strong>Return Status:</strong> <span style="color:#e65100; font-weight:700;"><%= order.returnStatus %></span>
+          <% if (order.returnReason) { %>
+          <p style="margin-top:6px; font-size:13px; color:#555;"><strong>Reason:</strong> <%= order.returnReason %></p>
+          <% } %>
+          <% if (order.returnStatus === 'Requested') { %>
+          <div style="margin-top:10px; display:flex; gap:8px;">
+            <form action="/admin/orders/approve-return/<%= order._id %>" method="POST">
+              <button type="submit" class="submit-btn" style="background:#2e7d32; width:auto; padding:8px 20px;">Approve Return</button>
+            </form>
+            <form action="/admin/orders/reject-return/<%= order._id %>" method="POST">
+              <button type="submit" class="submit-btn" style="background:#c62828; width:auto; padding:8px 20px;">Reject Return</button>
+            </form>
+          </div>
+          <% } %>
+        </div>
+        <% } %>
       </div>
 
     </div>

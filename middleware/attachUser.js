@@ -2,12 +2,12 @@ const User = require("../models/userSchema");
 
 const attachUser = async (req, res, next) => {
   try {
-    if (!req.session.user) {
+    const userId = req.session.user || (req.user && req.user._id) || (req.session.passport && req.session.passport.user);
+    if (!userId) {
       res.locals.user = null;
       return next();
     }
-    const user = await User.findById(req.session.user).lean();
-console.log("Middleware running, session user:", req.session.user);
+    const user = await User.findById(userId).lean();
 
     res.locals.user = user || null;
     next();
@@ -16,4 +16,4 @@ console.log("Middleware running, session user:", req.session.user);
   }
 };
 
-module.exports=attachUser
+module.exports = attachUser;

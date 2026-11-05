@@ -5,6 +5,20 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>order</title>
+  <style>
+    body {
+      display: flex;
+      flex-direction: column;
+      min-height: 100vh;
+      margin: 0;
+    }
+    .main-wrapper {
+      flex: 1 0 auto;
+    }
+    footer {
+      flex-shrink: 0;
+    }
+  </style>
 </head>
   <%- include("partials/user/header") %>
 
@@ -24,12 +38,14 @@
   <link rel="stylesheet" href="/css/header.css" type="text/css">
     <link rel="stylesheet" href="/css/shop.css">
     <link rel="shortcut icon" href="/img/hero/cr.jpg" type="image/png">
+    
 <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
 <body>
+<div class="main-wrapper">
 
 <link rel="stylesheet" href="/css/order-detail.css">
 <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
-<h2 class="page-title">Order History</h2>
+<h2 class="page-title"></h2>
 
 <style>
 .product-right {
@@ -76,6 +92,52 @@
 }
 
 .cancel-btn:hover { background: #c62828; }
+
+.info-cards-container {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 20px;
+  margin-top: 20px;
+  margin-bottom: 25px;
+}
+
+.info-card {
+  background: #f8f9fa;
+  border-radius: 8px;
+  padding: 16px;
+  border: 1px solid #e9ecef;
+}
+
+.info-card h4 {
+  margin-top: 0;
+  margin-bottom: 12px;
+  font-size: 15px;
+  color: #333;
+  border-bottom: 1px solid #ddd;
+  padding-bottom: 8px;
+}
+
+.info-card p {
+  margin: 4px 0;
+  font-size: 13px;
+  color: #555;
+  line-height: 1.5;
+}
+
+.price-row {
+  display: flex;
+  justify-content: space-between;
+  margin-bottom: 6px;
+}
+
+.price-row.total {
+  font-weight: 700;
+  color: #1a1a2e;
+  border-top: 1px dashed #ccc;
+  padding-top: 8px;
+  margin-top: 8px;
+  font-size: 15px;
+}
 </style>
 
 <div class="order-card">
@@ -90,14 +152,64 @@
   <div class="header-right">
     <div>
       <p class="label">STATUS</p>
-      <span class="status-badge <%= (order.address?.status || 'pending').toLowerCase().replace(/\s/g,'-') %>">
-        <%= order.address?.status || "Pending" %>
+      <span class="status-badge <%= order.status.toLowerCase().replace(/\s/g,'-') %>">
+        <%= order.status %>
       </span>
     </div>
 
+    <% if (order.returnStatus && order.returnStatus !== 'None') { %>
+    <div>
+      <p class="label">RETURN STATUS</p>
+      <span class="status-badge">
+        <%= order.returnStatus %>
+      </span>
+    </div>
+    <% } %>
+
     <div>
       <p class="label">TOTAL</p>
-      <strong>₹<%= order.items.reduce((sum, item) => sum + (item.price * item.quantity), 0) %></strong>
+      <strong>₹<%= order.totalAmount || order.items.reduce((sum, item) => sum + (item.price * item.quantity), 0) + (order.deliveryCharge || 50) + (order.tax || 0) %></strong>
+    </div>
+  </div>
+</div>
+
+<!-- SHIPPING & PRICE BREAKDOWN -->
+<div class="info-cards-container">
+  <!-- Shipping Address -->
+  <div class="info-card">
+    <h4>Shipping Address</h4>
+    <% if (order.address) { %>
+      <p><strong><%= order.address.name %></strong></p>
+      <p><%= order.address.address_line %></p>
+      <p><%= order.address.city %>, <%= order.address.state %> - <%= order.address.pincode %></p>
+      <p>Phone: <%= order.address.phone %></p>
+    <% } else { %>
+      <p>Address information not available.</p>
+    <% } %>
+  </div>
+
+  <!-- Price Breakdown -->
+  <div class="info-card">
+    <h4>Price Breakdown</h4>
+    <div class="price-row">
+      <span>Subtotal</span>
+      <span>₹<%= order.subtotal || order.items.reduce((sum, item) => sum + (item.price * item.quantity), 0) %></span>
+    </div>
+    <div class="price-row">
+      <span>Tax</span>
+      <span>₹<%= order.tax || 0 %></span>
+    </div>
+    <div class="price-row">
+      <span>Delivery Charge</span>
+      <span>₹<%= order.deliveryCharge || 50 %></span>
+    </div>
+    <div class="price-row total">
+      <span>Total Amount</span>
+      <span>₹<%= order.totalAmount || order.items.reduce((sum, item) => sum + (item.price * item.quantity), 0) + (order.deliveryCharge || 50) + (order.tax || 0) %></span>
+    </div>
+    <div class="price-row" style="margin-top: 8px;">
+      <span>Payment Method</span>
+      <strong><%= order.paymentMethod || 'COD' %></strong>
     </div>
   </div>
 </div>
@@ -124,12 +236,21 @@
   <div class="product-right">
     <span class="item-subtotal">Subtotal: ₹<%= item.quantity * item.price %></span>
 
-    <% if(!["Cancelled","Delivered","Returned"].includes(order.address?.status || "Pending")){ %>
+  <% if (item.status === "Cancelled") { %>
+    <span class="status-badge cancelled" style="font-weight:bold; font-size:12px; margin-top: 5px; float:none; display:inline-block;">Cancelled</span>
+  <% } else if(!["Cancelled","Delivered","Returned"].includes(order.status)){ %>
     <button class="cancel-item-btn"
       onclick="cancelItem('<%= order._id %>', '<%= item._id %>')">
       Cancel Item
     </button>
-    <% } %>
+  <% } else if (order.status === "Delivered" && (!item.returnStatus || item.returnStatus === "None" || item.returnStatus === "Rejected")) { %>
+    <button class="cancel-item-btn" style="background:#f39c12;"
+      onclick="returnItem('<%= order._id %>', '<%= item._id %>')">
+      Return Item
+    </button>
+  <% } else if (item.returnStatus && item.returnStatus !== "None") { %>
+    <span style="color:#f39c12; font-weight:bold; font-size:12px;">Item Return: <%= item.returnStatus %></span>
+  <% } %>
   </div>
 
 </div>
@@ -141,16 +262,23 @@
 <!-- ACTION BUTTONS -->
 <div class="order-actions">
 
-  <% if(!["Cancelled","Delivered","Returned", "Return Requested"].includes(order.address?.status || "Pending")){ %>
+  <% if(!["Cancelled","Delivered","Returned"].includes(order.status)){ %>
   <button class="cancel-btn" onclick="cancelOrder('<%= order._id %>')">
     Cancel Entire Order
   </button>
   <% } %>
 
-  <% if(order.address?.status === "Delivered"){ %>
+  <% if(order.status === "Delivered" && (!order.returnStatus || order.returnStatus === "None" || order.returnStatus === "Rejected")){ %>
   <button class="cancel-btn" style="background-color: #f39c12;" onclick="returnOrder('<%= order._id %>')">
     Return Order
   </button>
+  <% } %>
+
+  <% if(order.returnStatus && order.returnStatus !== "None") { %>
+  <div style="padding:10px 0; color:#f39c12; font-weight:600;">
+    Return Status: <%= order.returnStatus %>
+    <% if(order.returnReason) { %> — Reason: <%= order.returnReason %><% } %>
+  </div>
   <% } %>
 
   <a href="/order/<%= order._id %>/invoice" class="invoice-btn">
@@ -275,6 +403,47 @@ async function cancelItem(orderId, itemId) {
     Swal.fire({ icon: "error", title: "Error", text: data.message || "Cannot cancel item" });
   }
 }
+
+// ✅ Return individual item
+async function returnItem(orderId, itemId) {
+  const { value: reason } = await Swal.fire({
+    title: "Return Item",
+    input: "text",
+    inputLabel: "Reason for returning this item",
+    inputPlaceholder: "Enter reason (mandatory)",
+    showCancelButton: true,
+    confirmButtonColor: "#f39c12",
+    confirmButtonText: "Submit Return Request",
+    cancelButtonText: "Close",
+    inputValidator: (value) => {
+      if (!value) return 'You need to write something!'
+    }
+  });
+
+  if (reason) {
+    const res = await fetch(`/order/${orderId}/return-item`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ itemId, reason })
+    });
+
+    const data = await res.json();
+
+    if (data.success) {
+      Swal.fire({
+        icon: "success",
+        title: "Item Return Requested",
+        text: "The item return request has been submitted.",
+        timer: 1500,
+        showConfirmButton: false
+      });
+      setTimeout(() => location.reload(), 1500);
+    } else {
+      Swal.fire({ icon: "error", title: "Error", text: data.message || "Cannot return item" });
+    }
+  }
+}
 </script>
 
-<%- include("partials/user/footer") %> 
+</div>
+<%- include("partials/user/footer") %>

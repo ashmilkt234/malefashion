@@ -82,9 +82,12 @@ router.post("/orders/edit/:id",orderController.updateOrder)
 router.get("/orders/cancel/:id",orderController.cancelOrder)
 router.post("/orders/approve-return/:id", orderController.approveReturn)
 router.post("/orders/reject-return/:id", orderController.rejectReturn)
+router.post("/orders/:orderId/approve-item-return/:itemId", orderController.approveItemReturn)
+router.post("/orders/:orderId/reject-item-return/:itemId", orderController.rejectItemReturn)
+router.post("/orders/:orderId/cancel-item/:itemId", orderController.cancelItem)
 
 router.get("/inventory", inventoryController.loadInventory)
 router.post("/inventory/adjust", inventoryController.adjustStock)
+router.get("/orders/mark-returned/:id", orderController.markReturned);
 
-
-module.exports = router;
+module.exports = router;    

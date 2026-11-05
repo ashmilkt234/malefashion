@@ -17,6 +17,9 @@ try {
     if(item.product_id){
         subtotal+=item.product_id.salesPrice*item.quantity
     }
+    if(Product.isBlocked){
+       return res.json({success:false,message:"Product not bolkcedavailable"}) 
+    }
    })
     res.render("user/cart",{
         cart,
@@ -52,10 +55,10 @@ console.log("Product:", productId);
         return res.json({ success: false, message: "Product unavailable"})
        }
 
-       if (product.stock <= 0) {
+       if (product.quantity <= 0) {
       return res.json({ success: false, message: "Out of stock" });
     }
-  if(qty>product.stock){
+  if(qty>product.quantity){
         return res.json({success:false,message:"Stock limit exceeded"})
     }
 
@@ -92,7 +95,7 @@ if(itemsIndex>-1){
         return res.json({success:false,message:"Max 5 per product"})
     }
 
-if(newQty>product.stock){
+if(newQty>product.quantity){
     return res.json({success:false,message:"Stock limit exceeded"})
 }
 cart.items[itemsIndex].quantity=newQty
@@ -108,11 +111,13 @@ cart.items[itemsIndex].quantity=newQty
           
          
         
-          await Wishlist.updateOne(
-      { user_id: userId },
-      { $pull: { items: { product_id: productId } } }
-    );
- res.json({success:true})
+      await Wishlist.updateOne(
+        { user_id: userId },
+        { $pull: { items: { product_id: productId } } }
+      );
+      
+      const updatedCartCount = cart.items.reduce((acc, item) => acc + item.quantity, 0);
+      res.json({success:true, cartCount: updatedCartCount})
     } catch (error) {
         console.log("Add to cart error:", error)
     res.json({ success: false ,message:"Failed to addproduct"})
@@ -149,7 +154,7 @@ if(!product){
     return res.json({success:false})
 }
     if (action === "inc") {
-    if(item.quantity>=product.stock){
+    if(item.quantity>=product.quantity){
         return res.json({success:false,message:"No more stock availabe"})
     }
     if(item.quantity>=maxQty){

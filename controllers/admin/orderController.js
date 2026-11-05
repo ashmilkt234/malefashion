@@ -15,8 +15,11 @@ if(search){
       ]
 }
   if (status) {
-      query["address.status"] = status;
-    }
+  query.$or = [
+    { status: status },
+    { returnStatus: status }
+  ];
+}
 
     const sortOrder = sort === "oldest" ? 1 : -1
 
@@ -66,70 +69,299 @@ const editOrderPage = async (req,res)=>{
   }
 }
 
-const updateOrder = async (req,res)=>{
-  try{
- console.log("updateorder")
-    console.log("Order update:", req.params.id)
-await Order.findByIdAndUpdate(req.params.id, { "address.status": req.body.status });
 
-    res.redirect("/admin/orders")
+const updateOrder = async (req, res) => {
+  try {
+    const { id } = req.params;
+    const { status } = req.body;
 
-  }catch(error){
-    console.log("Update order error:",error)
-    res.redirect("/admin/orders")
+    const allowedStatuses = [
+      "Pending",
+      "Processing",
+      "Shipped",
+      "Delivered"
+    ];
+
+    if (!allowedStatuses.includes(status)) {
+      req.flash("error", "Invalid order status");
+      return res.redirect(`/admin/orders/edit/${id}`);
+    }
+
+    const order = await Order.findById(id);
+
+    if (!order) {
+      req.flash("error", "Order not found");
+      return res.redirect("/admin/orders");
+    }
+
+    if (
+      order.status === "Cancelled" ||
+      order.returnStatus === "Returned" ||
+      order.returnStatus === "Approved"
+    ) {
+      req.flash("error", "This order cannot be updated");
+      return res.redirect(`/admin/orders/edit/${id}`);
+    }
+
+    order.status = status;
+    await order.save();
+
+    req.flash("success", "Order updated successfully");
+    res.redirect("/admin/orders");
+
+  } catch (error) {
+    console.error("Update order error:", error);
+    req.flash("error", "Unable to update order");
+    res.redirect("/admin/orders");
   }
-}
+};
+
+
 
 const cancelOrder = async (req, res) => {
   try {
+    const order = await Order.findById(req.params.id);
 
-    await Order.findByIdAndUpdate(
-      req.params.id,
-      { "address.status": "Cancelled" }
-    )
+    if (!order) {
+      req.flash("error", "Order not found");
+      return res.redirect("/admin/orders");
+    }
 
-    res.redirect("/admin/orders")
+    if (["Cancelled", "Delivered", "Returned"].includes(order.status)) {
+      req.flash("error", "Order cannot be cancelled");
+      return res.redirect("/admin/orders");
+    }
+
+    let refundAmount = 0;
+
+    // Restore stock for active items and mark them cancelled
+    for (let item of order.items) {
+      if (item.status !== "Cancelled") {
+        await Product.findByIdAndUpdate(
+          item.productId,
+          { $inc: { quantity: item.quantity } }
+        );
+        refundAmount += (item.price * item.quantity);
+        item.status = "Cancelled";
+      }
+    }
+
+    order.status = "Cancelled";
+    order.cancelReason = req.body.reason || "Cancelled by admin";
+
+    // Process refund if online payment (not COD)
+    if (order.paymentMethod && order.paymentMethod.toLowerCase() !== "cod") {
+      const totalRefund = order.totalAmount || (refundAmount * 1.05 + 50);
+      const User = require("../../models/userSchema");
+      const user = await User.findById(order.userId);
+      if (user) {
+        user.wallet = (user.wallet || 0) + totalRefund;
+        await user.save();
+      }
+    }
+
+    await order.save();
+
+    req.flash("success", "Order cancelled successfully");
+    res.redirect("/admin/orders");
 
   } catch (error) {
-    console.log("Cancel order error:", error)
-    res.redirect("/admin/orders")
+    console.log("Cancel order error:", error);
+    req.flash("error", "Something went wrong");
+    res.redirect("/admin/orders");
   }
-}
+};
 
+const cancelItem = async (req, res) => {
+  try {
+    const { orderId, itemId } = req.params;
+    const order = await Order.findById(orderId);
+    if (!order) {
+      req.flash("error", "Order not found");
+      return res.redirect("/admin/orders");
+    }
+
+    if (["Cancelled", "Delivered", "Returned"].includes(order.status)) {
+      req.flash("error", "Order cannot be modified");
+      return res.redirect(`/admin/orders/edit/${orderId}`);
+    }
+
+    const item = order.items.id(itemId);
+    if (!item) {
+      req.flash("error", "Item not found");
+      return res.redirect(`/admin/orders/edit/${orderId}`);
+    }
+
+    if (item.status === "Cancelled") {
+      req.flash("error", "Item is already cancelled");
+      return res.redirect(`/admin/orders/edit/${orderId}`);
+    }
+
+    // Restore stock
+    await Product.findByIdAndUpdate(item.productId, {
+      $inc: { quantity: item.quantity }
+    });
+
+    item.status = "Cancelled";
+
+    // Recalculate totals
+    const activeItems = order.items.filter(i => i.status !== "Cancelled");
+    order.subtotal = activeItems.reduce(
+      (sum, i) => sum + i.price * i.quantity,
+      0
+    );
+
+    order.tax = Math.round(order.subtotal * 0.05);
+    order.totalAmount = order.subtotal + order.deliveryCharge + order.tax;
+
+    if (activeItems.length === 0) {
+      order.status = "Cancelled";
+    }
+
+    // Process refund if online payment (not COD)
+    if (order.paymentMethod && order.paymentMethod.toLowerCase() !== "cod") {
+      const itemRefund = (item.price * item.quantity) * 1.05; // 5% tax
+      const User = require("../../models/userSchema");
+      const user = await User.findById(order.userId);
+      if (user) {
+        user.wallet = (user.wallet || 0) + itemRefund;
+        await user.save();
+      }
+    }
+
+    await order.save();
+
+    req.flash("success", "Item cancelled successfully");
+    res.redirect(`/admin/orders/edit/${orderId}`);
+
+  } catch (error) {
+    console.error("Admin cancel item error:", error);
+    req.flash("error", "Something went wrong");
+    res.redirect("/admin/orders");
+  }
+};
 const approveReturn = async (req, res) => {
   try {
-      const order = await Order.findById(req.params.id);
-      if (!order) return res.status(404).json({ success: false, message: "Order not found" });
+    const order = await Order.findById(req.params.id);
+    if (!order) return res.redirect("/admin/orders");
 
-      for (let item of order.items) {
-          await Product.findByIdAndUpdate(item.productId, {
-              $inc: { quantity: item.quantity }
-          });
-      }
+    if (order.returnStatus !== "Requested") {
+      return res.redirect("/admin/orders");
+    }
 
-      order.address.status = "Returned";
-      await order.save();
+    // Restore stock for all items
+    for (let item of order.items) {
+      await Product.findByIdAndUpdate(item.productId, {
+        $inc: { quantity: item.quantity }
+      });
+    }
 
-      res.redirect("/admin/orders");
+    order.returnStatus = "Approved";
+    order.status = "Cancelled"; // mark order as effectively closed
+
+    await order.save();
+
+    res.redirect("/admin/orders");
   } catch (error) {
-      console.error("Approve return error:", error);
-      res.status(500).redirect("/admin/orders");
+    console.error("Approve return error:", error);
+    res.redirect("/admin/orders");
   }
 };
 
 const rejectReturn = async (req, res) => {
   try {
-      const order = await Order.findById(req.params.id);
-      if (!order) return res.status(404).json({ success: false, message: "Order not found" });
+    const order = await Order.findById(req.params.id);
+    if (!order) return res.redirect("/admin/orders");
 
-      order.address.status = "Delivered"; // Revert status
-      await order.save();
+    if (order.returnStatus !== "Requested") {
+      return res.redirect("/admin/orders");
+    }
 
-      res.redirect("/admin/orders");
+    order.returnStatus = "Rejected";
+
+    await order.save();
+
+    res.redirect("/admin/orders");
   } catch (error) {
-      console.error("Reject return error:", error);
-      res.status(500).redirect("/admin/orders");
+    console.error("Reject return error:", error);
+    res.redirect("/admin/orders");
+  }
+};
+const markReturned = async (req, res) => {
+  try {
+    const order = await Order.findById(req.params.id);
+    if (!order) return res.redirect("/admin/orders");
+
+
+    for (let item of order.items) {
+      await Product.findByIdAndUpdate(item.productId, {
+        $inc: { quantity: item.quantity }
+      });
+    }
+
+    order.returnStatus = "Returned";
+    order.status = "Cancelled"; 
+
+    await order.save();
+
+    res.redirect("/admin/orders");
+  } catch (error) {
+    console.error("Return complete error:", error);
+    res.redirect("/admin/orders");
+  }
+};
+const approveItemReturn = async (req, res) => {
+  try {
+    const { orderId, itemId } = req.params;
+    const order = await Order.findById(orderId);
+    if (!order) return res.redirect("/admin/orders");
+
+    const item = order.items.id(itemId);
+    if (!item || item.returnStatus !== "Requested") {
+      return res.redirect(`/admin/orders/edit/${orderId}`);
+    }
+
+    // Restore stock for this specific item
+    await Product.findByIdAndUpdate(item.productId, {
+      $inc: { quantity: item.quantity }
+    });
+
+    item.returnStatus = "Approved";
+
+    // Re-verify if all items in order are now effectively "Cancelled/Approved"
+    const allItemsReturnedOrCancelled = order.items.every(i => 
+      i.returnStatus === 'Approved' || i.returnStatus === 'Returned' || order.status === 'Cancelled'
+    );
+    if (allItemsReturnedOrCancelled) {
+      order.status = "Cancelled";
+    }
+
+    await order.save();
+    res.redirect(`/admin/orders/edit/${orderId}`);
+  } catch (error) {
+    console.error("Approve item return error:", error);
+    res.redirect("/admin/orders");
   }
 };
 
-module.exports = { loadOrders ,editOrderPage ,updateOrder,cancelOrder, approveReturn, rejectReturn };
+const rejectItemReturn = async (req, res) => {
+  try {
+    const { orderId, itemId } = req.params;
+    const order = await Order.findById(orderId);
+    if (!order) return res.redirect("/admin/orders");
+
+    const item = order.items.id(itemId);
+    if (!item || item.returnStatus !== "Requested") {
+      return res.redirect(`/admin/orders/edit/${orderId}`);
+    }
+
+    item.returnStatus = "Rejected";
+    await order.save();
+    res.redirect(`/admin/orders/edit/${orderId}`);
+  } catch (error) {
+    console.error("Reject item return error:", error);
+    res.redirect("/admin/orders");
+  }
+};
+
+module.exports = { loadOrders, editOrderPage, updateOrder, cancelOrder, cancelItem, approveReturn, rejectReturn, markReturned, approveItemReturn, rejectItemReturn };

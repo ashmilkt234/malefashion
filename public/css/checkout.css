@@ -333,3 +333,44 @@ body {
 .continue-btn:hover {
   background: #333;
 }
+
+
+/* ===== RESPONSIVE ===== */
+@media (max-width: 900px) {
+  .checkout-wrapper {
+    flex-direction: column;
+    padding: 24px 20px;
+    gap: 20px;
+  }
+
+  .checkout-left,
+  .checkout-right {
+    width: 100%;
+  }
+}
+
+@media (max-width: 600px) {
+  .checkout-wrapper {
+    padding: 16px 12px;
+  }
+
+  .checkout-left {
+    padding: 20px 16px;
+    border-radius: 8px;
+  }
+
+  .checkout-steps {
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-bottom: 20px;
+  }
+
+  .continue-btn {
+    padding: 12px;
+    font-size: 14px;
+  }
+
+  .summary-total {
+    font-size: 15px;
+  }
+}

@@ -48,7 +48,7 @@ router.get(
 
 
 // Shop
-router.get("/Shop",blockCheck, userController.loadShopping);
+router.get("/Shop", userController.loadShopping);
 
 
 // Login / Logout
@@ -73,11 +73,14 @@ router.get("/productDetails/:id",productControlleruser.getProductDetailPage);
 //userprofile
 
 
-router.get("/userProfile",userProfile.getUserProfile)
+router.get("/userProfile",userProfile.getUserProfile);
+router.get("/userprofile", userProfile.getUserProfile)
 router.get("/changepassword",userProfile.getchangepassword)
 router.post("/changepassword",userProfile.postchangepassword)
-router.post("/update",userProfile.updateProfile)
+router.post("/update",userProfile.updateProfile);
+router.post("/profile/update", userProfile.updateProfile)
 router.post("/verify-email-otp",userProfile.verifyEmailOtp);
+router.post("/profile/verify-email-otp", userProfile.verifyEmailOtp);
 router.post("/resend-email-otp", userProfile.resendEmailOtp);
 router.get("/editProfile",userProfile.loadEditProfile)
 router.get("/change-email",userProfile.getEmailChange)
@@ -116,6 +119,7 @@ router.get("/payment",checkoutController.getPaymentPage);
 // router.post("/apply-coupon",checkoutController.applyCoupon)
 router.post("/place-order",checkoutController.placeOrder);
 router.post('/checkout/proceed', checkoutController.proceedToPayment);
+router.post('/checkout/add-address', checkoutController.addAddressFromCheckout);
 
 //order
 router.get("/order",orderController.listOrder);
@@ -123,6 +127,7 @@ router.get("/order/:id",orderController.orderDetail);
 router.post("/order/:id/cancel",orderController.cancelOrder);
 router.post("/order/:id/cancel-item",orderController.cancelItem);
 router.post("/order/:id/return",orderController.returnOrder);
+router.post("/order/:id/return-item",orderController.returnItem);
 router.get("/order/:id/invoice",orderController.downloadInvoice);
 router.get("/order-success",orderController.orderSuccess);
 
@@ -130,10 +135,11 @@ router.get("/order-success",orderController.orderSuccess);
 //change username
 router.get("/profile/change-username",userProfile.getChangeUsername);
 router.post("/profile/change-username",userProfile.postChangeUsername);
+router.get("/profile/change-username-otp", userProfile.getChangeUsernameOtp);
 router.post("/profile/verify-username-otp", userProfile.verifyUsernameOtp);
 router.post("/profile/resend-username-otp", userProfile.resendUsernameOtp);
-
-
+router.get('/profile/check-email', userProfile.checkEmailExist)
+router.post("/profile/resend-email-otp",userProfile.resendEmailOtp)
 router.post("/profile/upload",multerProfile.single("profilePicture"),userProfile.uploadProfilePicture);
 router.get('/profile/remove-photo', userProfile.removeProfilePhoto);
 

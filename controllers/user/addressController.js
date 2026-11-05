@@ -100,11 +100,14 @@ await Address.create({
 const editAddressPage=async(req,res)=>{
   try {
   if(!req.session.user)return res.redirect("/login")
+      const userData = await User.findById(req.session.user).lean();
+    if (!userData) return res.redirect("/login");
+
     const address=await Address.findOne({_id:req.params.id,user_id:req.session.user}).lean()
   if(!address){
     return res.redirect("/address")
   }
-  res.render("user/editAddress",{address,currentPage:"address"})
+  res.render("user/editAddress",{address,currentPage:"address",user:userData})
   
   } catch (error) {
     console.log("Edit address page error",error)

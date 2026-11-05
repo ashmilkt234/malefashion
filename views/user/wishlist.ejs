@@ -1,210 +1,255 @@
-
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8">
-  <title>My Wishlist</title>
+  <title>My Wishlist | Male-Fashion</title>
 
+  <!-- Google Fonts & Icons -->
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+  <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
+  <!-- Site Styles -->
   <link rel="stylesheet" href="/css/bootstrap.min.css">
-  
-<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
-  <link rel="stylesheet" href="/css/style.css" type="text/css">
-
-  <!-- <link rel="stylesheet" href="/css/productdetail.css"> -->
+  <link rel="stylesheet" href="/css/style.css">
+  <link rel="shortcut icon" href="/img/hero/cr.jpg">
 
   <style>
+    :root {
+      --primary-bg: #f8fafc;
+      --section-bg: #ffffff;
+      --accent-color: #000;
+      --text-dark: #1e293b;
+      --text-light: #64748b;
+      --border-color: #e2e8f0;
+      --shadow-sm: 0 1px 3px rgba(0,0,0,0.1);
+      --section-radius: 12px;
+    }
+
     body {
-      background: #f8f9fa;
+      background-color: var(--primary-bg);
+      color: var(--text-dark);
+      font-family: 'Inter', sans-serif;
+      display: flex;
+      flex-direction: column;
+      min-height: 100vh;
+    }
+
+    .wishlist-container {
+      flex: 1 0 auto;
+      padding: 60px 20px;
+      max-width: 1200px;
+      margin: 0 auto;
+      width: 100%;
     }
 
     .wishlist-title {
+      font-size: 24px;
+      font-weight: 800;
+      margin-bottom: 40px;
       text-align: center;
-      margin: 30px 0;
-      font-weight: 600;
+      color: var(--text-dark);
+      text-transform: uppercase;
+      letter-spacing: 1px;
     }
 
     .wishlist-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
-      gap: 20px;
+      grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+      gap: 30px;
     }
 
     .wishlist-card {
-      background: #fff;
-      border-radius: 10px;
-      padding: 15px;
+      background: var(--section-bg);
+      border-radius: var(--section-radius);
+      padding: 20px;
       text-align: center;
-      box-shadow: 0 4px 10px rgba(0,0,0,0.08);
-      transition: transform .2s;
+      box-shadow: var(--shadow-sm);
+      border: 1px solid var(--border-color);
+      transition: all 0.3s ease;
+      position: relative;
     }
 
     .wishlist-card:hover {
-      transform: translateY(-5px);
+      transform: translateY(-8px);
+      box-shadow: 0 12px 24px rgba(0,0,0,0.06);
+      border-color: var(--accent-color);
     }
 
     .wishlist-card img {
       width: 100%;
-      height: 260px;
+      height: 300px;
       object-fit: cover;
       border-radius: 8px;
+      margin-bottom: 15px;
     }
 
     .wishlist-card h5 {
-      margin: 12px 0 5px;
       font-size: 16px;
+      font-weight: 700;
+      margin: 15px 0 8px;
+      color: var(--text-dark);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
 
     .price {
-      font-weight: 600;
-      margin-bottom: 10px;
+      font-weight: 800;
+      font-size: 18px;
+      color: #000;
+      margin-bottom: 20px;
     }
 
-    .btn-sm {
-      font-size: 14px;
-      padding: 6px;
+    .btn-action {
+      font-size: 13px;
+      font-weight: 700;
+      padding: 12px;
+      border-radius: 8px;
+      transition: all 0.2s;
+    }
+
+    .btn-move {
+      background: #000;
+      color: #fff;
+      border: none;
+    }
+
+    .btn-move:hover {
+      background: #1a1a1a;
+      transform: scale(1.02);
+    }
+
+    .btn-remove {
+      background: transparent;
+      color: #ef4444;
+      border: 1px solid #fee2e2;
+      margin-top: 10px;
+    }
+
+    .btn-remove:hover {
+      background: #fef2f2;
+      border-color: #fecaca;
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 100px 20px;
+    }
+
+    .empty-state i {
+      font-size: 60px;
+      color: #e2e8f0;
+      margin-bottom: 20px;
+    }
+
+    footer {
+      flex-shrink: 0;
     }
   </style>
 </head>
 
 <body>
-   <%- include("partials/user/header") %>
+  <!-- ✅ HEADER -->
+  <%- include("partials/user/header") %>
 
-<div class="container">
-  <h2 class="wishlist-title">My Wishlist</h2>
+  <div class="wishlist-container">
+    <h2 class="wishlist-title">My Wishlist</h2>
 
-  <% if (!wishlist || wishlist.products.length === 0) { %>
-    <p class="text-center">No items in wishlist</p>
-  <% } else { %>
+    <% if (!wishlist || wishlist.products.length === 0) { %>
+      <div class="empty-state">
+        <i class="fas fa-heart"></i>
+        <h4>Your wishlist is empty</h4>
+        <p style="color: var(--text-light);">Save items you love here and they'll be waiting for you!</p>
+        <a href="/shop" class="btn btn-dark mt-3" style="border-radius: 8px; padding: 10px 25px;">Continue Shopping</a>
+      </div>
+    <% } else { %>
+      <div class="wishlist-grid">
+        <% wishlist.products.forEach(item => { %>
+          <% if (!item.productId) return; %>
+          <div class="wishlist-card">
+            <img src="/uploads/product-images/<%= item.productId.productImage[0] %>" alt="<%= item.productId.productName %>">
+            <h5><%= item.productId.productName %></h5>
+            <div class="price">₹<%= item.productId.salesPrice %></div>
 
-    <div class="wishlist-grid">
+            <% if (item.productId.stock <= 0) { %>
+              <button class="btn-action btn-move w-100" disabled style="background: #94a3b8;">
+                Out of Stock
+              </button>
+            <% } else { %>
+              <button class="btn-action btn-move w-100 mb-2" onclick="moveToCart('<%= item.productId._id %>')">
+                <i class="fas fa-shopping-cart" style="font-size: 12px; margin-right: 5px;"></i> Move to Cart
+              </button>
+            <% } %>
 
-      <% wishlist.products.forEach(item => { %>
-
-        <% if (!item.productId) return; %>   <!-- 🔥 FIX -->
-
-        <div class="wishlist-card">
-
-          <img src="/Uploads/product-images/<%= item.productId.productImage[0] %>">
-
-          <h5><%= item.productId.productName %></h5>
-
-          <div class="price">₹<%= item.productId.salesPrice %></div>
-
-          <% if (item.productId.stock <= 0) { %>
-            <button class="btn btn-danger btn-sm w-100" disabled>
-              Out of Stock
+            <button class="btn-action btn-remove w-100" onclick="removeFromWishlist('<%= item.productId._id %>')">
+              <i class="fas fa-trash-alt" style="font-size: 12px; margin-right: 5px;"></i> Remove
             </button>
-          <% } else { %>
-            <button class="btn btn-dark btn-sm w-100 mb-2"
-              onclick="moveToCart('<%= item.productId._id %>')">
-              Move to Cart
-            </button>
-          <% } %>
+          </div>
+        <% }) %>
+      </div>
+    <% } %>
+  </div>
 
-          <button class="btn btn-outline-danger btn-sm w-100"
-            onclick="removeFromWishlist('<%= item.productId._id %>')">
-            Remove
-          </button>
+  <script>
+    async function removeFromWishlist(productId) {
+      const result = await Swal.fire({
+        title: "Remove from wishlist?",
+        text: "This item will be removed from your favorites.",
+        icon: "warning",
+        showCancelButton: true,
+        confirmButtonColor: "#ef4444",
+        cancelButtonColor: "#64748b",
+        confirmButtonText: "Yes, remove it",
+        cancelButtonText: "Cancel"
+      });
 
-        </div>
+      if (result.isConfirmed) {
+        const response = await fetch("/remove-from-wishlist", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ productId })
+        });
 
-      <% }) %>
+        const data = await response.json();
+        if (data.success) {
+          Swal.fire({ icon: "success", title: "Removed", timer: 1000, showConfirmButton: false });
+          setTimeout(() => location.reload(), 1000);
+        }
+      }
+    }
 
-    </div>
-  <% } %>
-</div>
+    async function moveToCart(productId) {
+      const result = await Swal.fire({
+        title: "Move to Cart?",
+        text: "This product will be added to your cart.",
+        icon: "question",
+        showCancelButton: true,
+        confirmButtonColor: "#000",
+        cancelButtonColor: "#64748b",
+        confirmButtonText: "Yes, move it",
+        cancelButtonText: "Cancel"
+      });
 
-<script>
-async function removeFromWishlist(productId) {
-  Swal.fire({
-    title: "Remove item?",
-    text: "Do you want to remove this product from wishlist?",
-    icon: "warning",
-    showCancelButton: true,
-    confirmButtonColor: "#d33",
-    cancelButtonColor: "#6c757d",
-    confirmButtonText: "Yes, remove",
-    cancelButtonText: "Cancel"
-  }).then(async (result) => {
-    if (result.isConfirmed) {
+      if (!result.isConfirmed) return;
 
-      const response = await fetch("/remove-from-wishlist", {
+      const response = await fetch("/move-to-cart", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ productId })
       });
 
       const data = await response.json();
-
       if (data.success) {
-        Swal.fire({
-          icon: "success",
-          title: "Removed",
-          text: "Product removed from wishlist",
-          timer: 1200,
-          showConfirmButton: false
-        });
-
-        setTimeout(() => location.reload(), 1200);
+        Swal.fire({ icon: "success", title: "Success", text: "Product moved to cart", timer: 1500, showConfirmButton: false })
+        .then(() => location.reload());
+      } else {
+        Swal.fire({ icon: "error", title: "Oops!", text: data.message || "Failed to move item" });
       }
     }
-  });
-}
+  </script>
 
-async function moveToCart(productId) {
-  const res = await fetch("/move-to-cart", {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ productId })
-  });
-
-  const data = await res.json();
-  if (data.success) location.reload();
-  else alert(data.message);
-}
-
-async function moveToCart(productId) {
-  const result = await Swal.fire({
-    title: "Move to Cart?",
-    text: "This product will be removed from your wishlist",
-    icon: "question",
-    showCancelButton: true,
-    confirmButtonColor: "#000",
-    cancelButtonColor: "#d33",
-    confirmButtonText: "Yes, move it",
-    cancelButtonText: "Cancel"
-  });
-
-  if (!result.isConfirmed) return;
-
-  const response = await fetch("/move-to-cart", {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ productId })
-  });
-
-  const data = await response.json();
-
-  if (data.success) {
-    Swal.fire({
-      icon: "success",
-      title: "Moved to Cart",
-      text: "Product added to cart successfully",
-      timer: 1500,
-      showConfirmButton: false
-    }).then(() => location.reload());
-  } else {
-    Swal.fire({
-      icon: "error",
-      title: "Oops!",
-      text: data.message || "Something went wrong"
-    });
-  }
-}
-</script>
-
-
+  <!-- ✅ FOOTER -->
+  <%- include("partials/user/footer") %>
 </body>
 </html>
-  <%- include("partials/user/footer") %>

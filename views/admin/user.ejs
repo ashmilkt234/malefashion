@@ -39,10 +39,14 @@
             <th>Email</th>
             <th>Status</th>
             <th>Action</th>
+            <th>count</th>
           </tr>
         </thead>
 
         <tbody>
+
+           
+
           <% if (users.length === 0) { %>
             <tr>
               <td colspan="5" class="fw-bold text-danger">No users found</td>
@@ -54,8 +58,8 @@
               <td><%= (currentPage - 1) * limit + index + 1 %></td>
               <td><%= user.name %></td>
               <td><%= user.email %></td>
-
               <td>
+              
                 <% if (user.isBlocked) { %>
                   <span class="badge bg-danger">Blocked</span>
                 <% } else { %>
@@ -80,6 +84,7 @@
                   </button>
                 <% } %>
               </td>
+              <td><%=user.orderCount||0%></td>
             </tr>
           <% }) %>
         </tbody>

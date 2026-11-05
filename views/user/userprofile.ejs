@@ -3,52 +3,106 @@
 
 <head>
   <meta charset="UTF-8">
-  <title>Personal Information</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Personal Information | Dashboard</title>
 
-
+  <!-- Google Fonts & Icons -->
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+  <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
 
+  <!-- Site Styles -->
+  <link rel="stylesheet" href="/css/bootstrap.min.css">
+  <link rel="stylesheet" href="/css/style.css">
   <link rel="shortcut icon" href="/img/hero/cr.jpg">
 
-  <link rel="stylesheet" href="/css/userprofile-sidebar.css">
-  <link rel="stylesheet" href="/css/userprofile.css">
-  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
-  <link rel="stylesheet" href="/css/style.css" type="text/css">
-  <link rel="stylesheet" href="/css/bootstrap.min.css" type="text/css">
-  <link rel="stylesheet" href="/css/font-awesome.min.css" type="text/css">
-  <link rel="stylesheet" href="/css/elegant-icons.css" type="text/css">
-  <link rel="stylesheet" href="/css/magnific-popup.css" type="text/css">
-  <link rel="stylesheet" href="/css/nice-select.css" type="text/css">
-  <link rel="stylesheet" href="/css/owl.carousel.min.css" type="text/css">
-  <link rel="stylesheet" href="/css/slicknav.min.css" type="text/css">
-
   <style>
-    .remove-photo-btn {
-      display: inline-block;
-      margin-top: 4px;
-      font-size: 12px;
-      font-weight: 700;
-      letter-spacing: 1px;
-      color: #e53935;
-      text-transform: uppercase;
-      text-decoration: none !important;
-      /* ✅ add !important */
-      cursor: pointer;
-      background: none;
-      border: none
+    :root {
+      --primary-bg: #f8fafc;
+      --section-bg: #ffffff;
+      --accent-color: #0f172a;
+      --accent-hover: #1e293b;
+      --text-dark: #1e293b;
+      --text-light: #64748b;
+      --border-color: #e2e8f0;
+      --shadow-sm: 0 1px 3px rgba(0,0,0,0.06);
+      --section-radius: 14px;
     }
 
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    body {
+      background-color: var(--primary-bg);
+      color: var(--text-dark);
+      font-family: 'Inter', sans-serif;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    footer {
+      margin-top: auto;
+      flex-shrink: 0;
+    }
+
+    /* ── Main Layout ──────────────────────── */
+    .page-wrapper {
+      display: flex;
+      flex-direction: row;
+     flex: 1;
+      width: 100%;
+      background: var(--primary-bg);
+    }
+
+    .main-content {
+      flex: 1;
+      min-width: 0;
+      padding: 40px;
+      max-width: 960px;
+    }
+
+    /* ── Info Sections ────────────────────── */
+    .info-section {
+      background: var(--section-bg);
+      padding: 28px 32px;
+      margin-bottom: 24px;
+      border-radius: var(--section-radius);
+      box-shadow: var(--shadow-sm);
+      border: 1px solid var(--border-color);
+      transition: box-shadow 0.2s ease;
+    }
+
+    .info-section:hover {
+      box-shadow: 0 4px 14px rgba(0,0,0,0.04);
+    }
+
+    .section-title {
+      font-size: 13px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.8px;
+      color: var(--text-light);
+      margin-bottom: 22px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      border-bottom: 1px solid var(--border-color);
+      padding-bottom: 12px;
+    }
+
+    /* ── Profile Picture Section ──────────── */
     .profile-picture-container {
-      text-align: center;
-      margin-bottom: 0;
-      /* remove the 2rem space */
-      padding: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 10px 0;
     }
 
     .profile-img-box {
       position: relative;
-      width: 120px;
-      margin: 0 auto 8px auto;
+      margin-bottom: 16px;
     }
 
     .profile-picture {
@@ -56,164 +110,302 @@
       height: 120px;
       border-radius: 50%;
       object-fit: cover;
-      border: 4px solid #eee;
-      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.15);
+      border: 4px solid #fff;
+      box-shadow: 0 4px 14px rgba(0,0,0,0.1);
+    }
+
+    .avatar-initials {
+      width: 120px;
+      height: 120px;
+      border-radius: 50%;
+      background: #f1f5f9;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 38px;
+      font-weight: 700;
+      color: #64748b;
+      border: 4px solid #fff;
+      box-shadow: 0 4px 14px rgba(0,0,0,0.08);
     }
 
     .camera-icon {
       position: absolute;
-      bottom: 5px;
-      right: 5px;
-      background: #000;
+      bottom: 2px;
+      right: 2px;
+      background: var(--accent-color);
       color: #fff;
-      width: 32px;
-      height: 32px;
+      width: 34px;
+      height: 34px;
       border-radius: 50%;
       display: flex;
       align-items: center;
       justify-content: center;
       cursor: pointer;
+      border: 2px solid #fff;
+      transition: transform 0.2s, background 0.2s;
+    }
+
+    .camera-icon:hover {
+      transform: scale(1.08);
+      background: #334155;
+    }
+
+    .profile-label {
+      font-size: 13px;
+      color: var(--text-light);
+      margin-bottom: 8px;
+      font-weight: 500;
+    }
+
+    .remove-photo-btn {
+      color: #ef4444;
+      font-size: 12px;
+      font-weight: 600;
+      text-decoration: none;
+      transition: color 0.2s;
+    }
+
+    .remove-photo-btn:hover {
+      color: #dc2626;
+      text-decoration: underline;
+    }
+
+    /* ── Info Items ───────────────────────── */
+    .info-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 16px 0;
+      border-bottom: 1px solid #f1f5f9;
+    }
+
+    .info-item:last-child {
+      border-bottom: none;
+      padding-bottom: 0;
+    }
+
+    .field-info {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .field-label {
+      font-size: 13px;
+      color: var(--text-light);
+      font-weight: 500;
+      margin: 0;
+    }
+
+    .field-value {
+      font-size: 15px;
+      color: var(--text-dark);
+      font-weight: 600;
+      margin: 0;
+    }
+
+    .edit-button {
+      font-size: 13px;
+      color: var(--accent-color);
+      font-weight: 600;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 14px;
+      border-radius: 8px;
+      background: #f8fafc;
+      border: 1px solid var(--border-color);
+      transition: all 0.2s ease;
+    }
+
+    .edit-button:hover {
+      background: #f1f5f9;
+      color: #000;
+      border-color: #cbd5e1;
+    }
+
+    .change-password-btn {
+      display: inline-block;
+      margin-top: 14px;
+      padding: 11px 22px;
+      background: var(--accent-color);
+      color: #fff;
+      border-radius: 8px;
+      font-weight: 600;
       font-size: 14px;
+      text-decoration: none;
+      transition: background 0.2s, transform 0.15s;
     }
 
-    .default-icon {
-      font-size: 120px;
-      color: #888;
+    .change-password-btn:hover {
+      background: var(--accent-hover);
+      color: #fff;
+      transform: translateY(-1px);
     }
 
-    .upload-form {
-      margin-top: 1rem;
+    .password-text {
+      color: var(--text-light);
+      font-size: 13px;
+      margin: 0;
+      line-height: 1.5;
     }
 
-    .upload-form input[type="file"] {
-      margin-right: 1rem;
+    .status-active {
+      color: #10b981;
+      font-weight: 700;
     }
 
-    .upload-form button {
-      padding: 8px 16px;
-      background: #4CAF50;
-      color: white;
-      border: none;
-      border-radius: 4px;
-      cursor: pointer;
+    footer {
+      width: 100%;
+      margin-top:auto;
+      flex-shrink: 0;
     }
 
-    .upload-form button:hover {
-      background: #45a049;
+    /* ── Responsive ───────────────────────── */
+    @media (max-width: 991px) {
+      .main-content {
+        padding: 30px 20px;
+      }
+      .info-section {
+        padding: 22px 20px;
+      }
     }
 
-    .message {
-      margin-top: 0.5rem;
-      font-size: 0.95rem;
-    }
+    @media (max-width: 768px) {
+      .page-wrapper {
+        flex-direction: column;
+      }
 
-    .success {
-      color: #2e7d32;
-    }
+      .main-content {
+        padding: 20px 15px;
+        max-width: 100%;
+      }
 
-    .error {
-      color: #d32f2f;
+      .info-item {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 12px;
+      }
+
+      .edit-button {
+        width: 100%;
+        justify-content: center;
+      }
     }
   </style>
 </head>
 
 <body>
 
+  <!-- ✅ HEADER -->
   <%- include('../partials/user/header', { hideHeaderTop: true }) %>
-
-  <link rel="stylesheet" href="/css/cart.css">
-  <!-- <link rel="stylesheet" href="/css/header.css"> -->
-  <link rel="stylesheet" href="/css/shop.css">
-  <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
 
   <div class="page-wrapper">
 
-    <%- include('../partials/user/profile-sidebar-header') %>
+    <!-- ✅ SIDEBAR -->
+    <%- include('../partials/user/profile-sidebar-header', { activePage: 'profile' }) %>
 
+    <!-- ✅ MAIN CONTENT -->
     <main class="main-content">
+
       <!-- Profile Picture Section -->
       <section class="info-section">
         <div class="profile-picture-container">
           <div class="profile-img-box">
-            <% if (user.profilePicture) { %>
-              <img src="/uploads/profile/<%= user.profilePicture %>" alt="Profile Picture" class="profile-picture"
-                onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
-              <div class="avatar-initials" style="display:none;">
-                <%= user.name ? user.name.split(' ').map(n => n[0]).join('').toUpperCase().slice(0,2) : ' U' %>
-              </div>
+            <% if (user && user.profilePicture) { %>
+              <img src="/uploads/profile/<%= user.profilePicture %>" alt="Profile Picture" class="profile-picture" onerror="this.onerror=null; this.src='/img/hero/cr.jpg';">
             <% } else { %>
               <div class="avatar-initials">
-                <%= user.name ? user.name.split(' ').map(n => n[0]).join('').toUpperCase().slice(0,2) : ' U' %>
+                <%= user && user.name ? user.name.trim().split(/\s+/).map(n => n[0]).join('').toUpperCase().slice(0,2) : 'U' %>
               </div>
             <% } %>
-            <label for="profileFileInput" class="camera-icon">
+            <label for="profileFileInput" class="camera-icon" title="Change Photo">
               <i class="fa-solid fa-camera"></i>
             </label>
           </div>
-          <p class="profile-label">Profile Picture</p>
-          <a href="/profile/remove-photo" class="remove-photo-btn">Remove Photo</a>
-          <form action="/profile/upload" method="POST" enctype="multipart/form-data" id="uploadForm">
-            <input type="file" name="profilePicture" id="profileFileInput" style="display:none;"
-              onchange="document.getElementById('uploadForm').submit()">
-          </form>
-          <% if (messages && messages.success) { %>
-            <p class="message success"><%= messages.success %></p>
+          <p class="profile-label">Manage Profile Photo</p>
+          <% if (user && user.profilePicture) { %>
+            <a href="/profile/remove-photo" class="remove-photo-btn">Remove current photo</a>
           <% } %>
-          <% if (messages && messages.error) { %>
-            <p class="message error"><%= messages.error %></p>
+          <form action="/profile/upload" method="POST" enctype="multipart/form-data" id="uploadForm" style="display:none;">
+            <input type="file" name="profilePicture" id="profileFileInput" accept="image/*" onchange="this.form.submit()">
+          </form>
+          <% if (typeof messages !== 'undefined' && messages && messages.success) { %>
+            <p class="message success" style="color: #10b981; font-weight: 600; margin-top: 12px; font-size: 13px;"><%= messages.success %></p>
+          <% } %>
+          <% if (typeof messages !== 'undefined' && messages && messages.error) { %>
+            <p class="message error" style="color: #ef4444; font-weight: 600; margin-top: 12px; font-size: 13px;"><%= messages.error %></p>
           <% } %>
         </div>
       </section>
 
       <!-- Personal Info -->
       <section class="info-section">
-        <div class="header-container">
-          <h1 class="section-title">Personal Information</h1>
-        </div>
+        <span class="section-title"><i class="fa-solid fa-user"></i> Personal Information</span>
         <div class="info-item">
-          <h2 class="field-label">Full Name</h2>
-          <p class="field-value"><%= user.name %></p>
+          <div class="field-info">
+            <p class="field-label">Full Name</p>
+            <p class="field-value"><%= user && user.name ? user.name : 'N/A' %></p>
+          </div>
           <a href="/profile/change-username" class="edit-button">
-            <i class="fa-solid fa-pen"></i> Change fullName
+            <i class="fa-solid fa-user-pen"></i> Update Name
           </a>
         </div>
       </section>
 
       <!-- Contacts -->
       <section class="info-section">
-        <h1 class="section-title">Contacts</h1>
+        <span class="section-title"><i class="fa-solid fa-address-book"></i> Contact Details</span>
         <div class="info-item">
-          <h2 class="field-label">Email</h2>
-          <p class="field-value"><%= user.email %></p>
-          <a href="/profile/change-email" class="edit-button">
-            <i class="fa-solid fa-pen"></i> Change Email
-          </a>
+          <div class="field-info">
+            <p class="field-label">Primary Email</p>
+            <p class="field-value"><%= user && user.email ? user.email : 'N/A' %></p>
+          </div>
+          <% if (user && !user.googleId) { %>
+            <a href="/profile/change-email" class="edit-button">
+              <i class="fa-solid fa-envelope-circle-check"></i> Modify Email
+            </a>
+          <% } %>
         </div>
         <div class="info-item">
-          <h2 class="field-label">Phone</h2>
-          <p class="field-value"><%= user.phone || 'Not provided' %></p>
-        </div>
-      </section>
-
-      <!-- Account Settings -->
-      <section class="info-section">
-        <h1 class="section-title">Account Settings</h1>
-        <div class="info-item">
-          <h2 class="field-label">Account Status</h2>
-          <p class="field-value"><%= user.isBlocked ? 'Blocked' : 'Active' %></p>
+          <div class="field-info">
+            <p class="field-label">Mobile Number</p>
+            <p class="field-value"><%= user && user.phone ? user.phone : 'Not provided' %></p>
+          </div>
         </div>
       </section>
 
-      <!-- Password -->
+      <!-- Account Security -->
       <section class="info-section">
-        <h1 class="section-title">Password</h1>
-        <p class="password-text">Do you want to change your password?</p>
-        <a href="/changepassword" class="change-password-btn">Change Password</a>
+        <span class="section-title"><i class="fa-solid fa-shield-halved"></i> Account Security</span>
+        <div class="info-item">
+          <div class="field-info">
+            <p class="field-label">Current Status</p>
+            <p class="field-value <%= user && user.isBlocked ? '' : 'status-active' %>">
+              <%= user && user.isBlocked ? 'Access Restricted' : 'Active / Approved' %>
+            </p>
+          </div>
+        </div>
+        <div class="info-item" style="border-bottom: none; padding-top: 20px;">
+          <div class="field-info" style="width: 100%;">
+            <p class="field-label">Password Policy</p>
+            <p class="password-text">Regularly update your password to keep your account secure.</p>
+            <% if (user && !user.googleId) { %>
+              <a href="/changepassword" class="change-password-btn">Change Password</a>
+            <% } else { %>
+              <p class="text-muted small mt-2">Password management is handled by Google for this account.</p>
+            <% } %>
+          </div>
+        </div>
       </section>
+
     </main>
 
   </div>
 
+  <!-- ✅ FOOTER -->
   <%- include("../partials/user/footer") %>
 
 </body>

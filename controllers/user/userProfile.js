@@ -34,7 +34,7 @@ const getUserProfile = async (req, res) => {
     }
 
     // Render user profile page
-    return res.render("user/userprofile", { user: req.user, messages: req.flash(), user });
+    return res.render("user/userprofile", { user, messages: req.flash() });
   } catch (error) {
     console.log("User profile error:", error);
     return res.redirect("/pageNotFound");
@@ -49,6 +49,10 @@ const getchangepassword = async (req, res) => {
     if (!req.session.user) {
       return res.redirect("/login")
     }
+    const user = await User.findById(req.session.user);
+    if (user.googleId) {
+      return res.redirect("/userProfile");
+    }
     res.render("user/changepassword", { message: null })
   } catch (error) {
     console.log("error", error)
@@ -59,35 +63,55 @@ const getchangepassword = async (req, res) => {
 
 const postchangepassword = async (req, res) => {
   try {
-    const { oldPassword, newPassword } = req.body
-    console.log("old", oldPassword)
+    const { oldPassword, newPassword } = req.body;
 
     console.log("REQ BODY:", req.body);
+
     if (!req.session.user) {
-      return res.redirect("/login")
+      return res.redirect("/login");
     }
-    let userId = req.session.user
-    let user = await User.findById(userId);
 
-    console.log("USER PASSWORD:", user.password)
-    let match = await bcrypt.compare(oldPassword, user.password)
+    let userId = req.session.user;
+    let user = await User.findById(userId).select('+password');
+
+    if (user.googleId) {
+      return res.status(403).json({
+        success: false,
+        message: "Google users cannot change their password."
+      });
+    }
+
+    console.log("USER PASSWORD:", user.password);
+
+
+    if (!user || !user.password) {
+      return res.render("user/changepassword", {
+        message: "No password found. Please reset your password."
+      });
+    }
+
+    let match = await bcrypt.compare(oldPassword, user.password);
+
     if (!match) {
-      return res.render("user/changepassword", { message: "invalid old password" })
+      return res.render("user/changepassword", {
+        message: "Invalid old password"
+      });
     }
 
-    const hashedPassword = await bcrypt.hash(newPassword, 10)
-    user.password = hashedPassword
-    await user.save()
+    const hashedPassword = await bcrypt.hash(newPassword, 10);
+    user.password = hashedPassword;
+
+    await user.save();
+
     return res.render("user/changepassword", {
       message: "Password changed Successfully"
-    })
-  }
+    });
 
-  catch (error) {
+  } catch (error) {
     console.log("Change password error:", error);
     return res.redirect("/pageNotFound");
   }
-}
+};
 
 
 //updateprofile
@@ -104,7 +128,7 @@ const updateProfile = async (req, res) => {
       { new: true }
     );
 
-    res.redirect("/profile");
+    res.redirect("/userProfile");
   } catch (error) {
     console.log("Update profile error:", error);
     res.status(500).send("Error updating profile");
@@ -112,10 +136,14 @@ const updateProfile = async (req, res) => {
 }
 
 
-//changeEmail
 const postEmailChange = async (req, res) => {
   try {
     if (!req.session.user) return res.redirect("/login");
+
+    const user = await User.findById(req.session.user);
+    if (user.googleId) {
+      return res.status(403).send("Google users cannot change their email.");
+    }
 
     const { email } = req.body;
     if (!email) {
@@ -224,7 +252,7 @@ const verifyEmailOtp = async (req, res) => {
       return res.status(200).json({
         success: true,
         message: "Email updated successfully!",
-        redirectTo: "/profile"
+        redirectTo: "/userProfile"
       });
     }
 
@@ -273,7 +301,7 @@ const verifyEmailOtp = async (req, res) => {
       return res.status(200).json({
         success: true,
         message: "Name updated successfully!",
-        redirectTo: "/profile"
+        redirectTo: "/userProfile"
       });
     }
 
@@ -309,50 +337,17 @@ const loadEditProfile = async (req, res) => {
 const getEmailChange = async (req, res) => {
   try {
     if (!req.session.user) return res.redirect("/login")
+    
+    const user = await User.findById(req.session.user);
+    if (user.googleId) {
+      return res.redirect("/userProfile");
+    }
+
     res.render("user/changeEmail", { message: null, type: null })
   } catch (error) {
     res.redirect("/pageNotFound");
   }
 }
-
-
-
-///updateemail
-// const updateEmail=async(req,res)=>{
-//   try {
-//       if (!req.session.user) {
-//       return res.redirect("/login");
-
-//     }
-//      const { otp } = req.body;
-//      if (!req.session.emailOtp || Date.now() > req.session.otpExpiry) {
-//       return res.render("user/verify-email-otp", {
-//         message: "OTP expired",
-//         type: "error"
-//       });
-//     }
-//      if (otp !== req.session.emailOtp) {
-//       return res.render("user/verify-email-otp", {
-//         message: "Invalid OTP",
-//         type: "error"
-//       });
-//     }
-//     await User.findByIdAndUpdate(req.session.user, {
-//       email: req.session.newEmail
-//     });
-
-//    delete req.session.emailOtp;
-//     delete req.session.newEmail;
-//     delete req.session.otpExpiry;
-//     res.render("user/newEmail", {
-//       message: "Email updated successfully ",
-//       type: "success"
-//     });
-//   } catch (error) {
-//         res.redirect("/pageNotFound");
-//   }
-
-
 
 
 
@@ -405,60 +400,36 @@ const resendEmailOtp = async (req, res) => {
 const postChangeUsername = async (req, res) => {
   try {
     if (!req.session.user) {
-      return res.redirect("/login")
+      return res.json({ success: false, message: "Session expired" });
     }
-    const { username } = req.body
-    if (!username) {
-      return res.render("user/changeUsername", {
-        message: "Username is required",
-        type: "error"
-      })
+    const { username } = req.body;
+    if (!username || username.length < 3) {
+      return res.json({ success: false, message: "Invalid username" });
     }
-    if (username.length < 3 || username.length > 20) {
-      return res.render("user/changeUsername", {
-        message: "Username must be 3–20 characters long",
-        type: "error"
-      })
-    }
-    if (!/^[a-zA-Z0-9_]+$/.test(username)) {
-      return res.render("user/changeUsername", {
-        message: "Username can only contain letters, numbers, and underscore",
-        type: "error"
-      });
-    }
-    const existingUser = await User.findOne({ username });
-    if (existingUser && existingUser._id.toString() !== req.session.user.toString()) {
-      return res.render("user/changeUsername", {
-        message: "This username is already taken",
-        type: "error"
-      });
-    }
+
     const otp = generateOtp();
     const user = await User.findById(req.session.user).select('email');
     if (!user?.email) {
-      return res.render("user/changeUsername", {
-        message: "No email found. Please update your email first.",
-        type: "error"
-      })
+      return res.json({ success: false, message: "Email not found" });
     }
-    const emailSend = await sendVerificationEmail(user.email, otp)
-    if (!emailSend) {
-      return res.render("user/changeUsername", {
-        message: "Failed to send OTP.Try again later.",
-        type: "error"
-      })
-    }
-    req.session.newUsername = username
-    req.session.usernameOtp = otp.toString()
-    req.session.usernameOtpExpiry = Date.now() + 5 * 60 * 1000
 
-    return res.render("user/verify-email-otp", {
-      message: `OTP sent to your email (${user.email})`,
-      type: "success"
+    const emailSend = await sendVerificationEmail(user.email, otp);
+    if (!emailSend) {
+      return res.json({ success: false, message: "Failed to send OTP" });
+    }
+
+    req.session.newUsername = username;
+    req.session.usernameOtp = otp.toString();
+    req.session.usernameOtpExpiry = Date.now() + 5 * 60 * 1000;
+
+    return res.status(200).json({
+      success: true,
+      message: "OTP sent successfully",
+      redirectTo: "/profile/change-username-otp"
     });
   } catch (error) {
     console.error("Change username error:", error);
-    return res.redirect("/pageNotFound");
+    return res.json({ success: false, message: "Something went wrong" });
   }
 };
 
@@ -489,7 +460,7 @@ const verifyUsernameOtp = async (req, res) => {
     }
     const updatedUser = await User.findByIdAndUpdate(
       req.session.user,
-      { username: req.session.newUsername },
+      { name: req.session.newUsername },
       { new: true, runValidators: true }
     )
 
@@ -505,7 +476,7 @@ const verifyUsernameOtp = async (req, res) => {
     return res.status(200).json({
       success: true,
       message: "Username updated successfully!",
-      redirectTo: "/profile"
+      redirectTo: "/userProfile"
     })
   } catch (error) {
     console.error("Verify username OTP error:", error);
@@ -541,28 +512,50 @@ const resendUsernameOtp = async (req, res) => {
     return res.status(500).json({ success: false, message: "Server error" });
   }
 }
+
+const checkEmailExist = async (req, res) => {
+  try {
+    const { email } = req.query
+    const existingUser = await User.findOne({ email })
+    return res.json({ exists: !!existingUser })
+  } catch (error) {
+    console.log("Check email error:", error);
+    return res.status(500).json({ exists: false });
+  }
+}
+
 const getChangeUsername = async (req, res) => {
   try {
     if (!req.session.user) {
       return res.redirect("/login");
     }
-    const user = await User.findById(req.session.user).select('username email')
+    const user = await User.findById(req.session.user).select('name email')
     if (!user) {
       return res.redirect("/profile?error=user_not_found")
-
     }
     res.render("user/changeUsername", {
       user, message: null, type: null, title: "Change Username"
     })
-  }
-
-  catch (error) {
-    console.error("chage eroor", error)
+  } catch (error) {
+    console.error("Change username error:", error)
+    res.redirect("/pageNotFound");
   }
 }
 
-
-
+const getChangeUsernameOtp = async (req, res) => {
+  try {
+    if (!req.session.user || !req.session.newUsername) {
+      return res.redirect("/profile/change-username");
+    }
+    const user = await User.findById(req.session.user).select("email");
+    res.render("user/verify-email-otp", {
+      message: `OTP sent to ${user.email}`,
+      type: "success"
+    });
+  } catch (error) {
+    res.redirect("/profile/change-username");
+  }
+};
 
 
 const uploadProfilePicture = async (req, res) => {
@@ -587,11 +580,10 @@ const uploadProfilePicture = async (req, res) => {
 
   }
 }
+
 const removeProfilePhoto = async (req, res) => {
   try {
     const userId = req.session.user
-
-
     const user = await User.findById(userId);
     if (!user) {
       return res.redirect('/login');
@@ -620,7 +612,6 @@ const removeProfilePhoto = async (req, res) => {
 
 
 
-
 module.exports = {
   getUserProfile,
   getchangepassword,
@@ -637,6 +628,8 @@ module.exports = {
   verifyUsernameOtp,
   resendUsernameOtp,
   getChangeUsername,
-  removeProfilePhoto
+  removeProfilePhoto,
+  getChangeUsernameOtp,
+  checkEmailExist
 
 };

@@ -7,17 +7,16 @@ const flash = require('connect-flash');
 const passport = require("./config/passport.js")
 const db = require("./config/db.js")
 const nocache = require("nocache");
-const setUserData = require("./middleware/setUserData.js");
+const attachUser = require("./middleware/attachUser.js");
 const errorMiddleware = require("./middleware/errorMiddleware");
-
+const wishlistCountMiddleware = require("./middleware/wishlistCount");
 const app = express()
 
 const adminRouter = require("./routes/adminRouter.js")
 const userRouter = require("./routes/userRouter.js")
-const profileRoutes = require("./routes/userRouter.js");
 
 const cartCountMiddleware = require("./middleware/cartCount.js")
-
+const blockCheck = require("./middleware/blockMiddleware")
 //connect to database
 db()
 //Middleware
@@ -34,24 +33,31 @@ app.use(session({
 
   }
 }))
-app.use(flash());
+app.use(flash())
 
 app.use((req, res, next) => {
   res.locals.success = req.flash('success');
   res.locals.error = req.flash('error');
   next();
 });
-app.use(cartCountMiddleware)
 
-app.use((req, res, next) => {
-  res.locals.user = req.session.user || null;
-  next();
-});
+
+
 // app.use(userMiddleware)
 // app.use(locals)
+app.use((req, res, next) => {
+  res.set('Cache-Control', 'no-store, no-cache, must-revalidate, private');
+  res.set('Pragma', 'no-cache');
+  res.set('Expires', '0');
+  next();
+});
 app.use(nocache())
 app.use(passport.initialize())
 app.use(passport.session())
+app.use(blockCheck);
+app.use(attachUser)
+app.use(cartCountMiddleware)
+app.use(wishlistCountMiddleware)
 
 app.use("/uploads", express.static(path.join(__dirname, "public/uploads")));
 
@@ -74,15 +80,12 @@ app.set("views", [
 //Routes
 app.use("/admin", adminRouter)
 app.use("/", userRouter);
-app.use("/admin/category", adminRouter)
-app.use("/profile", profileRoutes);
-
-app.use(setUserData)
-
+app.use("/category", adminRouter)
+app.use("/profile", userRouter);
 app.use(errorMiddleware)
 
 app.listen(process.env.PORT, () => {
-  console.log(`Server Running on http://localhost:${3000}`);
+  console.log(`Server Running on http://localhost:${process.env.PORT}`);
 })
 
 

@@ -55,16 +55,19 @@ const adminLogin = async (req, res) => {
 const logout = async (req, res) => {
   try {
     req.session.destroy(err => {
-      if (err) return res.json({ success: false });
-
-      res.clearCookie("connect.sid");
+      if (err) {
+        console.error("Session destruction error:", err);
+        return res.json({ success: false });
+      }
+      res.clearCookie("admin.sid");
       res.json({ success: true });
     });
   } catch (error) {
+    console.error("Logout error:", error);
     res.json({ success: false });
   }
 };
-
+  
 module.exports = { loadLogin,
      adminLogin,
       logout };

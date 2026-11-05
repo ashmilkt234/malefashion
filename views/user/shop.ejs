@@ -242,64 +242,54 @@
         });
 
 
-        async function addToCart(productId) {
-  const response = await fetch("/add-to-cart", {
-    method: "POST",
-    headers: {
-      "Content-Type": "application/json"
-    },
-    body: JSON.stringify({
-      productId: productId,
-      quantity: 1
-    })
-  });
-
-  const data = await response.json();
-
-  if (data.success) {
-    window.location.href = "/cart";  // 🔥 This opens cart page
-  } else {
-    alert(data.message);
-  }
-}
-
-
- if(window.location.search.includes('page=')) {
-    window.scrollTo({ top: 0, behavior: 'smooth' });
-}
-
-document.querySelectorAll('a[href^="/shop"]').forEach(link => {
-    link.addEventListener('click', function() {
-        document.querySelector('.products-container').style.opacity = '0.6';
-    });
-});
-
 async function addToCart(productId) {
-  try {
-    const response = await fetch("/cart/add", {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json"
-      },
-      body: JSON.stringify({
-        productId: productId,
-        quantity: 1
-      })
-    });
+    try {
+        const response = await fetch("/cart/add", {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json"
+            },
+            body: JSON.stringify({
+                productId,
+                quantity: 1
+            })
+        });
 
-    const data = await response.json();
+        const data = await response.json();
 
-    if (data.success) {
-      window.location.href = "/cart";
-    } else {
-      alert(data.message);
+        if (data.success) {
+            const countBadge = document.querySelector('.cart-count');
+
+            if (countBadge && data.cartCount !== undefined) {
+                countBadge.innerText = data.cartCount;
+            }
+
+            Swal.fire({
+                icon: 'success',
+                title: 'Added to Cart!',
+                text: 'Product added successfully ✅',
+                showConfirmButton: false,
+                timer: 1500
+            });
+
+        } else {
+            Swal.fire({
+                icon: 'error',
+                title: 'Error!',
+                text: data.message || 'Failed to add to cart'
+            });
+        }
+
+    } catch (error) {
+        console.error("Error:", error);
+
+        Swal.fire({
+            icon: 'error',
+            title: 'Error!',
+            text: 'Something went wrong. Please try again.'
+        });
     }
-
-  } catch (error) {
-    console.log("Error:", error);
-  }
 }
-
 
 async function addToWishlist(productId) {
   const response = await fetch("/add-to-wishlist", {
@@ -346,27 +336,6 @@ async function moveToCart(productId) {
 
   if (data.success) {
     location.reload();
-  } else {
-    alert(data.message);
-  }
-}
-
-
-// Add to Cart (Shop Page)
-async function addToCart(productId) {
-  const response = await fetch("/add-to-cart", {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({
-      productId,
-      quantity: 1
-    })
-  });
-
-  const data = await response.json();
-
-  if (data.success) {
-    window.location.href = "/cart";
   } else {
     alert(data.message);
   }

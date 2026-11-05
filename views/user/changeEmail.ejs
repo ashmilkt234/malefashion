@@ -1,35 +1,285 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
-  <title>Change Email</title>
-  <link rel="stylesheet" href="/css/change-email.css">
+  <meta charset="UTF-8">
+  <title>Update Email | Dashboard</title>
+
+  <!-- Google Fonts & Icons -->
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+  <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
+  <!-- Site Styles -->
+  <link rel="stylesheet" href="/css/bootstrap.min.css">
+  <link rel="stylesheet" href="/css/style.css">
+  <link rel="stylesheet" href="/css/userprofile.css">
+
+  <style>
+    :root {
+      --primary-bg: #f8fafc;
+      --section-bg: #ffffff;
+      --accent-color: #000;
+      --text-dark: #1e293b;
+      --text-light: #64748b;
+      --border-color: #e2e8f0;
+      --shadow-sm: 0 1px 3px rgba(0,0,0,0.1);
+      --section-radius: 12px;
+    }
+
+    body {
+      background-color: var(--primary-bg);
+      color: var(--text-dark);
+      font-family: 'Inter', sans-serif;
+    }
+
+    .page-wrapper {
+      display: flex;
+      flex-direction: row;
+      min-height: calc(100vh - 70px);
+      width: 100%;
+      background: var(--primary-bg);
+    }
+
+    .main-content {
+      flex: 1;
+      min-width: 0;
+      padding: 40px;
+      max-width: 720px;
+    }
+
+    @media (max-width: 768px) {
+      .page-wrapper {
+        flex-direction: column;
+      }
+      .main-content {
+        padding: 20px 15px;
+        max-width: 100%;
+      }
+    }
+
+    .form-container {
+      background: var(--section-bg);
+      padding: 40px;
+      border-radius: var(--section-radius);
+      box-shadow: var(--shadow-sm);
+      border: 1px solid var(--border-color);
+    }
+
+    .section-title {
+      font-size: 14px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      color: var(--text-light);
+      margin-bottom: 25px;
+      display: block;
+      border-bottom: 1px solid var(--border-color);
+      padding-bottom: 10px;
+    }
+
+    .form-group {
+      margin-bottom: 20px;
+    }
+
+    .form-group label {
+      display: block;
+      font-weight: 600;
+      font-size: 14px;
+      margin-bottom: 8px;
+      color: var(--text-dark);
+    }
+
+    .form-control-modern {
+      width: 100%;
+      padding: 12px 16px;
+      border: 1px solid var(--border-color);
+      border-radius: 8px;
+      font-size: 15px;
+      transition: all 0.2s;
+    }
+
+    .form-control-modern:focus {
+      outline: none;
+      border-color: var(--accent-color);
+      box-shadow: 0 0 0 3px rgba(0,0,0,0.05);
+    }
+
+    .submit-btn {
+      width: 100%;
+      padding: 14px;
+      background: #000;
+      color: #fff;
+      border: none;
+      border-radius: 8px;
+      font-weight: 600;
+      font-size: 16px;
+      cursor: pointer;
+      transition: all 0.2s;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+    }
+
+    .submit-btn:hover {
+      background: #1a1a1a;
+      transform: translateY(-1px);
+    }
+
+    .submit-btn:disabled {
+      background: #94a3b8;
+      cursor: not-allowed;
+      transform: none;
+    }
+
+    .back-btn {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      color: var(--text-light);
+      text-decoration: none;
+      font-size: 14px;
+      margin-top: 20px;
+      font-weight: 500;
+      transition: color 0.2s;
+    }
+
+    .back-btn:hover {
+      color: var(--text-dark);
+    }
+
+    .error-msg {
+      color: #ef4444;
+      font-size: 13px;
+      margin-top: 6px;
+      display: none;
+    }
+
+    /* Page Loader Overlay */
+    #page-loader {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(255,255,255,0.9);
+      display: none;
+      justify-content: center;
+      align-items: center;
+      z-index: 9999;
+      flex-direction: column;
+      gap: 15px;
+    }
+
+    .spinner {
+      width: 40px;
+      height: 40px;
+      border: 3px solid #f3f3f3;
+      border-top: 3px solid #000;
+      border-radius: 50%;
+      animation: spin 1s linear infinite;
+    }
+
+    @keyframes spin {
+      0% { transform: rotate(0deg); }
+      100% { transform: rotate(360deg); }
+    }
+  </style>
 </head>
+
 <body>
 
-  <div class="change-email-container">
-    <h3>Change Email</h3>
-
-    <% if (message) { %>
-      <p class="<%= type === 'error' ? 'error-msg' : 'success-msg' %>">
-        <%= message %>
-      </p>
-    <% } %>
-
-    <form action="/profile/change-email" method="POST">
-      <div class="input-group">
-        <input 
-          type="email" 
-          name="email" 
-          placeholder="Enter new email" 
-          required
-        >
-      </div>
-
-      <button type="submit" class="btn-submit">
-        Send OTP
-      </button>
-    </form>
+  <!-- Full Page Loader -->
+  <div id="page-loader">
+    <div class="spinner"></div>
+    <span style="font-weight: 600; font-size: 14px;">Sending Verification Message...</span>
   </div>
 
+  <!-- ✅ HEADER -->
+  <%- include('../partials/user/header', { hideHeaderTop: true }) %>
+
+  <div class="page-wrapper">
+    
+    <!-- ✅ TOP NAV -->
+    <%- include('../partials/user/profile-sidebar-header', { activePage: 'profile' }) %>
+
+    <main class="main-content">
+      <div class="form-container">
+        <span class="section-title">Update Your Email</span>
+        
+        <p style="color: var(--text-light); font-size: 14px; margin-bottom: 30px;">
+          To ensure security, we will send an OTP to your new email address for verification.
+        </p>
+
+        <form id="changeEmailForm">
+          <div class="form-group">
+            <label for="emailInput">New Email Address</label>
+            <input 
+              type="email" 
+              name="email" 
+              id="emailInput" 
+              class="form-control-modern"
+              placeholder="e.g. name@example.com"
+              required
+            >
+            <small id="emailError" class="error-msg"></small>
+          </div>
+
+          <button type="submit" id="submitBtn" class="submit-btn">
+            <i class="fa-solid fa-envelope"></i> Send Verification OTP
+          </button>
+        </form>
+
+        <a href="/userprofile" class="back-btn">
+          <i class="fa-solid fa-arrow-left"></i> Back to Dashboard
+        </a>
+      </div>
+    </main>
+
+    <!-- ✅ FOOTER -->
+    <%- include('../partials/user/footer') %>
+  </div>
+
+  <script>
+    document.getElementById('changeEmailForm').addEventListener('submit', async function(e) {
+      e.preventDefault();
+      const loader = document.getElementById('page-loader');
+      const btn = document.getElementById('submitBtn');
+      const email = document.getElementById('emailInput').value.trim();
+      const errorEl = document.getElementById('emailError');
+
+      errorEl.style.display = 'none';
+      loader.style.display = 'flex';
+
+      try {
+        // First check if email exists (similar to your previous logic)
+        const checkRes = await fetch('/profile/check-email?email=' + encodeURIComponent(email));
+        const checkData = await checkRes.json();
+
+        if (checkData.exists) {
+          loader.style.display = 'none';
+          errorEl.textContent = "This email is already registered to another account.";
+          errorEl.style.display = "block";
+          return;
+        }
+
+        // If check passed, the previous code used this.submit()
+        // But since we want the professional loader to stay, let's use a standard form submit
+        // or convert it to AJAX as well. I'll use standard submit as your controller likely expects it.
+        // Wait, postEmailChange in userProfile.js renders ejs.
+        
+        this.submit();
+
+      } catch (err) {
+        loader.style.display = 'none';
+        Swal.fire({
+          icon: 'error',
+          title: 'Error',
+          text: 'Something went wrong. Please try again.',
+          confirmButtonColor: '#000'
+        });
+      }
+    });
+  </script>
 </body>
 </html>
