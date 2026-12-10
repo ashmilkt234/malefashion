@@ -131,23 +131,23 @@ const proceedToPayment = async (req, res) => {
     console.log("[PROCEED] Received selectedAddress:", selectedAddress);
 
     if (!userId) {
-      return res.json({ success: false, message: "Please login" });
+      return res.status(401).json({ success: false, message: "Please login" });
     }
 
     if (!selectedAddress) {
-      return res.json({ success: false, message: "Please select an address" });
+      return res.status(400).json({ success: false, message: "Please select an address" });
     }
 
     // Check cart
     const cart = await Cart.findOne({ user_id: userId }).populate("items.product_id");
     if (!cart || cart.items.length === 0) {
-      return res.json({ success: false, message: "Your cart is empty." });
+      return res.status(400).json({ success: false, message: "Your cart is empty." });
     }
 
     // ✅ VALIDATION: Check for blocked, deleted, unlisted, or out-of-stock products
     const unavailableProducts = await validateCartProducts(cart.items);
     if (unavailableProducts.length > 0) {
-      return res.json({
+      return res.status(400).json({
         success: false,
         isProductUnavailable: true,
         title: "Product Unavailable!",
@@ -164,7 +164,7 @@ const proceedToPayment = async (req, res) => {
     });
 
     if (!address) {
-      return res.json({ success: false, message: "Invalid or unauthorized address" });
+      return res.status(401).json({ success: false, message: "Invalid or unauthorized address" });
     }
 
     // Save to session
@@ -180,10 +180,10 @@ const proceedToPayment = async (req, res) => {
 
     console.log("[PROCEED] Session after save:", req.session.checkout);
 
-    res.json({ success: true, render: "/payment" });
+    res.status(500).json({ success: true, render: "/payment" });
   } catch (error) {
     console.error("Proceed to payment error:", error);
-    res.json({ success: false, message: "Something went wrong" });
+    res.status(500).json({ success: false, message: "Something went wrong" });
   }
 };
 
@@ -193,28 +193,28 @@ const placeOrder = async (req, res) => {
     const { comments, paymentMethod: reqPaymentMethod } = req.body;
 
     if (!userId) {
-      return res.json({ success: false, message: "Please login" });
+      return res.status(401).json({ success: false, message: "Please login" });
     }
 
     const checkout = req.session.checkout || {};
     if (!checkout.selectedAddress) {
-      return res.json({ success: false, message: "No address selected" });
+      return res.status(400).json({ success: false, message: "No address selected" });
     }
 
     const address = await Address.findById(checkout.selectedAddress);
     if (!address) {
-      return res.json({ success: false, message: "Invalid address" });
+      return res.status(400).json({ success: false, message: "Invalid address" });
     }
 
     const cart = await Cart.findOne({ user_id: userId }).populate("items.product_id");
     if (!cart || cart.items.length === 0) {
-      return res.json({ success: false, message: "Cart empty" });
+      return res.status(400).json({ success: false, message: "Cart empty" });
     }
 
     // ✅ VALIDATION: Check for blocked, deleted, unlisted, or unavailable products before placing order
     const unavailableProducts = await validateCartProducts(cart.items);
     if (unavailableProducts.length > 0) {
-      return res.json({
+      return res.status(400).json({
         success: false,
         isProductUnavailable: true,
         title: "Product Unavailable!",
@@ -274,7 +274,7 @@ const placeOrder = async (req, res) => {
     if (isWalletPayment) {
       const userDoc = await User.findById(userId);
       if (!userDoc || (userDoc.wallet || 0) < totalAmount) {
-        return res.json({
+        return res.status(400).json({
           success: false,
           message: `Insufficient wallet balance. Available: ₹${userDoc?.wallet || 0}, Required: ₹${totalAmount}`
         });
@@ -359,7 +359,7 @@ const placeOrder = async (req, res) => {
       ? "Order placed successfully using Wallet!"
       : "Order placed successfully with Cash on Delivery!";
 
-    res.json({
+    res.status(200).json({
       success: true,
       message: successMsg,
       orderId: newOrder._id
@@ -367,7 +367,7 @@ const placeOrder = async (req, res) => {
 
   } catch (error) {
     console.error("Place order error:", error);
-    res.json({ success: false, message: error.message || "Something went wrong" });
+    res.status(500).json({ success: false, message: error.message || "Something went wrong" });
   }
 };
 
@@ -513,7 +513,7 @@ const addAddressFromCheckout = async (req, res) => {
     }
     req.session.checkout.selectedAddress = newAddress._id.toString();
 
-    return res.json({
+    return res.status(200).json({
       success: true,
       message: "Address added successfully!",
       address: newAddress
@@ -532,28 +532,28 @@ const createRazorpayOrder = async (req, res) => {
   try {
     const userId = req.session.user;
     if (!userId) {
-      return res.json({ success: false, message: "Please login to proceed" });
+      return res.status(401).json({ success: false, message: "Please login to proceed" });
     }
 
     const checkout = req.session.checkout || {};
     if (!checkout.selectedAddress) {
-      return res.json({ success: false, message: "Please select a delivery address" });
+      return res.status(400).json({ success: false, message: "Please select a delivery address" });
     }
 
     const address = await Address.findById(checkout.selectedAddress);
     if (!address) {
-      return res.json({ success: false, message: "Invalid delivery address" });
+      return res.status(400).json({ success: false, message: "Invalid delivery address" });
     }
 
     const cart = await Cart.findOne({ user_id: userId }).populate("items.product_id");
     if (!cart || cart.items.length === 0) {
-      return res.json({ success: false, message: "Your cart is empty" });
+      return res.status(400).json({ success: false, message: "Your cart is empty" });
     }
 
     // Validate cart items
     const unavailableProducts = await validateCartProducts(cart.items);
     if (unavailableProducts.length > 0) {
-      return res.json({
+      return res.status(400).json({
         success: false,
         isProductUnavailable: true,
         title: "Product Unavailable!",
@@ -599,7 +599,7 @@ const createRazorpayOrder = async (req, res) => {
 
     const razorpay = getRazorpayInstance();
     if (!razorpay) {
-      return res.json({
+      return res.status(400).json({
         success: false,
         message: "Razorpay is not configured. Please add RAZORPAY_KEY_ID and RAZORPAY_KEY_SECRET in .env"
       });
@@ -619,7 +619,7 @@ const createRazorpayOrder = async (req, res) => {
     const rzpOrder = await razorpay.orders.create(options);
     const user = await User.findById(userId).lean();
 
-    return res.json({
+    return res.status(200).json({
       success: true,
       razorpayOrder: rzpOrder,
       keyId: process.env.RAZORPAY_KEY_ID || process.env.Test_API_Key,
@@ -633,7 +633,7 @@ const createRazorpayOrder = async (req, res) => {
 
   } catch (error) {
     console.error("Create Razorpay Order Error:", error);
-    return res.json({ success: false, message: "Failed to initiate online payment. Please try again." });
+    return res.status(500).json({ success: false, message: "Failed to initiate online payment. Please try again." });
   }
 };
 
@@ -642,19 +642,19 @@ const verifyRazorpayPayment = async (req, res) => {
   try {
     const userId = req.session.user;
     if (!userId) {
-      return res.json({ success: false, message: "Please login" });
+      return res.status(401).json({ success: false, message: "Please login" });
     }
 
     const { razorpay_order_id, razorpay_payment_id, razorpay_signature, comments } = req.body;
 
     if (!razorpay_order_id || !razorpay_payment_id || !razorpay_signature) {
-      return res.json({ success: false, message: "Payment details missing" });
+      return res.status(400).json({ success: false, message: "Payment details missing" });
     }
 
     // Signature verification
     const secret = process.env.RAZORPAY_KEY_SECRET || process.env.Test_Key_Secret;
     if (!secret) {
-      return res.json({ success: false, message: "Razorpay secret key missing on server" });
+      return res.status(400).json({ success: false, message: "Razorpay secret key missing on server" });
     }
 
     const hmac = crypto.createHmac("sha256", secret);
@@ -662,24 +662,24 @@ const verifyRazorpayPayment = async (req, res) => {
     const generatedSignature = hmac.digest("hex");
 
     if (generatedSignature !== razorpay_signature) {
-      return res.json({ success: false, message: "Payment verification failed: Signature mismatch" });
+      return res.status(400).json({ success: false, message: "Payment verification failed: Signature mismatch" });
     }
 
     const checkout = req.session.checkout || {};
     const address = await Address.findById(checkout.selectedAddress);
     if (!address) {
-      return res.json({ success: false, message: "Invalid delivery address" });
+      return res.status(400).json({ success: false, message: "Invalid delivery address" });
     }
 
     const cart = await Cart.findOne({ user_id: userId }).populate("items.product_id");
     if (!cart || cart.items.length === 0) {
-      return res.json({ success: false, message: "Cart is empty" });
+      return res.status(400).json({ success: false, message: "Cart is empty" });
     }
 
     // Validate cart products
     const unavailableProducts = await validateCartProducts(cart.items);
     if (unavailableProducts.length > 0) {
-      return res.json({
+      return res.status(400).json({
         success: false,
         isProductUnavailable: true,
         title: "Product Unavailable!",
@@ -796,7 +796,7 @@ const verifyRazorpayPayment = async (req, res) => {
     await cart.save();
     delete req.session.checkout;
 
-    return res.json({
+    return res.status(200).json({
       success: true,
       message: "Payment successful and order placed!",
       orderId: newOrder._id
@@ -804,7 +804,7 @@ const verifyRazorpayPayment = async (req, res) => {
 
   } catch (error) {
     console.error("Verify Razorpay Payment Error:", error);
-    return res.json({ success: false, message: "Failed to process payment and order" });
+    return res.status(500).json({ success: false, message: "Failed to process payment and order" });
   }
 };
 

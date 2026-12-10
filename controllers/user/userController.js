@@ -53,29 +53,29 @@ console.log("Gmail SMTP Connected:", isConnected);
       const { otp } = req.body;
 
       if (!req.session.userData || !req.session.userData.email) {
-        return res.json({ success: false, message: "Session expired. Please sign up again." });
+        return res.status(401).json({ success: false, message: "Session expired. Please sign up again." });
       }
 
       const { email } = req.session.userData;
 
       if (!otp || String(otp).trim().length !== 6) {
-        return res.json({ success: false, message: "Please enter a valid 6-digit OTP" });
+        return res.status(400).json({ success: false, message: "Please enter a valid 6-digit OTP" });
       }
 
       const otpRecord = await Otp.findOne({ email, purpose: "signup" });
 
       if (!otpRecord) {
-        return res.json({ success: false, message: "OTP not found or expired. Please resend." });
+        return res.status(404).json({ success: false, message: "OTP not found or expired. Please resend." });
       }
 
       if (Date.now() > new Date(otpRecord.expiresAt).getTime()) {
         await Otp.deleteOne({ _id: otpRecord._id });
-        return res.json({ success: false, message: "OTP expired. Please resend OTP." });
+        return res.status(400).json({ success: false, message: "OTP expired. Please resend OTP." });
       }
 
       const isValid = await bcrypt.compare(String(otp).trim(), otpRecord.otp);
       if (!isValid) {
-        return res.json({ success: false, message: "Invalid OTP. Please try again." });
+        return res.status(400).json({ success: false, message: "Invalid OTP. Please try again." });
       }
 
       // OTP SUCCESS
@@ -101,14 +101,14 @@ console.log("Gmail SMTP Connected:", isConnected);
       req.session.save((err) => {
         if (err) {
           console.error("Session save error after registration:", err);
-          return res.json({ success: false, message: "Session error. Please log in." });
+          return res.status(500).json({ success: false, message: "Session error. Please log in." });
         }
-        return res.json({ success: true, message: "Registration successful!", redirectTo: "/" });
+        return res.status(500).json({ success: true, message: "Registration successful!", redirectTo: "/" });
       });
 
     } catch (error) {
       console.error("verifyotp error:", error);
-      return res.json({ success: false, message: "Server error" });
+      return res.status(500).json({ success: false, message: "Server error" });
     }
   };
 
@@ -124,7 +124,7 @@ console.log("Gmail SMTP Connected:", isConnected);
       const purpose = req.session.authType || "signup";
 
       if (!email) {
-        return res.json({ success: false, message: "Session expired. Please try again." });
+        return res.status(401).json({ success: false, message: "Session expired. Please try again." });
       }
 
       const otp = generateOtp();
@@ -142,14 +142,14 @@ console.log("Gmail SMTP Connected:", isConnected);
 
       const emailSent = await sendVerificationEmail(email, otp);
       if (!emailSent) {
-        return res.json({ success: false, message: "Failed to send OTP email. Please check your credentials or try again later." });
+        return res.status(400).json({ success: false, message: "Failed to send OTP email. Please check your credentials or try again later." });
       }
 
       console.log("OTP email sent successfully");
-      return res.json({ success: true, message: "OTP resent successfully" });
+      return res.status(500).json({ success: true, message: "OTP resent successfully" });
     } catch (error) {
       console.error("resendOtp error:", error);
-      return res.json({ success: false, message: "Server error while resending OTP" });
+      return res.status(500).json({ success: false, message: "Server error while resending OTP" });
     }
   };
 
@@ -408,11 +408,11 @@ console.log("Gmail SMTP Connected:", isConnected);
       const findUser = await User.findOne({ isAdmin: false, email });
 
       if (!findUser) {
-        return res.json({ success: false, message: "User not found" })
+        return res.status(404).json({ success: false, message: "User not found" })
       }
 
       if (findUser.isBlocked) {
-        return res.json({ success: false, message: "User blocked by admin" })
+        return res.status(400).json({ success: false, message: "User blocked by admin" })
       }
       if (!findUser.password) {
         return res.status(400).json({
@@ -425,12 +425,12 @@ console.log("Gmail SMTP Connected:", isConnected);
 
 
       if (!passwordMatch) {
-        return res.json({ success: false, message: "Incorrect password" });
+        return res.status(400).json({ success: false, message: "Incorrect password" });
       }
 
       req.session.user = findUser._id;
       req.session.isAdmin = false;
-      res.json({ success: true, message: "Login successful" });
+      res.status(500).json({ success: true, message: "Login successful" });
 
     } catch (error) {
       console.error("Login error:", error);
@@ -539,24 +539,24 @@ console.log("Gmail SMTP Connected:", isConnected);
     try {
       const { otp } = req.body;
       if (!req.session.userData || !req.session.userData.email) {
-        return res.json({ success: false, message: "Session expired. Please request a new OTP." });
+        return res.status(401).json({ success: false, message: "Session expired. Please request a new OTP." });
       }
       const { email } = req.session.userData;
 
       const otpRecord = await Otp.findOne({ email, purpose: "forgot-password" });
 
       if (!otpRecord) {
-        return res.json({ success: false, message: "OTP expired or not found. Please resend." });
+        return res.status(404).json({ success: false, message: "OTP expired or not found. Please resend." });
       }
 
       if (Date.now() > new Date(otpRecord.expiresAt).getTime()) {
         await Otp.deleteOne({ _id: otpRecord._id });
-        return res.json({ success: false, message: "OTP expired. Please resend OTP." });
+        return res.status(400).json({ success: false, message: "OTP expired. Please resend OTP." });
       }
 
       const valid = await bcrypt.compare(String(otp).trim(), otpRecord.otp);
       if (!valid) {
-        return res.json({ success: false, message: "Invalid OTP. Please try again." });
+        return res.status(400).json({ success: false, message: "Invalid OTP. Please try again." });
       }
 
       await Otp.deleteOne({ _id: otpRecord._id });
@@ -565,13 +565,13 @@ console.log("Gmail SMTP Connected:", isConnected);
       req.session.save((err) => {
         if (err) {
           console.error("Session save error on verifyForgotOtp:", err);
-          return res.json({ success: false, message: "Session error" });
+          return res.status(500).json({ success: false, message: "Session error" });
         }
-        return res.json({ success: true, redirect: "/reset-password" });
+        return res.status(500).json({ success: true, redirect: "/reset-password" });
       });
     } catch (error) {
       console.error("verifyForgotOtp error:", error);
-      return res.json({ success: false, message: "Server error" });
+      return res.status(500).json({ success: false, message: "Server error" });
     }
   };
 
@@ -581,7 +581,7 @@ console.log("Gmail SMTP Connected:", isConnected);
     try {
       // OTP must be verified first
       if (!req.session.isOtpVerified) {
-        return res.json({
+        return res.status(400).json({
           success: false,
           message: "OTP verification required"
         });
@@ -589,7 +589,7 @@ console.log("Gmail SMTP Connected:", isConnected);
 
       // Session check
       if (!req.session.userData || !req.session.userData.email) {
-        return res.json({
+        return res.status(401).json({
           success: false,
           message: "Session expired"
         });
@@ -599,7 +599,7 @@ console.log("Gmail SMTP Connected:", isConnected);
       const { email } = req.session.userData;
 
       if (password !== confirmPassword) {
-        return res.json({
+        return res.status(400).json({
           success: false,
           message: "Passwords do not match"
         });
@@ -607,7 +607,7 @@ console.log("Gmail SMTP Connected:", isConnected);
 
       const findUser = await User.findOne({ email, isAdmin: false });
       if (!findUser) {
-        return res.json({
+        return res.status(404).json({
           success: false,
           message: "User not found"
         });
@@ -623,13 +623,13 @@ console.log("Gmail SMTP Connected:", isConnected);
       req.session.destroy(err => {
         if (err) {
           console.error("Session destroy error:", err);
-          return res.json({
+          return res.status(400).json({
             success: false,
             message: "Session cleanup failed"
           });
         }
 
-        return res.json({
+        return res.status(200).json({
           success: true,
           message: "Password reset successfully",
           redirect: "/login"
@@ -638,7 +638,7 @@ console.log("Gmail SMTP Connected:", isConnected);
 
     } catch (error) {
       console.error("Reset password error:", error);
-      return res.json({
+      return res.status(500).json({
         success: false,
         message: "Internal server error"
       });

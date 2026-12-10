@@ -49,7 +49,7 @@ const userBlocked = async (req, res) => {
 
     await User.findByIdAndUpdate(id, { isBlocked: true });
 
-    res.json({ success: true }); 
+    res.status(500).json({ success: true }); 
   } catch (error) {
     console.log(error);
     res.status(500).json({ success: false });
@@ -63,7 +63,7 @@ const userunBlocked = async (req, res) => {
 
     await User.findByIdAndUpdate(id, { isBlocked: false });
 
-    res.json({ success: true }); 
+    res.status(500).json({ success: true }); 
   } catch (error) {
     console.log(error);
     res.status(500).json({ success: false });

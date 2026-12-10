@@ -34,26 +34,26 @@ const addToWishlist=async(req,res)=>{
     const { productId } = req.body;
 
     if (!userId) {
-      return res.json({ success: false, message: "Login required" });
+      return res.status(401).json({ success: false, message: "Login required" });
     }
 
     const product = await Product.findById(productId);
     console.log("Product Found:", product);
 
  if (!product) {
-  return res.json({ success: false, message: "Product not found" });
+  return res.status(404).json({ success: false, message: "Product not found" });
 }
 
 if (product.isBlocked) {
-  return res.json({ success: false, message: "Product is blocked" });
+  return res.status(400).json({ success: false, message: "Product is blocked" });
 }
 
 if (product.isDeleted) {
-  return res.json({ success: false, message: "Product is deleted" });
+  return res.status(400).json({ success: false, message: "Product is deleted" });
 }
 
 if (product.quantity <= 0) {
-  return res.json({ success: false, message: "Out of stock" });
+  return res.status(400).json({ success: false, message: "Out of stock" });
 }
 
 
@@ -76,11 +76,11 @@ if (product.quantity <= 0) {
 
     await wishlist.save();
 
-    res.json({ success: true ,  count:wishlist.products.length });
+    res.status(500).json({ success: true ,  count:wishlist.products.length });
 
   } catch (error) {
     console.log("Add Wishlist Error:", error);
-    res.json({ success: false });
+    res.status(500).json({ success: false });
   }
 };
 
@@ -95,10 +95,10 @@ const removeFromWishlist=async(req,res)=>{
       { user_id: userId },
       { $pull: { products: { productId } } }
     );
-      res.json({success:true})
+      res.status(500).json({success:true})
     } catch (error) {
            console.log("Remove Wishlist Error:", error);
-    res.json({ success: false });
+    res.status(500).json({ success: false });
     }
 }
 
@@ -107,14 +107,14 @@ const moveToCart=async(req,res)=>{
         const userId=req.session.user
         const{productId}=req.body
         if(!userId){
-            return res.json({success:false,message:"Login required"})
+            return res.status(401).json({success:false,message:"Login required"})
         }
         const product = await Product.findById(productId)
           if (!product || product.isDeleted || product.isBlocked || product.status !== "Available") {
-      return res.json({ success: false, message: "Product not available" })
+      return res.status(400).json({ success: false, message: "Product not available" })
           }
           if(product.quantity<=0){
-            return res.json({success:false,message:"product not available"})
+            return res.status(400).json({success:false,message:"product not available"})
 
           }
           let cart=await Cart.findOne({user_id:userId})
@@ -139,7 +139,7 @@ const moveToCart=async(req,res)=>{
 
           if (existingItem) {
         if(existingItem.quantity>=product.quantity) {
-          return res.json({success:false,
+          return res.status(400).json({success:false,
             message:"Stock limit reached"
           })
         }
@@ -162,10 +162,10 @@ if (wishlist) {
   );
   await wishlist.save();
 }
- res.json({ success: true })
+ res.status(500).json({ success: true })
     } catch (error) {
         console.log("Move to Cart Error",error)
-        res.json({success:false})
+        res.status(500).json({success:false})
     }
 }
 
@@ -173,22 +173,22 @@ if (wishlist) {
 const getWishlistStatus = async (req, res) => {
   try {
     if (!req.session.user) {
-      return res.json({ success: true, wishlistItems: [] });
+      return res.status(200).json({ success: true, wishlistItems: [] });
     }
 
     const wishlist = await Wishlist.findOne({ user_id: req.session.user });
 
     if (!wishlist) {
-      return res.json({ success: true, wishlistItems: [] });
+      return res.status(200).json({ success: true, wishlistItems: [] });
     }
     const wishlistItems = wishlist.products.map(item => 
       item.productId.toString()
     )
-     res.json({ success: true, wishlistItems });
+     res.status(500).json({ success: true, wishlistItems });
   }
   catch (error) {
     console.log("Get wishlist status error:", error);
-    res.json({ success: false, wishlistItems: [] });
+    res.status(500).json({ success: false, wishlistItems: [] });
   }
 }
 

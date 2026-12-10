@@ -206,7 +206,7 @@ const updateAddress = async (req, res) => {
     );
 
     if (isJson) {
-      return res.json({ success: true, message: "Address updated successfully!" });
+      return res.status(500).json({ success: true, message: "Address updated successfully!" });
     }
     return res.redirect("/address?updated=true");
   } catch (error) {

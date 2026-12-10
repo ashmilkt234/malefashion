@@ -371,7 +371,7 @@ const resendEmailOtp = async (req, res) => {
       await sendVerificationEmail(req.session.newEmail, otp);
       req.session.emailOtp = String(otp);
       req.session.otpExpiry = Date.now() + 5 * 60 * 1000;
-      return res.json({ success: true, message: "OTP resent to your email." });
+      return res.status(200).json({ success: true, message: "OTP resent to your email." });
     }
 
 
@@ -383,7 +383,7 @@ const resendEmailOtp = async (req, res) => {
       await sendVerificationEmail(user.email, otp);
       req.session.usernameOtp = String(otp);
       req.session.usernameOtpExpiry = Date.now() + 5 * 60 * 1000;
-      return res.json({ success: true, message: "OTP resent to your email." });
+      return res.status(200).json({ success: true, message: "OTP resent to your email." });
     }
 
     return res.status(400).json({
@@ -403,11 +403,11 @@ const resendEmailOtp = async (req, res) => {
 const postChangeUsername = async (req, res) => {
   try {
     if (!req.session.user) {
-      return res.json({ success: false, message: "Session expired" });
+      return res.status(401).json({ success: false, message: "Session expired" });
     }
     const { username } = req.body;
     if (!username || username.trim().length < 3) {
-      return res.json({ success: false, message: "Name must be at least 3 characters" });
+      return res.status(400).json({ success: false, message: "Name must be at least 3 characters" });
     }
 
     const updatedUser = await User.findByIdAndUpdate(
@@ -417,7 +417,7 @@ const postChangeUsername = async (req, res) => {
     );
 
     if (!updatedUser) {
-      return res.json({ success: false, message: "User not found. Please log in again." });
+      return res.status(404).json({ success: false, message: "User not found. Please log in again." });
     }
 
     return res.status(200).json({
@@ -427,7 +427,7 @@ const postChangeUsername = async (req, res) => {
     });
   } catch (error) {
     console.error("Change username error:", error);
-    return res.json({ success: false, message: "Something went wrong" });
+    return res.status(500).json({ success: false, message: "Something went wrong" });
   }
 };
 
@@ -504,7 +504,7 @@ const resendUsernameOtp = async (req, res) => {
     }
     req.session.usernameOtp = otp.toString();
     req.session.usernameOtpExpiry = Date.now() + 5 * 60 * 1000
-    return res.json({ success: true, message: "New OTP sent to your email" })
+    return res.status(500).json({ success: true, message: "New OTP sent to your email" })
   } catch (error) {
     console.error(error);
     return res.status(500).json({ success: false, message: "Server error" });
@@ -515,7 +515,7 @@ const checkEmailExist = async (req, res) => {
   try {
     const { email } = req.query
     const existingUser = await User.findOne({ email })
-    return res.json({ exists: !!existingUser })
+    return res.status(500).json({ exists: !!existingUser })
   } catch (error) {
     console.log("Check email error:", error);
     return res.status(500).json({ exists: false });

@@ -110,7 +110,7 @@ const applyCoupon = async (req, res) => {
     const deliveryCharge = 50;
     const finalTotal = Math.max(0, subtotal - discount + deliveryCharge);
 
-    return res.json({
+    return res.status(200).json({
       success: true,
       message: `Coupon "${coupon.code}" applied! You saved ₹${discount.toFixed(2)}.`,
       coupon: {
@@ -142,7 +142,7 @@ const removeCoupon = async (req, res) => {
     const deliveryCharge = 50;
     const total = subtotal + deliveryCharge;
 
-    return res.json({
+    return res.status(200).json({
       success: true,
       message: "Coupon removed successfully.",
       subtotal,
@@ -179,7 +179,7 @@ const getAvailableCoupons = async (req, res) => {
       return true;
     });
 
-    return res.json({
+    return res.status(200).json({
       success: true,
       coupons: available.map((c) => ({
         _id: c._id,

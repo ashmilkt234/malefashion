@@ -52,6 +52,7 @@ router.get("/listCategory",adminAuth,categoryController.getListCategory)
 router.get("/unlistCategory",adminAuth,categoryController.getUnlistCategory)
 router.get(["/category/edit/:id", "/edit/:id"], adminAuth, categoryController.loadEditCategory);
 router.post(["/category/edit/:id", "/edit/:id"], adminAuth, upload.none(), categoryController.editCategory);
+router.put(["/category/edit/:id", "/edit/:id"], adminAuth, upload.none(), categoryController.editCategory);
 router.post("/category/delete/:id",adminAuth,categoryController.softDeletecategory)
 router.post("/category/restore/:id",adminAuth,categoryController.restorecategory)
 // ----------------- Products -----------------
@@ -68,6 +69,7 @@ router.patch("/product/:id/unblock",adminAuth,productController.unblockProduct)
 router.get("/editProduct/:id",adminAuth,productController.getEditProduct)
 
 router.post("/editProduct/:id",adminAuth,uploads.array("productImage",3),productController.editProduct)//
+router.put("/editProduct/:id",adminAuth,uploads.array("productImage",3),productController.editProduct)
 
 router.delete("/deleteImage",adminAuth,productController.deleteSingleImage)
 
@@ -82,6 +84,7 @@ router.post("/removeProductOffer", adminAuth, productController.removeProductOff
 router.get("/orders", orderController.loadOrders)
 router.get("/orders/edit/:id",orderController.editOrderPage)
 router.post("/orders/edit/:id",orderController.updateOrder)
+router.put("/orders/edit/:id",orderController.updateOrder)
 router.get("/orders/cancel/:id",orderController.cancelOrder)
 router.post("/orders/approve-return/:id", orderController.approveReturn)
 router.post("/orders/reject-return/:id", orderController.rejectReturn)
@@ -100,6 +103,7 @@ router.get(["/coupons/add", "/coupon/add"], adminAuth, couponController.loadAddC
 router.post(["/coupons/add", "/coupon/add"], adminAuth, couponController.addCoupon);
 router.get(["/coupons/edit/:id", "/coupon/edit/:id"], adminAuth, couponController.loadEditCoupon);
 router.post(["/coupons/edit/:id", "/coupon/edit/:id"], adminAuth, couponController.editCoupon);
+router.put(["/coupons/edit/:id", "/coupon/edit/:id"], adminAuth, couponController.editCoupon);
 router.post(["/coupons/toggle/:id", "/coupon/toggle/:id"], adminAuth, couponController.toggleCoupon);
 router.post(["/coupons/delete/:id", "/coupon/delete/:id"], adminAuth, couponController.deleteCoupon);
 

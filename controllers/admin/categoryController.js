@@ -110,7 +110,7 @@ const addCategoryOffer = async (req, res) => {
       await product.save();
     }
 
-    res.json({ status: true, message: "Category offer added successfully" });
+    res.status(500).json({ status: true, message: "Category offer added successfully" });
 
   } catch (error) {
     console.error(error);
@@ -128,7 +128,7 @@ const removeCategoryOffer = async (req, res) => {
     // Find category
     const category = await Category.findById(categoryId);
     if (!category) {
-      return res.json({ status: false, message: "Category not found" });
+      return res.status(404).json({ status: false, message: "Category not found" });
     }
 
     // Reset category offer
@@ -154,7 +154,7 @@ const removeCategoryOffer = async (req, res) => {
       await product.save();
     }
 
-    res.json({ status: true, message: "Category offer removed successfully" });
+    res.status(500).json({ status: true, message: "Category offer removed successfully" });
 
   } catch (error) {
     console.error(error);
@@ -270,7 +270,7 @@ console.log("SOFT DELETE HIT:", categoryId);
     isDeleted:true,
     isListed:false
   })
- res.json({
+ res.status(200).json({
       status: true,
       message: "Category soft-deleted successfully"
     });
@@ -291,7 +291,7 @@ const restorecategory=async(req,res)=>{
       isDeleted:false,
         isListed:false
     })
-     res.json({
+     res.status(200).json({
       status: true,
       message: "Category restored successfully"
     });

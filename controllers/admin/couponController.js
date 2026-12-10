@@ -398,7 +398,7 @@ const editCoupon = async (req, res) => {
 
     await coupon.save();
 
-    return res.json({
+    return res.status(200).json({
       success: true,
       message: "Coupon updated successfully!",
     });
@@ -424,7 +424,7 @@ const toggleCoupon = async (req, res) => {
     coupon.isActive = !coupon.isActive;
     await coupon.save();
 
-    return res.json({
+    return res.status(200).json({
       success: true,
       message: `Coupon is now ${coupon.isActive ? "Active" : "Inactive"}.`,
       isActive: coupon.isActive,
@@ -445,7 +445,7 @@ const deleteCoupon = async (req, res) => {
       return res.status(404).json({ success: false, message: "Coupon not found" });
     }
 
-    return res.json({
+    return res.status(404).json({
       success: true,
       message: "Coupon deleted successfully!",
     });

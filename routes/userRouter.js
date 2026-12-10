@@ -79,7 +79,9 @@ router.get("/userprofile", userProfile.getUserProfile)
 router.get("/changepassword",userProfile.getchangepassword)
 router.post("/changepassword",userProfile.postchangepassword)
 router.post("/update",userProfile.updateProfile);
+router.put("/update",userProfile.updateProfile);
 router.post("/profile/update", userProfile.updateProfile)
+router.put("/profile/update", userProfile.updateProfile)
 router.post("/verify-email-otp",userProfile.verifyEmailOtp);
 router.post("/profile/verify-email-otp", userProfile.verifyEmailOtp);
 router.post("/resend-email-otp", userProfile.resendEmailOtp);
@@ -95,6 +97,7 @@ router.get("/address", addressController.loadAddress);
 router.post("/address/add", addressController.addAddress);
 router.get("/address/edit/:id", addressController.editAddressPage);
 router.post("/address/edit/:id", addressController.updateAddress);
+router.put("/address/edit/:id", addressController.updateAddress);
 router.post("/address/:id/delete", addressController.deleteAddress);
 router.post("/address/:id/default", addressController.setDefaultAddress);
 
@@ -104,6 +107,7 @@ router.get("/cart",cartController.loadCart);
 router.post("/cart/add",cartController.addToCart);
 router.post("/cart/remove",cartController.removeFromCart);
 router.post("/cart/update",cartController.updateCartQuantity);
+router.put("/cart/update",cartController.updateCartQuantity);
 
 
 

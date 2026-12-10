@@ -87,12 +87,12 @@ const getWallet = async (req, res) => {
 const getWalletBalance = async (req, res) => {
   try {
     const userId = req.session.user;
-    if (!userId) return res.json({ success: false, message: "Please login" });
+    if (!userId) return res.status(500).json({ success: false, message: "Please login" });
     const user = await User.findById(userId).lean();
-    res.json({ success: true, balance: user?.wallet || 0 });
+    res.status(500).json({ success: true, balance: user?.wallet || 0 });
   } catch (error) {
     console.error("Wallet balance error:", error);
-    res.json({ success: false, message: "Could not fetch balance" });
+    res.status(500).json({ success: false, message: "Could not fetch balance" });
   }
 };
 

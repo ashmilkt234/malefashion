@@ -22,7 +22,7 @@ const adjustStock=async(req,res)=>{
     try {
         const { productId, action } = req.body
            const product = await Product.findById(productId)
-           if (!product) return res.json({ success: false, message: "Product not found" })
+           if (!product) return res.status(404).json({ success: false, message: "Product not found" })
             if(action==='inc'){
                 product.quantity+=1
             }
@@ -38,13 +38,13 @@ const adjustStock=async(req,res)=>{
                     time:new Date().toLocaleDateString()
                 })
                 req.session.inventoryHistory=req.session.inventoryHistory.slice(0,10)
-                res.json({success:true,stock:product.quantity})
+                res.status(200).json({success:true,stock:product.quantity})
             
 
 
     } catch (error) {
         console.log("Adjust stock error:", error);
-    res.json({ success: false });
+    res.status(500).json({ success: false });
 }
     } 
 module.exports={loadInventory,adjustStock}

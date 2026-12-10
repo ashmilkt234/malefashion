@@ -199,7 +199,7 @@ const updateOrder = async (req, res) => {
     }
 
     if (req.xhr || req.headers.accept?.includes("json") || req.is("json")) {
-      return res.json({
+      return res.status(200).json({
         success: true,
         message: `Order status updated to "${status}" successfully!`,
         status

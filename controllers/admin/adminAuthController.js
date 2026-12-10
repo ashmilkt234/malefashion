@@ -25,12 +25,12 @@ const adminLogin = async (req, res) => {
 
     const admin = await User.findOne({ email, isAdmin: true,isBlocked:false });
     if (!admin) {
-      return res.json({ success: false, message: "Admin not found" });
+      return res.status(404).json({ success: false, message: "Admin not found" });
     }
 
     const passwordMatch = await bcrypt.compare(password, admin.password);
     if (!passwordMatch) {
-      return res.json({ success: false, message: "Incorrect password" });
+      return res.status(400).json({ success: false, message: "Incorrect password" });
     }
 
     req.session.adminId = admin._id;
@@ -39,15 +39,15 @@ const adminLogin = async (req, res) => {
     req.session.save(err => {
       if (err) {
         console.log("Session save error:", err);
-        return res.json({ success: false, message: "Session error" });
+        return res.status(500).json({ success: false, message: "Session error" });
       }
-      res.json({ success: true, message: "Welcome Admin!" });
+      res.status(401).json({ success: true, message: "Welcome Admin!" });
     });
   
 
   } catch (error) {
     console.log("Admin login error:", error);
-    res.json({ success: false, message: "Login failed" });
+    res.status(500).json({ success: false, message: "Login failed" });
   }
 };
 
@@ -57,14 +57,14 @@ const logout = async (req, res) => {
     req.session.destroy(err => {
       if (err) {
         console.error("Session destruction error:", err);
-        return res.json({ success: false });
+        return res.status(400).json({ success: false });
       }
       res.clearCookie("admin.sid");
-      res.json({ success: true });
+      res.status(500).json({ success: true });
     });
   } catch (error) {
     console.error("Logout error:", error);
-    res.json({ success: false });
+    res.status(500).json({ success: false });
   }
 };
   

@@ -74,11 +74,11 @@ const cancelOrder = async (req, res) => {
     });
 
     if (!order) {
-      return res.json({ success:false, message:"Order not found" });
+      return res.status(404).json({ success:false, message:"Order not found" });
     }
 
     if (["Cancelled","Delivered","Returned"].includes(order.status)) {
-      return res.json({ success:false, message:"Order cannot be cancelled" });
+      return res.status(400).json({ success:false, message:"Order cannot be cancelled" });
     }
 
     order.cancelReason = req.body.reason || "";
@@ -118,14 +118,14 @@ const cancelOrder = async (req, res) => {
 
     await order.save();
 
-    res.json({
+    res.status(200).json({
       success:true,
       message:"Order cancelled successfully"
     });
 
   } catch (error) {
     console.log("Cancel order error:", error);
-    res.json({ success:false, message: "Something went wrong" });
+    res.status(500).json({ success:false, message: "Something went wrong" });
   }
 };
 
@@ -134,25 +134,25 @@ const cancelItem=async(req,res)=>{
   try {
     const{itemId}=req.body;
     if(!itemId){
-      return res.json({success:false,message:"Item ID required"});
+      return res.status(400).json({success:false,message:"Item ID required"});
     }
     const order=await Order.findOne({
       _id:req.params.id,
       userId:req.session.user
     });
     if(!order){
-      return res.json({success:false,message:"Order not found"});
+      return res.status(404).json({success:false,message:"Order not found"});
     }
     if(["Cancelled","Delivered","Returned"].includes(order.status)){
-      return res.json({success:false,message:"Order cannot be modified"});
+      return res.status(404).json({success:false,message:"Order cannot be modified"});
     }
     const itemIndex=order.items.findIndex(i=>i._id.toString()===itemId);
     if(itemIndex===-1){
-      return res.json({success:false,message:"Item not found"});
+      return res.status(404).json({success:false,message:"Item not found"});
     }
     const item=order.items[itemIndex];
     if (item.status === "Cancelled") {
-      return res.json({success:false,message:"Item is already cancelled"});
+      return res.status(400).json({success:false,message:"Item is already cancelled"});
     }
 
     await Product.findByIdAndUpdate(item.productId,{
@@ -190,13 +190,13 @@ const cancelItem=async(req,res)=>{
 
     await order.save();
 
-    return res.json({
+    return res.status(200).json({
       success: true,
       message: "Item cancelled successfully"
     });
   } catch (error) {
     console.error("Cancel item error:", error);
-    return res.json({
+    return res.status(500).json({
       success: false,
       message: "Something went wrong"
     });
@@ -209,17 +209,17 @@ const returnOrder = async (req, res) => {
 
         // Only Delivered orders can be returned
         if (!order || order.status !== "Delivered") {
-            return res.json({ success: false, message: "Only delivered orders can be returned" });
+            return res.status(400).json({ success: false, message: "Only delivered orders can be returned" });
         }
 
         // Prevent duplicate return requests
         if (order.returnStatus && order.returnStatus !== "None" && order.returnStatus !== "Rejected") {
-            return res.json({ success: false, message: "A return request already exists for this order" });
+            return res.status(400).json({ success: false, message: "A return request already exists for this order" });
         }
 
         // Reason is mandatory
         if (!req.body.reason || !req.body.reason.trim()) {
-            return res.json({ success: false, message: "Please provide a return reason" });
+            return res.status(400).json({ success: false, message: "Please provide a return reason" });
         }
 
         // Save reason and set returnStatus to "Requested" — admin must approve
@@ -228,10 +228,10 @@ const returnOrder = async (req, res) => {
         order.returnRequestedAt = new Date();
 
         await order.save();
-        res.json({ success: true, message: "Return request submitted. Awaiting admin approval." });
+        res.status(500).json({ success: true, message: "Return request submitted. Awaiting admin approval." });
     } catch (error) {
         console.error("Return order error", error);
-        res.json({ success: false, message: "Something went wrong" });
+        res.status(500).json({ success: false, message: "Something went wrong" });
     }
 }
 
@@ -442,13 +442,13 @@ const selectedAddress = req.session.address
 
         console.log("Order saved")
 
-        res.json({
+        res.status(200).json({
             success:true
         })
 
     } catch (error) {
         console.log(error)
-        res.json({
+        res.status(500).json({
             success:false,
             message:"Order failed"
         })
@@ -466,30 +466,30 @@ const returnItem = async (req, res) => {
         const order = await Order.findOne({ _id: req.params.id, userId: req.session.user });
 
         if (!order || order.status !== "Delivered") {
-            return res.json({ success: false, message: "Only delivered orders can have items returned" });
+            return res.status(400).json({ success: false, message: "Only delivered orders can have items returned" });
         }
 
         const item = order.items.id(itemId);
         if (!item) {
-            return res.json({ success: false, message: "Item not found" });
+            return res.status(404).json({ success: false, message: "Item not found" });
         }
 
         if (item.returnStatus && item.returnStatus !== "None" && item.returnStatus !== "Rejected") {
-            return res.json({ success: false, message: "A return request already exists for this item" });
+            return res.status(400).json({ success: false, message: "A return request already exists for this item" });
         }
 
         if (!reason || !reason.trim()) {
-            return res.json({ success: false, message: "Please provide a return reason" });
+            return res.status(400).json({ success: false, message: "Please provide a return reason" });
         }
 
         item.returnStatus = "Requested";
         item.returnReason = reason.trim();
         await order.save();
 
-        res.json({ success: true, message: "Return request submitted. Awaiting admin approval." });
+        res.status(500).json({ success: true, message: "Return request submitted. Awaiting admin approval." });
     } catch (error) {
         console.error("Return item error", error);
-        res.json({ success: false, message: "Something went wrong" });
+        res.status(500).json({ success: false, message: "Something went wrong" });
     }
 }
 

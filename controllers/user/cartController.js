@@ -68,7 +68,7 @@ const loadCart = async (req, res) => {
 const addToCart = async (req, res) => {
   try {
     if (!req.session.user) {
-      return res.json({ success: false, message: "Login required" });
+      return res.status(401).json({ success: false, message: "Login required" });
     }
         console.log("Cart request body:", req.body);
 
@@ -79,22 +79,22 @@ const addToCart = async (req, res) => {
 
     const qty = Number(quantity) || 1;
     if (qty <= 0) {
-      return res.json({ success: false, message: "Invalid quantity" });
+      return res.status(400).json({ success: false, message: "Invalid quantity" });
     }
 
     const chosenSize = normalizeSize(size);
     if (!["S", "M", "L", "XL", "XXL"].includes(chosenSize)) {
-      return res.json({ success: false, message: "Please select a valid size (S, M, L, XL, XXL)" });
+      return res.status(400).json({ success: false, message: "Please select a valid size (S, M, L, XL, XXL)" });
     }
 
     const product = await Product.findById(productId).populate("category");
 
     if (!product || product.isDeleted) {
-      return res.json({ success: false, message: "Product not available" });
+      return res.status(400).json({ success: false, message: "Product not available" });
     }
 
     if (product.isBlocked || (product.category && !product.category.isListed)) {
-      return res.json({ success: false, message: "Product unavailable" });
+      return res.status(400).json({ success: false, message: "Product unavailable" });
     }
 
     // Determine available stock: from variant if product has variants, otherwise total product quantity
@@ -107,15 +107,15 @@ const addToCart = async (req, res) => {
     }
 
     if (availableStock <= 0) {
-      return res.json({ success: false, message: `Size ${chosenSize} is currently out of stock` });
+      return res.status(400).json({ success: false, message: `Size ${chosenSize} is currently out of stock` });
     }
 
     if (qty > availableStock) {
-      return res.json({ success: false, message: `Only ${availableStock} item(s) available in size ${chosenSize}` });
+      return res.status(400).json({ success: false, message: `Only ${availableStock} item(s) available in size ${chosenSize}` });
     }
 
     if (qty > maxQty) {
-      return res.json({ success: false, message: "Max 5 per product" });
+      return res.status(400).json({ success: false, message: "Max 5 per product" });
     }
 
     // Compute unit price for the chosen size
@@ -145,11 +145,11 @@ const addToCart = async (req, res) => {
         const newQty = cart.items[itemsIndex].quantity + qty;
 
         if (newQty > maxQty) {
-          return res.json({ success: false, message: "Max 5 allowed per item in cart" });
+          return res.status(400).json({ success: false, message: "Max 5 allowed per item in cart" });
         }
 
         if (newQty > availableStock) {
-          return res.json({ success: false, message: `Stock limit reached: only ${availableStock} in size ${chosenSize}` });
+          return res.status(400).json({ success: false, message: `Stock limit reached: only ${availableStock} in size ${chosenSize}` });
         }
 
         cart.items[itemsIndex].quantity = newQty;
@@ -172,14 +172,14 @@ const addToCart = async (req, res) => {
     );
 
     const updatedCartCount = cart.items.reduce((acc, item) => acc + item.quantity, 0);
-    return res.json({
+    return res.status(200).json({
       success: true,
       cartCount: updatedCartCount,
       message: `Added size ${chosenSize} (₹${unitPrice}) to cart successfully!`
     });
   } catch (error) {
     console.error("Add to cart error:", error);
-    return res.json({ success: false, message: "Failed to add product to cart" });
+    return res.status(500).json({ success: false, message: "Failed to add product to cart" });
   }
 };
 
@@ -189,7 +189,7 @@ const removeFromCart = async (req, res) => {
     const { productId, size, itemId } = req.body;
 
     let cart = await Cart.findOne({ user_id: userId });
-    if (!cart) return res.json({ success: false, message: "Cart not found" });
+    if (!cart) return res.status(404).json({ success: false, message: "Cart not found" });
 
     if (itemId) {
       cart.items = cart.items.filter(item => item._id.toString() !== itemId);
@@ -202,10 +202,10 @@ const removeFromCart = async (req, res) => {
     }
 
     await cart.save();
-    return res.json({ success: true });
+    return res.status(500).json({ success: true });
   } catch (error) {
     console.error("Remove from cart error:", error);
-    return res.json({ success: false, message: "Failed to remove item" });
+    return res.status(500).json({ success: false, message: "Failed to remove item" });
   }
 };
 
@@ -215,7 +215,7 @@ const updateCartQuantity = async (req, res) => {
     const userId = req.session.user;
 
     let cart = await Cart.findOne({ user_id: userId });
-    if (!cart) return res.json({ success: false, message: "Cart not found" });
+    if (!cart) return res.status(404).json({ success: false, message: "Cart not found" });
 
     let item;
     if (itemId) {
@@ -226,10 +226,10 @@ const updateCartQuantity = async (req, res) => {
       item = cart.items.find(i => i.product_id.toString() === productId);
     }
 
-    if (!item) return res.json({ success: false, message: "Item not found in cart" });
+    if (!item) return res.status(404).json({ success: false, message: "Item not found in cart" });
 
     const product = await Product.findById(item.product_id);
-    if (!product) return res.json({ success: false, message: "Product not found" });
+    if (!product) return res.status(404).json({ success: false, message: "Product not found" });
 
     let availableStock = product.quantity;
     if (product.variants && product.variants.length > 0) {
@@ -241,10 +241,10 @@ const updateCartQuantity = async (req, res) => {
 
     if (action === "inc") {
       if (item.quantity >= availableStock) {
-        return res.json({ success: false, message: `Only ${availableStock} available in size ${item.size || 'M'}` });
+        return res.status(400).json({ success: false, message: `Only ${availableStock} available in size ${item.size || 'M'}` });
       }
       if (item.quantity >= maxQty) {
-        return res.json({ success: false, message: `Max ${maxQty} allowed` });
+        return res.status(400).json({ success: false, message: `Max ${maxQty} allowed` });
       }
       item.quantity += 1;
     } else if (action === "dec" && item.quantity > 1) {
@@ -252,10 +252,10 @@ const updateCartQuantity = async (req, res) => {
     }
 
     await cart.save();
-    return res.json({ success: true });
+    return res.status(200).json({ success: true });
   } catch (error) {
     console.error("update cart qty error", error);
-    return res.json({ success: false, message: "Error updating quantity" });
+    return res.status(500).json({ success: false, message: "Error updating quantity" });
   }
 };
 

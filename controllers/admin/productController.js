@@ -368,7 +368,7 @@ const deleteSingleImage = async (req, res) => {
       fs.unlinkSync(imagePath);
     }
 
- res.json({ status: true, message: "Image deleted successfully" });
+ res.status(500).json({ status: true, message: "Image deleted successfully" });
   } catch (error) {
   console.error(error);
     res.status(500).json({ status: false, message: "Error deleting image" });
@@ -384,7 +384,7 @@ const   softDelete=async (req,res)=>{
       isDeleted:true,
       deletedAt:new Date()
     })
- res.json({ status: true, message: "Product soft deleted" });
+ res.status(500).json({ status: true, message: "Product soft deleted" });
 
   } catch (error) {
  res.status(500).json({ status: false, message: "Soft delete error" });
@@ -397,7 +397,7 @@ const restore=async(req,res)=>{
       isDeleted:false,
       deletedAt:null
     })
-res.json({ status: true, message: "Product restored" });
+res.status(500).json({ status: true, message: "Product restored" });
   } catch (error) {
   res.status(500).json({ status: false, message: "Restore error" })
   }
@@ -457,7 +457,7 @@ const addProductOffer = async (req, res) => {
     );
 
     await product.save();
-    return res.json({ status: true, message: "Product offer added successfully" });
+    return res.status(500).json({ status: true, message: "Product offer added successfully" });
   } catch (error) {
     console.error("Add Product Offer Error:", error);
     return res.status(500).json({ status: false, message: "Server error" });
@@ -491,7 +491,7 @@ const removeProductOffer = async (req, res) => {
     }
 
     await product.save();
-    return res.json({ status: true, message: "Product offer removed successfully" });
+    return res.status(500).json({ status: true, message: "Product offer removed successfully" });
   } catch (error) {
     console.error("Remove Product Offer Error:", error);
     return res.status(500).json({ status: false, message: "Server error" });
