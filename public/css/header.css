@@ -95,11 +95,15 @@ body {
   transition: width 0.3s ease;
 }
 
-.nav-links li a:hover {
+.nav-links li a:hover,
+.nav-links li a.active,
+.nav-links li.active a {
   color: var(--accent-color);
 }
 
-.nav-links li a:hover::after {
+.nav-links li a:hover::after,
+.nav-links li a.active::after,
+.nav-links li.active a::after {
   width: 100%;
 }
 

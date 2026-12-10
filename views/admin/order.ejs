@@ -6,25 +6,29 @@
 <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
 
-<div class="container mt-4">
+<div class="main-content">
+  <div class="container-fluid p-3 p-md-4 bg-white rounded shadow">
 
   <!-- Header -->
   <div class="d-flex justify-content-between align-items-center mb-3">
-    <button class="btn btn-light" onclick="goBack()">← Back</button>
+    <button class="btn btn-light btn-sm" onclick="goBack()">← Back</button>
+    <h3 class="m-0">Orders</h3>
+    <div style="width: 50px;"></div>
   </div>
 
   <!-- Search + Filters -->
-  <form action="/admin/orders" method="GET" class="d-flex gap-2 mb-3">
+  <form action="/admin/orders" method="GET" class="d-flex flex-wrap gap-2 mb-3 align-items-center">
 
     <input 
       type="text" 
       name="search" 
       placeholder="Search Orders..."
       value="<%= search || '' %>"
-      class="form-control w-25"
+      class="form-control form-control-sm flex-grow-1"
+      style="min-width: 150px; max-width: 250px;"
     >
 
-    <select name="status" class="form-select w-auto">
+    <select name="status" class="form-select form-select-sm w-auto">
       <option value="">All Status</option>
       <option value="Pending" <%= status==='Pending'?'selected':'' %>>Pending</option>
       <option value="Shipped" <%= status==='Shipped'?'selected':'' %>>Shipped</option>
@@ -34,16 +38,16 @@
       <option value="Returned" <%= status==='Returned'?'selected':'' %>>Returned</option>
     </select>
 
-    <select name="sort" class="form-select w-auto">
+    <select name="sort" class="form-select form-select-sm w-auto">
       <option value="latest" <%= sort==='latest'?'selected':'' %>>Latest</option>
       <option value="oldest" <%= sort==='oldest'?'selected':'' %>>Oldest</option>
     </select>
 
-    <button type="submit" class="btn btn-secondary">
+    <button type="submit" class="btn btn-secondary btn-sm">
       <i class="fa fa-search"></i>
     </button>
 
-    <a href="/admin/orders" class="btn btn-secondary">Clear</a>
+    <a href="/admin/orders" class="btn btn-secondary btn-sm">Clear</a>
 
   </form>
 
@@ -198,6 +202,7 @@
     </ul>
   </nav>
 
+  </div>
 </div>
 
 <script>

@@ -13,6 +13,7 @@
   <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
   <link rel="shortcut icon" href="/img/hero/cr.jpg" type="image/png">
   <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
 
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -20,6 +21,8 @@
     .page-wrapper { max-width: 1100px; margin: 40px auto; padding: 0 20px; }
     .checkout-grid { display: grid; grid-template-columns: 1fr 380px; gap: 24px; align-items: start; }
     .left-card { background: #fff; border-radius: 8px; overflow: hidden; box-shadow: 0 1px 4px rgba(0,0,0,.08); }
+    .coupon-card-modal { border: 1px dashed #cbd5e1; border-radius: 8px; padding: 12px 14px; margin-bottom: 10px; background: #f8fafc; transition: all 0.2s; }
+    .coupon-card-modal:hover { background: #f1f5f9; border-color: #94a3b8; }
     .section-header { display: flex; align-items: center; gap: 10px; padding: 18px 24px; border-bottom: 1px solid #eee; }
     .section-header .circle { width: 28px; height: 28px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 700; }
     .circle.done  { background: #1a73e8; color: #fff; }
@@ -30,7 +33,8 @@
     .divider { border: none; border-top: 1px solid #eee; margin: 0; }
     .payment-body { padding: 20px 24px 28px; }
     .payment-body > p { font-size: 13px; color: #666; margin-bottom: 16px; }
-    .payment-option { display: flex; align-items: center; gap: 12px; border: 2px solid #ddd; border-radius: 8px; padding: 14px 16px; cursor: default; background: #fafafa; margin-bottom: 16px; }
+    .payment-option { display: flex; align-items: center; gap: 12px; border: 2px solid #ddd; border-radius: 8px; padding: 14px 16px; cursor: pointer; background: #fafafa; margin-bottom: 16px; transition: border-color .2s, background .2s; }
+    .payment-option.selected { border-color: #1a73e8; background: #eef4fd; }
     .payment-option input[type="radio"] { accent-color: #1a73e8; width: 17px; height: 17px; }
     .payment-option strong { font-size: 14px; color: #222; display: block; }
     .payment-option small  { font-size: 12px; color: #888; }
@@ -60,77 +64,81 @@
     .summary-continue:hover { background: #000; }
     @media (max-width: 768px) { .checkout-grid { grid-template-columns: 1fr; } .right-card { position: static; } }
 
+    .wallet-disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+      pointer-events: none;
+    }
 
     .success-popup{
-  position: fixed;
-  top:0;
-  left:0;
-  width:100%;
-  height:100%;  
-  background: rgba(0,0,0,0.4);
-  display:flex;
-  align-items:center;
-  justify-content:center;
-  visibility:hidden;
-  opacity:0;
-  transition:0.3s;
-}
+      position: fixed;
+      top:0;
+      left:0;
+      width:100%;
+      height:100%;  
+      background: rgba(0,0,0,0.4);
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      visibility:hidden;
+      opacity:0;
+      transition:0.3s;
+    }
 
-.success-popup.show{
-  visibility:visible;
-  opacity:1;
-}
+    .success-popup.show{
+      visibility:visible;
+      opacity:1;
+    }
 
-.popup-card{
-  background:#fff;
-  padding:35px;
-  border-radius:10px;
-  text-align:center;
-  width:360px;
-  box-shadow:0 10px 30px rgba(0,0,0,0.2);
-}
+    .popup-card{
+      background:#fff;
+      padding:35px;
+      border-radius:10px;
+      text-align:center;
+      width:360px;
+      box-shadow:0 10px 30px rgba(0,0,0,0.2);
+    }
 
-.check-icon{
-  width:70px;
-  height:70px;
-  background:#28a745;
-  color:#fff;
-  font-size:32px;
-  border-radius:50%;
-  display:flex;
-  align-items:center;
-  justify-content:center;
-  margin:0 auto 15px;
-}
+    .check-icon{
+      width:70px;
+      height:70px;
+      background:#28a745;
+      color:#fff;
+      font-size:32px;
+      border-radius:50%;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      margin:0 auto 15px;
+    }
 
-.popup-buttons{
-  margin-top:20px;
-  display:flex;
-  gap:10px;
-  justify-content:center;
-}
+    .popup-buttons{
+      margin-top:20px;
+      display:flex;
+      gap:10px;
+      justify-content:center;
+    }
 
-.btn-shop{
-  background:#f39c12;
-  padding:10px 18px;
-  border-radius:6px;
-  color:#fff;
-  text-decoration:none;
-}
+    .btn-shop{
+      background:#f39c12;
+      padding:10px 18px;
+      border-radius:6px;
+      color:#fff;
+      text-decoration:none;
+    }
 
-.btn-orders{
-  background:#2c3e50;
-  padding:10px 18px;
-  border-radius:6px;
-  color:#fff;
-  text-decoration:none;
-}     
+    .btn-orders{
+      background:#2c3e50;
+      padding:10px 18px;
+      border-radius:6px;
+      color:#fff;
+      text-decoration:none;
+    }     
   </style>
 </head>
 <body>
 
 <%- include("partials/user/header") %>
-
 
 <!-- Success Popup -->
 <div id="orderSuccessPopup" class="success-popup">
@@ -179,15 +187,36 @@
 
         <form id="paymentForm">
 
-          <div class="payment-option">
-            <input type="radio" name="paymentMethod" value="cod" checked readonly>
+          <!-- Cash on Delivery Option -->
+          <div class="payment-option" onclick="selectPayment('cod')">
+            <input type="radio" name="paymentMethod" id="payCOD" value="cod" checked>
             <div>
               <strong>Cash on Delivery</strong>
               <small>Pay with cash when your order is delivered</small>
             </div>
           </div>
 
-   
+          <!-- Razorpay Online Payment Option -->
+          <div class="payment-option" onclick="selectPayment('razorpay')">
+            <input type="radio" name="paymentMethod" id="payRazorpay" value="razorpay">
+            <div>
+              <strong>Pay Online (Razorpay)</strong>
+              <small>UPI, Credit/Debit Card, Net Banking & more</small>
+            </div>
+            <img src="https://razorpay.com/assets/razorpay-glyph.svg" alt="Razorpay" style="width:28px;height:28px;margin-left:auto;border-radius:4px;" onerror="this.style.display='none'">
+          </div>
+
+          <!-- Wallet Payment Option -->
+          <% const walletBal = typeof walletBalance !== 'undefined' ? parseFloat(walletBalance) : 0; %>
+          <% const orderTotal = parseFloat(total || 0); %>
+          <div class="payment-option <%= walletBal < orderTotal ? 'wallet-disabled' : '' %>" onclick="selectPayment('wallet')">
+            <input type="radio" name="paymentMethod" id="payWallet" value="wallet" <%= walletBal < orderTotal ? 'disabled' : '' %>>
+            <div>
+              <strong>Wallet <span style="font-size:12px; color:#10b981; font-weight:600;">(₹<%= walletBal.toFixed(2) %> available)</span></strong>
+              <small><%= walletBal >= orderTotal ? 'Pay instantly using your wallet balance' : `Insufficient balance — need ₹${orderTotal.toFixed(2)}, have ₹${walletBal.toFixed(2)}` %></small>
+            </div>
+            <i class="fa-solid fa-wallet" style="margin-left:auto; font-size:22px; color:<%= walletBal >= orderTotal ? '#10b981' : '#94a3b8' %>;"></i>
+          </div>
 
           <div class="terms-row">
             <input type="checkbox" id="termsCheckbox" name="terms" required>
@@ -198,7 +227,7 @@
 
           <div class="action-row">
             <a href="/checkout" class="btn-back">BACK</a>
-            <button type="submit" class="btn-place" id="proceedBtn">PLACE ORDER (COD)</button>
+            <button type="submit" class="btn-place" id="proceedBtn">PLACE ORDER</button>
           </div>
 
         </form>
@@ -211,17 +240,84 @@
       <div class="summary-body">
 
         <% if (cartItems && cartItems.length > 0) { %>
-          <div class="mini-product">
-            <% if (previewItem?.images?.[0]) { %>
-              <img src="<%= previewItem.images[0] %>" alt="<%= previewItem.productName %>" onerror="this.src='/img/placeholder.jpg'">
-            <% } %>
-            <div class="info">
-              <p><%= previewItem?.productName || 'Items in Cart' %></p>
-              <small>Qty: <%= cartItems.reduce((s, i) => s + i.quantity, 0) %></small>
-            </div>
+          <div class="product-summary-list" style="max-height: 260px; overflow-y: auto; margin-bottom: 14px; padding-right: 4px;">
+            <% cartItems.forEach(item => { 
+                const product = item.product_id;
+                const pImg = (product && product.productImage && product.productImage.length > 0)
+                  ? (product.productImage[0].startsWith('http') || product.productImage[0].startsWith('/') 
+                      ? product.productImage[0] 
+                      : '/uploads/product-images/' + product.productImage[0])
+                  : (product?.images?.[0] || '/img/placeholder.jpg');
+                const catName = product?.category?.name || (typeof product?.category === 'string' ? product.category : '');
+                const itemPrice = (item.price && item.price > 0) ? item.price : (product?.salesPrice || 0);
+            %>
+              <div class="mini-product" style="display: flex; gap: 12px; margin-bottom: 12px; padding-bottom: 12px; border-bottom: 1px solid #f1f5f9; align-items: center;">
+                <img src="<%= pImg %>" alt="<%= product?.productName || 'Product' %>" onerror="this.src='/img/placeholder.jpg'" style="width: 54px; height: 54px; object-fit: cover; border-radius: 6px; border: 1px solid #e2e8f0; flex-shrink: 0;">
+                <div class="info" style="flex: 1; min-width: 0;">
+                  <p style="font-size: 13.5px; font-weight: 600; color: #1e293b; margin-bottom: 3px; line-height: 1.3; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;" title="<%= product?.productName || 'Product' %>">
+                    <%= product?.productName || 'Product' %>
+                  </p>
+                  <div style="display: flex; align-items: center; gap: 6px; flex-wrap: wrap; margin-bottom: 4px;">
+                    <span style="font-size: 11px; font-weight: 600; background: #f8fafc; border: 1px solid #cbd5e1; color: #334155; padding: 1px 6px; border-radius: 4px;">
+                      Size: <%= item.size || 'M' %>
+                    </span>
+                    <% if (catName) { %>
+                    <span style="font-size: 11px; font-weight: 600; background: #eff6ff; border: 1px solid #bfdbfe; color: #1d4ed8; padding: 1px 6px; border-radius: 4px;">
+                      <%= catName %>
+                    </span>
+                    <% } %>
+                    <span style="font-size: 11.5px; color: #64748b;">
+                      Qty: <%= item.quantity %>
+                    </span>
+                  </div>
+                  <div style="font-size: 13px; font-weight: 700; color: #0f172a;">
+                    ₹<%= (itemPrice * item.quantity).toLocaleString() %>
+                  </div>
+                </div>
+              </div>
+            <% }) %>
           </div>
           <hr class="summary-divider">
         <% } %>
+
+        <!-- Coupon Section -->
+        <div class="coupon-box-wrapper mb-3">
+          <div class="d-flex justify-content-between align-items-center mb-2">
+            <span style="font-size: 13px; font-weight: 700; color: #222;">
+              <i class="fas fa-ticket-alt me-1 text-primary"></i> Coupon Code
+            </span>
+            <button type="button" class="btn btn-link p-0 text-decoration-none" style="font-size: 12px; font-weight: 600; color: #1a73e8;" onclick="openCouponModal()">
+              View Coupons
+            </button>
+          </div>
+
+          <% if (typeof couponCode !== 'undefined' && couponCode) { %>
+            <div class="applied-coupon-card d-flex justify-content-between align-items-center p-2 rounded" style="background: #e8f5e9; border: 1px dashed #2e7d32;">
+              <div>
+                <span class="badge bg-success me-1"><%= couponCode %></span>
+                <small class="text-success fw-semibold">Saved ₹<%= parseFloat(couponDiscount || 0).toFixed(2) %></small>
+              </div>
+              <button type="button" class="btn btn-sm btn-outline-danger py-0 px-2" onclick="removeCoupon()" title="Remove coupon" style="font-size: 11px;">
+                <i class="fas fa-times"></i> Remove
+              </button>
+            </div>
+          <% } else { %>
+            <div class="coupon-input-group d-flex gap-2">
+              <input
+                type="text"
+                id="couponInput"
+                class="form-control form-control-sm text-uppercase"
+                placeholder="Enter coupon code"
+                style="letter-spacing: 0.5px; font-weight: 600; border-radius: 6px; font-size: 13px;"
+              >
+              <button type="button" class="btn btn-dark btn-sm px-3" id="applyCouponBtn" onclick="applyCoupon()" style="font-size: 12.5px; font-weight: 600;">
+                Apply
+              </button>
+            </div>
+          <% } %>
+        </div>
+
+        <hr class="summary-divider">
 
         <div class="s-row">
           <span>Subtotal</span>
@@ -230,7 +326,7 @@
 
         <% if (typeof couponDiscount !== 'undefined' && parseFloat(couponDiscount) > 0) { %>
         <div class="s-row discount">
-          <span>Coupon Discount</span>
+          <span>Coupon Discount (<%= couponCode %>)</span>
           <span>-₹<%= parseFloat(couponDiscount).toFixed(2) %></span>
         </div>
         <% } %>
@@ -239,8 +335,6 @@
           <span>Delivery Charge</span>
           <span><%= (parseFloat(deliveryCharge || 0) === 0) ? 'Free' : '₹' + parseFloat(deliveryCharge).toFixed(2) %></span>
         </div>
-
-     
 
         <% if (typeof productDiscount !== 'undefined' && parseFloat(productDiscount) > 0) { %>
         <div class="s-row discount">
@@ -277,53 +371,407 @@
   </div>
 </div>
 
+<script src="https://checkout.razorpay.com/v1/checkout.js"></script>
 <script>
+// Highlight selected payment option
+function selectPayment(method) {
+  document.querySelectorAll('.payment-option').forEach(el => el.classList.remove('selected'));
+  if (method === 'cod') {
+    document.getElementById('payCOD').checked = true;
+    document.getElementById('payCOD').closest('.payment-option').classList.add('selected');
+    document.getElementById('proceedBtn').textContent = 'PLACE ORDER (COD)';
+  } else if (method === 'razorpay') {
+    document.getElementById('payRazorpay').checked = true;
+    document.getElementById('payRazorpay').closest('.payment-option').classList.add('selected');
+    document.getElementById('proceedBtn').textContent = 'PAY ONLINE';
+  } else if (method === 'wallet') {
+    const walletRadio = document.getElementById('payWallet');
+    if (walletRadio && !walletRadio.disabled) {
+      walletRadio.checked = true;
+      walletRadio.closest('.payment-option').classList.add('selected');
+      document.getElementById('proceedBtn').textContent = 'PAY WITH WALLET';
+    }
+  }
+}
+// Set initial highlight
+selectPayment('cod');
+
+let isPaymentSubmitting = false;
+
+function redirectToPaymentFailed(method, reason) {
+  const params = new URLSearchParams();
+  if (method) params.set('method', method);
+  if (reason) params.set('reason', reason);
+  window.location.href = '/payment-failed?' + params.toString();
+}
+
 document.getElementById('paymentForm').addEventListener('submit', async function(e) {
   e.preventDefault();
+  if (isPaymentSubmitting) return;
 
   const termsChecked = document.getElementById('termsCheckbox').checked;
-
-
   if (!termsChecked) {
     return Swal.fire({ icon: 'warning', title: 'Terms Required', text: 'Please accept the Terms & Conditions to continue.' });
   }
 
-  const confirm = await Swal.fire({
-    title: 'Confirm Order?',
-    html: `You will pay <b>Cash on Delivery</b>.<br>Proceed to place the order?`,
-    icon: 'question',
-    showCancelButton: true,
-    confirmButtonColor: '#222',
-    cancelButtonColor: '#d33',
-    confirmButtonText: 'Yes, Place Order'
-  });
+  const paymentMethod = document.querySelector('input[name="paymentMethod"]:checked').value;
 
-  if (!confirm.isConfirmed) return;
+  // ─── WALLET ──────────────────────────────────────────────────────────────────
+  if (paymentMethod === 'wallet') {
+    const confirm = await Swal.fire({
+      title: 'Pay with Wallet?',
+      html: `Your wallet will be debited <b>₹<%= parseFloat(total || 0).toFixed(2) %></b>.<br>Proceed to place the order?`,
+      icon: 'question',
+      showCancelButton: true,
+      confirmButtonColor: '#10b981',
+      cancelButtonColor: '#d33',
+      confirmButtonText: 'Yes, Pay with Wallet'
+    });
+    if (!confirm.isConfirmed) return;
 
-  Swal.fire({ title: 'Placing Order...', allowOutsideClick: false, didOpen: () => Swal.showLoading() });
+    isPaymentSubmitting = true;
+    Swal.fire({ title: 'Placing Order...', allowOutsideClick: false, didOpen: () => Swal.showLoading() });
+
+    try {
+      const res = await fetch('/place-order', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ paymentMethod: 'wallet' })
+      });
+      const data = await res.json();
+      Swal.close();
+
+      if (data.success) {
+        await Swal.fire({ icon: 'success', title: 'Order Placed!', text: 'Payment deducted from your wallet.', timer: 3000, showConfirmButton: false });
+        window.location.href = '/order-success';
+      } else if (data.isProductUnavailable) {
+        isPaymentSubmitting = false;
+        showUnavailableAlert(data);
+      } else {
+        redirectToPaymentFailed('wallet', data.message || 'Wallet payment could not be completed.');
+      }
+    } catch (err) {
+      Swal.close();
+      redirectToPaymentFailed('wallet', 'Unable to connect to the server while processing wallet payment.');
+    }
+    return;
+  }
+
+  // ─── COD ────────────────────────────────────────────────────────────────────
+  if (paymentMethod === 'cod') {
+    const confirm = await Swal.fire({
+      title: 'Confirm Order?',
+      html: `You will pay <b>Cash on Delivery</b>.<br>Proceed to place the order?`,
+      icon: 'question',
+      showCancelButton: true,
+      confirmButtonColor: '#222',
+      cancelButtonColor: '#d33',
+      confirmButtonText: 'Yes, Place Order'
+    });
+    if (!confirm.isConfirmed) return;
+
+    isPaymentSubmitting = true;
+    Swal.fire({ title: 'Placing Order...', allowOutsideClick: false, didOpen: () => Swal.showLoading() });
+
+    try {
+      const res = await fetch('/place-order', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ paymentMethod: 'cod' })
+      });
+      const data = await res.json();
+      Swal.close();
+
+      if (data.success) {
+        await Swal.fire({ icon: 'success', title: 'Order Placed!', text: 'You will pay cash on delivery.', timer: 3000, showConfirmButton: false });
+        window.location.href = '/order-success';
+      } else if (data.isProductUnavailable) {
+        isPaymentSubmitting = false;
+        showUnavailableAlert(data);
+      } else {
+        redirectToPaymentFailed('cod', data.message || 'Order could not be placed.');
+      }
+    } catch (err) {
+      Swal.close();
+      redirectToPaymentFailed('cod', 'Unable to connect to the server while placing your order.');
+    }
+    return;
+  }
+
+  // ─── RAZORPAY ────────────────────────────────────────────────────────────────
+  if (paymentMethod === 'razorpay') {
+    isPaymentSubmitting = true;
+    Swal.fire({ title: 'Initiating Payment...', allowOutsideClick: false, didOpen: () => Swal.showLoading() });
+
+    try {
+      const res = await fetch('/razorpay/create-order', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' }
+      });
+      const data = await res.json();
+      Swal.close();
+
+      if (!data.success) {
+        if (data.isProductUnavailable) {
+          isPaymentSubmitting = false;
+          return showUnavailableAlert(data);
+        }
+        return redirectToPaymentFailed('razorpay', data.message || 'Failed to initiate online payment.');
+      }
+
+      let paymentFailedHandled = false;
+      let isVerifyingPayment = false;
+
+      const options = {
+        key: data.keyId,
+        amount: data.razorpayOrder.amount,
+        currency: data.razorpayOrder.currency,
+        name: 'MenFashion',
+        description: 'Order Payment',
+        order_id: data.razorpayOrder.id,
+        prefill: {
+          name:  data.user?.name  || '',
+          email: data.user?.email || '',
+          contact: data.user?.phone || ''
+        },
+        theme: { color: '#222222' },
+        handler: async function(response) {
+          isVerifyingPayment = true;
+          Swal.fire({ title: 'Verifying Payment...', allowOutsideClick: false, didOpen: () => Swal.showLoading() });
+
+          try {
+            const verifyRes = await fetch('/razorpay/verify-payment', {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({
+                razorpay_order_id:   response.razorpay_order_id,
+                razorpay_payment_id: response.razorpay_payment_id,
+                razorpay_signature:  response.razorpay_signature
+              })
+            });
+            const verifyData = await verifyRes.json();
+            Swal.close();
+
+            if (verifyData.success) {
+              await Swal.fire({ icon: 'success', title: 'Payment Successful!', text: 'Your order has been placed.', timer: 3000, showConfirmButton: false });
+              window.location.href = '/order-success';
+            } else if (verifyData.isProductUnavailable) {
+              isPaymentSubmitting = false;
+              showUnavailableAlert(verifyData);
+            } else {
+              redirectToPaymentFailed('razorpay', verifyData.message || 'Payment could not be verified.');
+            }
+          } catch (err) {
+            Swal.close();
+            redirectToPaymentFailed('razorpay', 'Unable to verify payment due to a network error.');
+          }
+        },
+        modal: {
+          ondismiss: function() {
+            if (!paymentFailedHandled && !isVerifyingPayment) {
+              isPaymentSubmitting = false;
+              Swal.fire({ icon: 'info', title: 'Payment Cancelled', text: 'You cancelled the payment. You can try again.' });
+            }
+          }
+        }
+      };
+
+      const rzp = new Razorpay(options);
+      rzp.on('payment.failed', function(response) {
+        paymentFailedHandled = true;
+        const failReason = response?.error?.description || response?.error?.reason || 'Payment was not successful.';
+        redirectToPaymentFailed('razorpay', failReason);
+      });
+      rzp.open();
+
+    } catch (err) {
+      Swal.close();
+      redirectToPaymentFailed('razorpay', 'Unable to connect to the payment gateway.');
+    }
+    return;
+  }
+});
+
+function showUnavailableAlert(data) {
+  const productNames = data.unavailableProducts && data.unavailableProducts.length > 0
+    ? data.unavailableProducts.join(', ')
+    : (data.productName || 'A product in your cart');
+
+  Swal.fire({
+    icon: 'error',
+    title: data.title || 'Product Unavailable!',
+    html: `
+      <div style="text-align:center;">
+        <p style="font-weight:600;color:#dc2626;margin-bottom:8px;">Unavailable: ${productNames}</p>
+        <p style="color:#4b5563;font-size:14px;">${data.message || 'Some products in your cart are currently unavailable.'}</p>
+      </div>`,
+    confirmButtonText: 'Go to Cart',
+    confirmButtonColor: '#222'
+  }).then(() => { window.location.href = '/cart'; });
+}
+
+// ─── Coupon Operations ────────────────────────────────────────────────────────
+async function applyCoupon(codeToApply) {
+  const codeInput = document.getElementById('couponInput');
+  const code = (codeToApply || (codeInput ? codeInput.value : '')).trim().toUpperCase();
+
+  if (!code) {
+    return Swal.fire({ icon: 'warning', title: 'Enter Code', text: 'Please enter a coupon code.' });
+  }
+
+  Swal.fire({ title: 'Applying coupon...', allowOutsideClick: false, didOpen: () => Swal.showLoading() });
 
   try {
-    const res = await fetch('/place-order', {
+    const res = await fetch('/apply-coupon', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ paymentMethod: 'cod'})
+      body: JSON.stringify({ code })
     });
-
     const data = await res.json();
     Swal.close();
 
     if (data.success) {
-      await Swal.fire({ icon: 'success', title: 'Order Placed!', text: 'You will pay cash on delivery.', timer: 3000, showConfirmButton: false });
-  window.location.href = '/order-success';
+      await Swal.fire({
+        icon: 'success',
+        title: 'Coupon Applied!',
+        text: data.message,
+        timer: 1500,
+        showConfirmButton: false
+      });
+      window.location.reload();
     } else {
-      Swal.fire({ icon: 'error', title: 'Order Failed', text: data.message || 'Something went wrong.' });
+      Swal.fire({ icon: 'error', title: 'Coupon Error', text: data.message || 'Failed to apply coupon.' });
     }
   } catch (err) {
     Swal.close();
-    Swal.fire({ icon: 'error', title: 'Network Error', text: 'Unable to connect. Please try again.' });
+    Swal.fire({ icon: 'error', title: 'Error', text: 'Could not apply coupon. Please try again.' });
   }
-});
+}
+
+async function removeCoupon() {
+  const confirm = await Swal.fire({
+    title: 'Remove Coupon?',
+    text: 'Are you sure you want to remove the applied coupon?',
+    icon: 'question',
+    showCancelButton: true,
+    confirmButtonColor: '#222',
+    cancelButtonColor: '#d33',
+    confirmButtonText: 'Yes, Remove'
+  });
+  if (!confirm.isConfirmed) return;
+
+  Swal.fire({ title: 'Removing coupon...', allowOutsideClick: false, didOpen: () => Swal.showLoading() });
+
+  try {
+    const res = await fetch('/remove-coupon', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' }
+    });
+    const data = await res.json();
+    Swal.close();
+
+    if (data.success) {
+      await Swal.fire({
+        icon: 'success',
+        title: 'Removed!',
+        text: data.message,
+        timer: 1200,
+        showConfirmButton: false
+      });
+      window.location.reload();
+    } else {
+      Swal.fire({ icon: 'error', title: 'Error', text: data.message || 'Failed to remove coupon.' });
+    }
+  } catch (err) {
+    Swal.close();
+    Swal.fire({ icon: 'error', title: 'Error', text: 'Something went wrong.' });
+  }
+}
+
+async function openCouponModal() {
+  const modalEl = document.getElementById('couponModal');
+  const modal = new bootstrap.Modal(modalEl);
+  modal.show();
+
+  const container = document.getElementById('couponListContainer');
+  const loading = document.getElementById('couponModalLoading');
+  loading.style.display = 'block';
+  container.innerHTML = '';
+
+  try {
+    const res = await fetch('/available-coupons');
+    const data = await res.json();
+    loading.style.display = 'none';
+
+    if (data.success && data.coupons && data.coupons.length > 0) {
+      let html = '';
+      data.coupons.forEach(c => {
+        const discountText = c.discountType === 'percentage'
+          ? `${c.discountValue}% OFF` + (c.maxDiscount ? ` (Up to ₹${c.maxDiscount})` : '')
+          : `FLAT ₹${c.discountValue} OFF`;
+        const minOrderText = c.minOrderAmount > 0 ? `Min. spend ₹${c.minOrderAmount}` : 'No minimum order';
+        const expDate = new Date(c.expiryDate).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' });
+
+        html += `
+          <div class="coupon-card-modal d-flex justify-content-between align-items-center">
+            <div>
+              <div class="d-flex align-items-center gap-2 mb-1">
+                <span class="badge bg-dark font-monospace px-2 py-1">${c.code}</span>
+                <span class="text-success fw-bold" style="font-size: 13px;">${discountText}</span>
+              </div>
+              <p class="mb-0 text-muted" style="font-size: 12px;">${c.description || minOrderText}</p>
+              <small class="text-muted" style="font-size: 11px;">Expires: ${expDate} • ${minOrderText}</small>
+            </div>
+            <div>
+              <button type="button" class="btn btn-outline-dark btn-sm fw-bold" onclick="applyFromModal('${c.code}')">
+                Apply
+              </button>
+            </div>
+          </div>
+        `;
+      });
+      container.innerHTML = html;
+    } else {
+      container.innerHTML = `
+        <div class="text-center py-4 text-muted">
+          <i class="fas fa-ticket-alt fs-2 text-secondary mb-2 d-block"></i>
+          <p class="mb-0">No coupons currently available.</p>
+        </div>
+      `;
+    }
+  } catch (err) {
+    loading.style.display = 'none';
+    container.innerHTML = `<div class="text-danger text-center py-3">Failed to load coupons.</div>`;
+  }
+}
+
+function applyFromModal(code) {
+  const modalEl = document.getElementById('couponModal');
+  const modalInstance = bootstrap.Modal.getInstance(modalEl);
+  if (modalInstance) modalInstance.hide();
+  applyCoupon(code);
+}
 </script>
+
+<!-- Available Coupons Modal -->
+<div class="modal fade" id="couponModal" tabindex="-1" aria-labelledby="couponModalLabel" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content" style="border-radius: 12px;">
+      <div class="modal-header border-0 pb-0">
+        <h5 class="modal-title fw-bold" id="couponModalLabel">
+          <i class="fas fa-tags text-primary me-2"></i>Available Coupons
+        </h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <div class="modal-body" id="couponModalBody" style="max-height: 400px; overflow-y: auto;">
+        <div class="text-center py-4 text-muted" id="couponModalLoading">
+          <i class="fas fa-spinner fa-spin me-2"></i>Loading available coupons...
+        </div>
+        <div id="couponListContainer"></div>
+      </div>
+    </div>
+  </div>
+</div>
 
 <%- include("partials/user/footer") %>
 </body>

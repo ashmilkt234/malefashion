@@ -378,7 +378,7 @@
   <!-- Page Loader -->
   <div id="page-loader">
     <div class="spinner"></div>
-    <span style="font-size:14px;color:#64748b;font-weight:500;">Sending OTP…</span>
+    <span style="font-size:14px;color:#64748b;font-weight:500;">Updating name…</span>
   </div>
 
   <!-- Header -->
@@ -411,7 +411,7 @@
           </div>
           <div class="card-header-text">
             <h2>Change Full Name</h2>
-            <p>An OTP will be sent to your registered email to verify the change.</p>
+            <p>Update your display name on your profile.</p>
           </div>
         </div>
 
@@ -434,7 +434,7 @@
           <!-- Info box -->
           <div class="info-box">
             <i class="fa-solid fa-circle-info"></i>
-            <span>Enter your new full name below. We'll send a one-time code to your email to confirm the update.</span>
+            <span>Enter your new full name below and click <strong>Update Name</strong> to save changes instantly.</span>
           </div>
 
           <!-- Form -->
@@ -468,7 +468,7 @@
             </div>
 
             <button type="submit" id="submitBtn" class="submit-btn" disabled>
-              <i class="fa-solid fa-paper-plane"></i> Send OTP
+              <i class="fa-solid fa-check"></i> Update Name
             </button>
 
           </form>
@@ -552,8 +552,8 @@
       if (username.length < 3) return;
 
       // Loading state
-      btn.disabled   = true;
-      btn.innerHTML  = '<i class="fa-solid fa-spinner fa-spin"></i> Sending OTP…';
+      btn.disabled  = true;
+      btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Updating…';
       document.getElementById('page-loader').style.display = 'flex';
 
       try {
@@ -568,14 +568,14 @@
 
         if (result.success) {
           Swal.fire({
-            icon:               'success',
-            title:              'OTP Sent!',
-            text:               'Check your email for the verification code.',
+            icon:              'success',
+            title:             'Name Updated!',
+            text:              'Your name has been changed successfully.',
             showConfirmButton:  false,
             timer:              1600,
             timerProgressBar:   true
           }).then(() => {
-            window.location.href = result.redirectTo || '/profile/change-username-otp';
+            window.location.href = result.redirectTo || '/userProfile';
           });
         } else {
           Swal.fire({
@@ -584,7 +584,7 @@
             text:  result.message || 'Something went wrong. Please try again.'
           });
           btn.disabled  = false;
-          btn.innerHTML = '<i class="fa-solid fa-paper-plane"></i> Send OTP';
+          btn.innerHTML = '<i class="fa-solid fa-check"></i> Update Name';
         }
 
       } catch (err) {
@@ -595,7 +595,7 @@
           text:  'Could not reach the server. Check your internet connection.'
         });
         btn.disabled  = false;
-        btn.innerHTML = '<i class="fa-solid fa-paper-plane"></i> Send OTP';
+        btn.innerHTML = '<i class="fa-solid fa-check"></i> Update Name';
       }
     });
   </script>

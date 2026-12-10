@@ -97,10 +97,26 @@
               ₹<%= product.salesPrice %>
             </span>
 
-            <span class="original-price" id="originalPrice"
-              data-original-price="<%= Math.round(product.salesPrice * 1.3) %>">
-              ₹<%= Math.round(product.salesPrice * 1.3) %>
-            </span>
+            <% 
+              const origPrice = product.regularPrice && product.regularPrice > product.salesPrice 
+                ? product.regularPrice 
+                : (product.salesPrice < Math.round(product.salesPrice * 1.3) ? Math.round(product.salesPrice * 1.3) : product.salesPrice);
+              const activeOffer = Math.max(product.productOffer || 0, (product.category && product.category.categoryOffer) || 0);
+            %>
+            <% if (origPrice > product.salesPrice) { %>
+              <span class="original-price" id="originalPrice"
+                data-original-price="<%= origPrice %>">
+                ₹<%= origPrice %>
+              </span>
+            <% } %>
+
+            <% if (activeOffer > 0) { %>
+              <span class="badge bg-danger text-white ms-2" style="font-size: 13px; padding: 4px 8px; border-radius: 4px;">
+                <%= activeOffer %>% OFF
+              </span>
+            <% } %>
+
+            <span id="priceAdjustmentBadge" style="margin-left: 10px; font-size: 13px; font-weight: 600; color: #16a34a;"></span>
           </div>
 
 
@@ -114,7 +130,33 @@
             </div>
             <% } %>
 
+<!-- Product Size Selection -->
+<div class="size-selection" id="sizeSelectionBox" data-variants='<%- JSON.stringify(product.variants || []) %>'>
+  <div class="size-heading">
+    <h4>Select Size</h4>
+    <span id="selectedSizeText">Choose your size</span>
+  </div>
 
+  <ul class="size-options">
+    <% ['S', 'M', 'L', 'XL', 'XXL'].forEach(size => { %>
+      <li>
+        <input
+          type="radio"
+          name="productSize"
+          id="size-<%= size %>"
+          value="<%= size %>"
+        >
+        <label for="size-<%= size %>">
+          <%= size %>
+        </label>
+      </li>
+    <% }) %>
+  </ul>
+
+  <p class="size-error" id="sizeError" style="display: none; color: #e74c3c; font-size: 13px; margin-top: 6px;">
+    Please select a size before adding to cart.
+  </p>
+</div>
 
 
 
@@ -134,7 +176,7 @@
                     <button class="btn btn-cart" onclick="addToCart('<%= product._id %>')">
                       Add to Cart
                     </button>
-                    <a href="/checkout" class="btn btn-buy">Buy Now</a>
+                    <button type="button" class="btn btn-buy" onclick="buyNow('<%= product._id %>')">Buy Now</button>
                     <% } %>
 
                       <div class="product-action-cart">
@@ -366,8 +408,107 @@
 
 
 
+        function getVariantsData() {
+          try {
+            const box = document.getElementById('sizeSelectionBox');
+            return box && box.dataset.variants ? JSON.parse(box.dataset.variants) : [];
+          } catch (e) {
+            return [];
+          }
+        }
+
+        function calculateVariantPrice(size) {
+          const basePrice = parseFloat(document.getElementById('totalPrice')?.dataset?.basePrice || 0);
+          const variants = getVariantsData();
+
+          if (variants && variants.length > 0) {
+            const v = variants.find(item => item.size === size);
+            if (v && v.price && v.price > 0) {
+              return v.price;
+            }
+          }
+
+          // Dynamic price changes: Medium +10, Large +20
+          if (size === 'M') return basePrice + 10;
+          if (size === 'L') return basePrice + 20;
+          if (size === 'XL') return basePrice + 30;
+          if (size === 'XXL') return basePrice + 40;
+          return basePrice; // S is base price
+        }
+
+        document.addEventListener("DOMContentLoaded", function() {
+          const sizeMap = {
+            'S': 'Small (S)',
+            'M': 'Medium (M)',
+            'L': 'Large (L)',
+            'XL': 'Extra Large (XL)',
+            'XXL': 'Double Extra Large (XXL)'
+          };
+
+          const basePrice = parseFloat(document.getElementById('totalPrice')?.dataset?.basePrice || 0);
+
+          document.querySelectorAll('input[name="productSize"]').forEach(radio => {
+            radio.addEventListener('change', function() {
+              const chosenSize = this.value;
+              const textEl = document.getElementById('selectedSizeText');
+              if (textEl) textEl.textContent = sizeMap[chosenSize] || chosenSize;
+              const errEl = document.getElementById('sizeError');
+              if (errEl) errEl.style.display = 'none';
+
+              // Dynamically update price
+              const newPrice = calculateVariantPrice(chosenSize);
+              const priceEl = document.getElementById('totalPrice');
+              const origEl = document.getElementById('originalPrice');
+              const badgeEl = document.getElementById('priceAdjustmentBadge');
+
+              if (priceEl) {
+                priceEl.textContent = '₹' + newPrice;
+                priceEl.style.transition = 'transform 0.15s ease';
+                priceEl.style.transform = 'scale(1.1)';
+                setTimeout(() => { priceEl.style.transform = 'scale(1)'; }, 180);
+              }
+
+              if (origEl) {
+                origEl.textContent = '₹' + Math.round(newPrice * 1.3);
+              }
+
+              if (badgeEl) {
+                const diff = newPrice - basePrice;
+                if (diff > 0) {
+                  badgeEl.textContent = '(+₹' + diff + ' for ' + (sizeMap[chosenSize] || chosenSize) + ')';
+                } else if (diff < 0) {
+                  badgeEl.textContent = '(-₹' + Math.abs(diff) + ' for ' + (sizeMap[chosenSize] || chosenSize) + ')';
+                } else {
+                  badgeEl.textContent = '(Base price)';
+                }
+              }
+            });
+          });
+        });
+
+        function getSelectedSize() {
+          const checked = document.querySelector('input[name="productSize"]:checked');
+          return checked ? checked.value : null;
+        }
+
         async function addToCart(productId) {
-          const qty = document.getElementById("quantity").value;
+          const selectedSize = getSelectedSize();
+          const errEl = document.getElementById("sizeError");
+
+          if (!selectedSize) {
+            if (errEl) errEl.style.display = "block";
+            Swal.fire({
+              icon: "warning",
+              title: "Please Select Size",
+              text: "Please select a size (Small, Medium, or Large) before adding to cart.",
+              confirmButtonColor: "#111"
+            });
+            return;
+          }
+
+          if (errEl) errEl.style.display = "none";
+          const qty = document.getElementById("quantity").value || 1;
+          const currentPrice = calculateVariantPrice(selectedSize);
 
           try {
             const res = await fetch("/cart/add", {
@@ -377,14 +518,15 @@
               },
               body: JSON.stringify({
                 productId,
-                quantity: qty
+                quantity: qty,
+                size: selectedSize,
+                price: currentPrice
               })
             });
 
             const data = await res.json();
 
             if (data.success) {
-              // Dynamically update the cart count in the header
               if (data.cartCount !== undefined) {
                 const countBadge = document.querySelector('.cart-count');
                 if (countBadge) countBadge.innerText = data.cartCount;
@@ -392,24 +534,86 @@
 
               Swal.fire({
                 icon: "success",
-                title: "Added to Cart",
-                text: "Product added successfully",
+                title: "Added to Cart!",
+                text: `Product (Size: ${selectedSize} at ₹${currentPrice}) added to cart ✅`,
                 timer: 1500,
                 showConfirmButton: false
               });
             } else {
-              Swal.fire({
-                icon: "warning",
-                title: "Error",
-                text: data.message || "Could not add to cart"
-              });
+              if (data.message === "Login required") {
+                Swal.fire({
+                  icon: "warning",
+                  title: "Login Required",
+                  text: "Please log in to add items to your cart.",
+                  showCancelButton: true,
+                  confirmButtonText: "Log In",
+                  cancelButtonText: "Cancel",
+                  confirmButtonColor: "#111"
+                }).then((r) => {
+                  if (r.isConfirmed) window.location.href = "/login";
+                });
+              } else {
+                Swal.fire({
+                  icon: "warning",
+                  title: "Unavailable",
+                  text: data.message || "Could not add to cart"
+                });
+              }
             }
           } catch (err) {
+            console.error("Cart error:", err);
             Swal.fire({
               icon: "error",
               title: "Server Error",
               text: "Please try again later"
             });
+          }
+        }
+
+        async function buyNow(productId) {
+          const selectedSize = getSelectedSize();
+          const errEl = document.getElementById("sizeError");
+
+          if (!selectedSize) {
+            if (errEl) errEl.style.display = "block";
+            Swal.fire({
+              icon: "warning",
+              title: "Please Select Size",
+              text: "Please select a size before proceeding to checkout.",
+              confirmButtonColor: "#111"
+            });
+            return;
+          }
+
+          if (errEl) errEl.style.display = "none";
+          const qty = document.getElementById("quantity").value || 1;
+          const currentPrice = calculateVariantPrice(selectedSize);
+
+          try {
+            const res = await fetch("/cart/add", {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({ productId, quantity: qty, size: selectedSize, price: currentPrice })
+            });
+            const data = await res.json();
+
+            if (data.success) {
+              window.location.href = "/checkout";
+            } else if (data.message === "Login required") {
+              Swal.fire({
+                icon: "warning",
+                title: "Login Required",
+                text: "Please log in to continue with checkout.",
+                showCancelButton: true,
+                confirmButtonText: "Log In",
+                cancelButtonText: "Cancel",
+                confirmButtonColor: "#111"
+              }).then(r => { if (r.isConfirmed) window.location.href = "/login"; });
+            } else {
+              Swal.fire({ icon: "error", title: "Error", text: data.message || "Could not proceed" });
+            }
+          } catch (e) {
+            window.location.href = "/checkout";
           }
         }
       </script>

@@ -11,4 +11,4 @@ console.log("DB Connection error",error.message);
 process.exit(1)
     }
 }
-module.exports=connectDB
+module.exports=connectDB;

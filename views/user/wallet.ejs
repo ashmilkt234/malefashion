@@ -1,0 +1,488 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>My Wallet | Dashboard</title>
+
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+  <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+  <link rel="stylesheet" href="/css/bootstrap.min.css">
+  <link rel="stylesheet" href="/css/style.css">
+  <link rel="shortcut icon" href="/img/hero/cr.jpg">
+
+  <style>
+    :root {
+      --primary-bg: #f8fafc;
+      --section-bg: #ffffff;
+      --accent-color: #0f172a;
+      --accent-hover: #1e293b;
+      --text-dark: #1e293b;
+      --text-light: #64748b;
+      --border-color: #e2e8f0;
+      --shadow-sm: 0 1px 3px rgba(0,0,0,0.06);
+      --section-radius: 14px;
+      --credit-color: #10b981;
+      --debit-color: #ef4444;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+
+    body {
+      background-color: var(--primary-bg);
+      color: var(--text-dark);
+      font-family: 'Inter', sans-serif;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    footer { margin-top: auto; flex-shrink: 0; }
+
+    .page-wrapper {
+      display: flex;
+      flex-direction: row;
+      flex: 1;
+      width: 100%;
+      background: var(--primary-bg);
+    }
+
+    .main-content {
+      flex: 1;
+      min-width: 0;
+      padding: 40px;
+      max-width: 960px;
+    }
+
+    /* ── Wallet Balance Card ─────────────────── */
+    .wallet-balance-card {
+      background: linear-gradient(135deg, #0f172a 0%, #1e3a5f 100%);
+      border-radius: 18px;
+      padding: 36px 32px;
+      color: #fff;
+      margin-bottom: 28px;
+      position: relative;
+      overflow: hidden;
+      box-shadow: 0 8px 32px rgba(15,23,42,0.18);
+    }
+
+    .wallet-balance-card::before {
+      content: '';
+      position: absolute;
+      top: -40px; right: -40px;
+      width: 160px; height: 160px;
+      border-radius: 50%;
+      background: rgba(255,255,255,0.05);
+    }
+
+    .wallet-balance-card::after {
+      content: '';
+      position: absolute;
+      bottom: -60px; left: 60px;
+      width: 220px; height: 220px;
+      border-radius: 50%;
+      background: rgba(255,255,255,0.03);
+    }
+
+    .wallet-label {
+      font-size: 13px;
+      font-weight: 500;
+      letter-spacing: 0.8px;
+      text-transform: uppercase;
+      opacity: 0.65;
+      margin-bottom: 10px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .wallet-amount {
+      font-size: 42px;
+      font-weight: 800;
+      letter-spacing: -1px;
+      line-height: 1.1;
+      margin-bottom: 8px;
+    }
+
+    .wallet-sub {
+      font-size: 13px;
+      opacity: 0.55;
+    }
+
+    .wallet-chip {
+      position: absolute;
+      top: 32px; right: 32px;
+      width: 56px; height: 56px;
+      background: rgba(255,255,255,0.12);
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 26px;
+    }
+
+    /* ── Filter Bar ──────────────────────────── */
+    .filter-bar {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 20px;
+      flex-wrap: wrap;
+    }
+
+    .filter-btn {
+      padding: 8px 18px;
+      border-radius: 20px;
+      border: 1px solid var(--border-color);
+      background: #fff;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-light);
+      cursor: pointer;
+      text-decoration: none;
+      transition: all 0.2s;
+    }
+
+    .filter-btn.active, .filter-btn:hover {
+      background: var(--accent-color);
+      color: #fff;
+      border-color: var(--accent-color);
+    }
+
+    .filter-label {
+      font-size: 13px;
+      color: var(--text-light);
+      font-weight: 500;
+    }
+
+    /* ── Transaction Table ───────────────────── */
+    .tx-card {
+      background: var(--section-bg);
+      border-radius: var(--section-radius);
+      box-shadow: var(--shadow-sm);
+      border: 1px solid var(--border-color);
+      overflow: hidden;
+    }
+
+    .tx-card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 20px 24px;
+      border-bottom: 1px solid var(--border-color);
+    }
+
+    .tx-card-title {
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--text-dark);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .tx-count-badge {
+      background: #f1f5f9;
+      color: var(--text-light);
+      padding: 2px 8px;
+      border-radius: 20px;
+      font-size: 12px;
+      font-weight: 600;
+    }
+
+    .tx-table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+
+    .tx-table th {
+      background: #f8fafc;
+      padding: 12px 20px;
+      text-align: left;
+      font-size: 12px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.6px;
+      color: var(--text-light);
+      border-bottom: 1px solid var(--border-color);
+    }
+
+    .tx-table td {
+      padding: 16px 20px;
+      font-size: 14px;
+      color: var(--text-dark);
+      border-bottom: 1px solid #f1f5f9;
+      vertical-align: middle;
+    }
+
+    .tx-table tr:last-child td { border-bottom: none; }
+    .tx-table tr:hover td { background: #f8fafc; }
+
+    .tx-type-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 4px 10px;
+      border-radius: 20px;
+      font-size: 12px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .tx-credit { background: #d1fae5; color: #065f46; }
+    .tx-debit  { background: #fee2e2; color: #991b1b; }
+
+    .tx-amount-credit { color: var(--credit-color); font-weight: 700; font-size: 15px; }
+    .tx-amount-debit  { color: var(--debit-color);  font-weight: 700; font-size: 15px; }
+
+    .tx-desc {
+      font-size: 13.5px;
+      color: var(--text-dark);
+      font-weight: 500;
+      max-width: 280px;
+    }
+
+    .tx-desc small {
+      display: block;
+      font-size: 11.5px;
+      color: var(--text-light);
+      font-weight: 400;
+      margin-top: 2px;
+    }
+
+    .tx-balance {
+      font-size: 13px;
+      color: var(--text-light);
+      font-weight: 600;
+    }
+
+    .tx-date {
+      font-size: 12px;
+      color: var(--text-light);
+    }
+
+    /* ── Empty State ─────────────────────────── */
+    .empty-state {
+      text-align: center;
+      padding: 60px 20px;
+      color: var(--text-light);
+    }
+
+    .empty-state i {
+      font-size: 48px;
+      margin-bottom: 16px;
+      opacity: 0.3;
+    }
+
+    .empty-state h5 {
+      font-weight: 600;
+      color: var(--text-dark);
+      margin-bottom: 8px;
+    }
+
+    /* ── Pagination ──────────────────────────── */
+    .pagination-wrapper {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 8px;
+      padding: 20px;
+      border-top: 1px solid var(--border-color);
+    }
+
+    .page-pill {
+      padding: 7px 14px;
+      border-radius: 8px;
+      border: 1px solid var(--border-color);
+      background: #fff;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-dark);
+      text-decoration: none;
+      transition: all 0.2s;
+    }
+
+    .page-pill:hover, .page-pill.active {
+      background: var(--accent-color);
+      color: #fff;
+      border-color: var(--accent-color);
+    }
+
+    .page-pill.disabled {
+      opacity: 0.4;
+      pointer-events: none;
+    }
+
+    /* ── Info Note ───────────────────────────── */
+    .wallet-info-note {
+      background: #eff6ff;
+      border: 1px solid #bfdbfe;
+      border-radius: 10px;
+      padding: 14px 18px;
+      font-size: 13px;
+      color: #1d4ed8;
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      margin-bottom: 24px;
+    }
+
+    /* ── Responsive ──────────────────────────── */
+    @media (max-width: 991px) { .main-content { padding: 30px 20px; } }
+    @media (max-width: 768px) {
+      .page-wrapper { flex-direction: column; }
+      .main-content { padding: 20px 15px; max-width: 100%; }
+      .wallet-amount { font-size: 32px; }
+      .tx-table th, .tx-table td { padding: 12px 12px; }
+    }
+    @media (max-width: 540px) {
+      .tx-table { display: block; overflow-x: auto; }
+    }
+  </style>
+</head>
+<body>
+
+  <%- include('../partials/user/header', { hideHeaderTop: true }) %>
+
+  <div class="page-wrapper">
+
+    <%- include('../partials/user/profile-sidebar-header', { activePage: 'wallet' }) %>
+
+    <main class="main-content">
+
+      <!-- ── Wallet Balance Card ─────────────────────── -->
+      <div class="wallet-balance-card">
+        <div class="wallet-chip"><i class="fa-solid fa-wallet"></i></div>
+        <div class="wallet-label"><i class="fa-solid fa-circle-info"></i> Available Balance</div>
+        <div class="wallet-amount">₹<%= (walletBalance || 0).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) %></div>
+        <div class="wallet-sub">Use your balance at checkout to pay instantly</div>
+      </div>
+
+      <!-- ── Info Note ──────────────────────────────── -->
+      <div class="wallet-info-note">
+        <i class="fa-solid fa-circle-info mt-1"></i>
+        <div>
+          Wallet credits are added automatically when you <strong>cancel a paid order</strong> or when an <strong>approved return</strong> is processed.
+          Use your wallet balance during checkout as an instant payment method.
+        </div>
+      </div>
+
+      <!-- ── Filter Bar ─────────────────────────────── -->
+      <div class="filter-bar">
+        <span class="filter-label">Filter:</span>
+        <a href="/wallet?filter=all<%= currentPage > 1 ? '&page=' + currentPage : '' %>"
+           class="filter-btn <%= filter === 'all' ? 'active' : '' %>">All</a>
+        <a href="/wallet?filter=credit"
+           class="filter-btn <%= filter === 'credit' ? 'active' : '' %>">
+           <i class="fa-solid fa-arrow-down me-1"></i> Credits
+        </a>
+        <a href="/wallet?filter=debit"
+           class="filter-btn <%= filter === 'debit' ? 'active' : '' %>">
+           <i class="fa-solid fa-arrow-up me-1"></i> Debits
+        </a>
+      </div>
+
+      <!-- ── Transactions Table ─────────────────────── -->
+      <div class="tx-card">
+        <div class="tx-card-header">
+          <span class="tx-card-title">
+            <i class="fa-solid fa-clock-rotate-left text-secondary"></i>
+            Transaction History
+            <span class="tx-count-badge"><%= transactions.length %> shown</span>
+          </span>
+        </div>
+
+        <% if (transactions && transactions.length > 0) { %>
+          <table class="tx-table">
+            <thead>
+              <tr>
+                <th>Type</th>
+                <th>Description</th>
+                <th>Amount</th>
+                <th>Balance After</th>
+                <th>Date</th>
+              </tr>
+            </thead>
+            <tbody>
+              <% transactions.forEach(tx => { %>
+              <tr>
+                <td>
+                  <span class="tx-type-badge <%= tx.type === 'credit' ? 'tx-credit' : 'tx-debit' %>">
+                    <% if (tx.type === 'credit') { %>
+                      <i class="fa-solid fa-arrow-down"></i> Credit
+                    <% } else { %>
+                      <i class="fa-solid fa-arrow-up"></i> Debit
+                    <% } %>
+                  </span>
+                </td>
+                <td>
+                  <div class="tx-desc">
+                    <%= tx.description %>
+                    <% if (tx.orderID) { %>
+                      <small>Order: #<%= tx.orderID %></small>
+                    <% } %>
+                  </div>
+                </td>
+                <td>
+                  <span class="<%= tx.type === 'credit' ? 'tx-amount-credit' : 'tx-amount-debit' %>">
+                    <%= tx.type === 'credit' ? '+' : '-' %>₹<%= tx.amount.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) %>
+                  </span>
+                </td>
+                <td>
+                  <span class="tx-balance">₹<%= tx.balanceAfter.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) %></span>
+                </td>
+                <td>
+                  <div class="tx-date">
+                    <%= new Date(tx.createdAt).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' }) %>
+                    <div><%= new Date(tx.createdAt).toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit' }) %></div>
+                  </div>
+                </td>
+              </tr>
+              <% }) %>
+            </tbody>
+          </table>
+
+          <!-- Pagination -->
+          <% if (totalPages > 1) { %>
+          <div class="pagination-wrapper">
+            <% if (currentPage > 1) { %>
+              <a href="/wallet?filter=<%= filter %>&page=<%= currentPage - 1 %>" class="page-pill">
+                <i class="fa-solid fa-chevron-left"></i>
+              </a>
+            <% } else { %>
+              <span class="page-pill disabled"><i class="fa-solid fa-chevron-left"></i></span>
+            <% } %>
+
+            <% for (let p = 1; p <= totalPages; p++) { %>
+              <a href="/wallet?filter=<%= filter %>&page=<%= p %>"
+                 class="page-pill <%= p === currentPage ? 'active' : '' %>"><%= p %></a>
+            <% } %>
+
+            <% if (currentPage < totalPages) { %>
+              <a href="/wallet?filter=<%= filter %>&page=<%= currentPage + 1 %>" class="page-pill">
+                <i class="fa-solid fa-chevron-right"></i>
+              </a>
+            <% } else { %>
+              <span class="page-pill disabled"><i class="fa-solid fa-chevron-right"></i></span>
+            <% } %>
+          </div>
+          <% } %>
+
+        <% } else { %>
+          <div class="empty-state">
+            <i class="fa-solid fa-receipt"></i>
+            <h5>No Transactions Yet</h5>
+            <p>Your wallet transaction history will appear here once you start using it.</p>
+          </div>
+        <% } %>
+      </div>
+
+    </main>
+  </div>
+
+  <%- include("../partials/user/footer") %>
+
+</body>
+</html>

@@ -9,29 +9,25 @@
 <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
 
 <!-- Added wrapper -->
-<div class="main-content" style="margin-left: 190px; padding: 80px; margin-top:0;">
-  <div class="container p-4 bg-white rounded shadow" style="margin-top: 10px;">
-          <button class="back-btn" onclick="goBack()">← Back</button> 
-    <div class="d-flex justify-content-between align-items-center mb-4">
+<div class="main-content">
+  <div class="container-fluid p-3 p-md-4 bg-white rounded shadow">
+    <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-4">
+      <button class="back-btn" onclick="goBack()">← Back</button> 
+      <h3 class="m-0">Category</h3>
 
+      <!--search bar-->
+      <div class="search-container d-flex align-items-center">
+        <form action="/admin/category" method="GET" class="d-flex align-items-center flex-wrap gap-1">
+          <input type="text" placeholder="Search.." name="search" value="<%= searchQuery || '' %>" class="form-control form-control-sm" style="width: auto; min-width: 140px;">
+          <button type="submit" class="btn btn-secondary btn-sm"><i class="fa fa-search"></i></button>
+          <a href="/admin/category" class="btn btn-secondary clear-btn btn-sm">Clear</a>
+        </form>
+      </div>
 
-      <h3 style="margin-left: 100px; margin-bottom: -5px;">Category</h3>
-<!--search bar-->
-<div class="search-container">
-  <form action="/admin/category" method="GET">
-    <input type="text" placeholder="Search.." name="search" value="<%= searchQuery || '' %>">
-    <button type="submit"><i class="fa fa-search"></i></button>
-      <a href="/admin/category" class="btn btn-secondary clear-btn"   style=" padding: 4px 10px;
-    font-size: 12px;margin-left: 6px;" 
-    >Clear</a>
-  </form>
-</div>
-
-
-
-      <a href="/admin/addCategory" class="btn btn-primary">Add</a>
+      <a href="/admin/addCategory" class="btn btn-primary btn-sm"><i class="fa fa-plus"></i> Add</a>
     </div>
 
+    <div class="table-responsive">
     <table class="table table-bordered table-hover align-middle text-center">
       <thead class="table-light">
         <tr>
@@ -94,6 +90,7 @@
         <% }) %>
       </tbody>
     </table>
+    </div>
 
     <div class="d-flex justify-content-center mt-4">
       <nav aria-label="Page navigation">

@@ -7,11 +7,16 @@ const guestAuth = async (req, res, next) => {
 
 
       if (!user || user.isBlocked) {
-        req.session.destroy(()=>{;
-        return res.redirect("/login");
-      })
-
-    }
+        return req.session.destroy(() => {
+          res.clearCookie("user.sid");
+          if (user && user.isBlocked) {
+            return res.status(403).render("user/blocked", {
+              title: "Account Restricted"
+            });
+          }
+          return res.redirect("/login");
+        });
+      }
       // Logged in & active user
       return res.redirect("/");
     }
@@ -19,8 +24,10 @@ const guestAuth = async (req, res, next) => {
     next();
   } catch (error) {
     console.log("Guest Auth Error:", error);
-    req.session.destroy();
-    res.redirect("/login");
+    req.session.destroy(() => {
+      res.clearCookie("user.sid");
+      res.redirect("/login");
+    });
   }
 };
 

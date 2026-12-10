@@ -13,7 +13,14 @@ const cartSchema = new mongoose.Schema({
         ref: "Product",
         required: true
       },
-    
+      size: {
+        type: String,
+        enum: ["S", "M", "L", "XL", "XXL", "Small", "Medium", "Large"],
+        default: "M"
+      },
+      price: {
+        type: Number
+      },
       quantity: {
         type: Number,
         default: 1,
@@ -24,4 +31,4 @@ const cartSchema = new mongoose.Schema({
 }, { timestamps: true });
 
 const Cart = mongoose.model("Cart", cartSchema);
-module.exports=Cart
+module.exports = Cart;

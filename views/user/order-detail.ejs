@@ -138,6 +138,168 @@
   margin-top: 8px;
   font-size: 15px;
 }
+
+/* Timeline Styles */
+.order-tracking-card {
+  background: #fdfdfd;
+  border: 1px solid #e9ecef;
+  border-radius: 12px;
+  padding: 24px 20px;
+  margin: 20px 0 25px 0;
+  box-shadow: 0 2px 6px rgba(0,0,0,0.02);
+}
+
+.tracking-title {
+  font-size: 16px;
+  font-weight: 700;
+  color: #1a1a2e;
+  margin-bottom: 25px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.tracking-timeline {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  position: relative;
+  width: 100%;
+}
+
+.timeline-step {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  position: relative;
+  flex: 1;
+  text-align: center;
+  z-index: 2;
+}
+
+.timeline-step:not(:last-child)::after {
+  content: '';
+  position: absolute;
+  top: 22px;
+  left: 50%;
+  width: 100%;
+  height: 4px;
+  background-color: #e0e0e0;
+  z-index: -1;
+  transition: background-color 0.3s ease;
+}
+
+.timeline-step.completed:not(:last-child)::after {
+  background-color: #2e7d32;
+}
+
+.timeline-step.cancelled-line:not(:last-child)::after {
+  background-color: #d32f2f;
+}
+
+.step-circle {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: #fff;
+  border: 3px solid #e0e0e0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 16px;
+  color: #aaa;
+  margin-bottom: 10px;
+  transition: all 0.3s ease;
+}
+
+.timeline-step.completed .step-circle {
+  background: #2e7d32;
+  border-color: #2e7d32;
+  color: #fff;
+  box-shadow: 0 0 0 4px rgba(46, 125, 50, 0.15);
+}
+
+.timeline-step.active .step-circle {
+  background: #fff;
+  border-color: #5c35d4;
+  color: #5c35d4;
+  box-shadow: 0 0 0 5px rgba(92, 53, 212, 0.2);
+  animation: pulse-ring 2s infinite;
+}
+
+.timeline-step.cancelled .step-circle {
+  background: #d32f2f;
+  border-color: #d32f2f;
+  color: #fff;
+  box-shadow: 0 0 0 4px rgba(211, 47, 47, 0.2);
+}
+
+@keyframes pulse-ring {
+  0% { box-shadow: 0 0 0 2px rgba(92, 53, 212, 0.3); }
+  50% { box-shadow: 0 0 0 7px rgba(92, 53, 212, 0.1); }
+  100% { box-shadow: 0 0 0 2px rgba(92, 53, 212, 0.3); }
+}
+
+.step-label {
+  font-size: 13px;
+  font-weight: 600;
+  color: #888;
+  margin-bottom: 3px;
+}
+
+.timeline-step.completed .step-label {
+  color: #1a1a2e;
+}
+
+.timeline-step.active .step-label {
+  color: #5c35d4;
+  font-weight: 700;
+}
+
+.timeline-step.cancelled .step-label {
+  color: #d32f2f;
+  font-weight: 700;
+}
+
+.step-date {
+  font-size: 11px;
+  color: #888;
+  max-width: 130px;
+  line-height: 1.3;
+}
+
+@media (max-width: 768px) {
+  .tracking-timeline {
+    flex-direction: column;
+    align-items: flex-start;
+    padding-left: 20px;
+  }
+  .timeline-step {
+    flex-direction: row;
+    align-items: flex-start;
+    text-align: left;
+    margin-bottom: 24px;
+    width: 100%;
+  }
+  .timeline-step:last-child {
+    margin-bottom: 0;
+  }
+  .timeline-step:not(:last-child)::after {
+    top: 44px;
+    left: 20px;
+    width: 4px;
+    height: calc(100% - 20px);
+  }
+  .step-circle {
+    margin-right: 15px;
+    margin-bottom: 0;
+    flex-shrink: 0;
+  }
+  .step-text-container {
+    display: flex;
+    flex-direction: column;
+  }
+}
 </style>
 
 <div class="order-card">
@@ -173,6 +335,113 @@
   </div>
 </div>
 
+<!-- ORDER TRACKING TIMELINE -->
+<%
+  const history = order.statusHistory || [];
+  const getStatusDate = (statusName) => {
+    const entry = history.slice().reverse().find(h => h.status && h.status.toLowerCase() === statusName.toLowerCase());
+    if (entry && entry.date) {
+      return new Date(entry.date).toLocaleDateString('en-IN', {
+        day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit'
+      });
+    }
+    if (statusName.toLowerCase() === 'placed' || statusName.toLowerCase() === 'pending') {
+      return new Date(order.createdAt).toLocaleDateString('en-IN', {
+        day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit'
+      });
+    }
+    return '';
+  };
+
+  const isCancelled = order.status === 'Cancelled';
+  const flowSteps = [
+    { key: 'Pending', label: 'Order Placed', icon: 'fa-check' },
+    { key: 'Shipped', label: 'Shipped', icon: 'fa-box' },
+    { key: 'Out for Delivery', label: 'Out for Delivery', icon: 'fa-truck' },
+    { key: 'Delivered', label: 'Delivered', icon: 'fa-house-chimney' }
+  ];
+
+  const statusOrderMap = {
+    'pending': 0,
+    'shipped': 1,
+    'out for delivery': 2,
+    'delivered': 3
+  };
+
+  const currentIdx = statusOrderMap[order.status ? order.status.toLowerCase() : 'pending'] ?? 0;
+%>
+
+<div class="order-tracking-card">
+  <div class="tracking-title">
+    <span><i class="fa-solid fa-route" style="color: #5c35d4; margin-right: 8px;"></i>Order Progress & Tracking</span>
+    <% if (isCancelled) { %>
+      <span class="badge bg-danger" style="font-size: 12px; font-weight: 600; padding: 5px 12px; border-radius: 20px;">Order Cancelled</span>
+    <% } else { %>
+      <span style="font-size: 13px; color: #555; font-weight: 500;">
+        Current Status: <strong style="color: #5c35d4;"><%= order.status %></strong>
+      </span>
+    <% } %>
+  </div>
+
+  <% if (isCancelled) { %>
+    <div class="tracking-timeline">
+      <div class="timeline-step completed cancelled-line">
+        <div class="step-circle">
+          <i class="fa-solid fa-check"></i>
+        </div>
+        <div class="step-text-container">
+          <div class="step-label">Order Placed</div>
+          <div class="step-date"><%= getStatusDate('Pending') %></div>
+        </div>
+      </div>
+      <div class="timeline-step cancelled">
+        <div class="step-circle">
+          <i class="fa-solid fa-ban"></i>
+        </div>
+        <div class="step-text-container">
+          <div class="step-label">Cancelled</div>
+          <div class="step-date">
+            <%= getStatusDate('Cancelled') || new Date(order.updatedAt).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) %>
+            <% if (order.cancelReason) { %>
+              <div style="color: #d32f2f; font-size: 11px; margin-top: 3px;">"<%= order.cancelReason %>"</div>
+            <% } %>
+          </div>
+        </div>
+      </div>
+    </div>
+  <% } else { %>
+    <div class="tracking-timeline">
+      <% flowSteps.forEach((step, idx) => {
+        let stepClass = '';
+        if (idx < currentIdx) {
+          stepClass = 'completed';
+        } else if (idx === currentIdx) {
+          stepClass = 'active';
+        }
+      %>
+        <div class="timeline-step <%= stepClass %>">
+          <div class="step-circle">
+            <i class="fa-solid <%= step.icon %>"></i>
+          </div>
+          <div class="step-text-container">
+            <div class="step-label"><%= step.label %></div>
+            <div class="step-date">
+              <% const dateText = getStatusDate(step.key); %>
+              <% if (dateText && (idx <= currentIdx)) { %>
+                <%= dateText %>
+              <% } else if (idx === currentIdx) { %>
+                In Progress
+              <% } else { %>
+                Expected
+              <% } %>
+            </div>
+          </div>
+        </div>
+      <% }) %>
+    </div>
+  <% } %>
+</div>
+
 <!-- SHIPPING & PRICE BREAKDOWN -->
 <div class="info-cards-container">
   <!-- Shipping Address -->
@@ -195,6 +464,12 @@
       <span>Subtotal</span>
       <span>₹<%= order.subtotal || order.items.reduce((sum, item) => sum + (item.price * item.quantity), 0) %></span>
     </div>
+    <% if (order.couponCode && order.couponDiscount > 0) { %>
+    <div class="price-row" style="color: #16a34a; font-weight: 600;">
+      <span>Coupon Discount (<%= order.couponCode %>)</span>
+      <span>-₹<%= order.couponDiscount %></span>
+    </div>
+    <% } %>
     <div class="price-row">
       <span>Tax</span>
       <span>₹<%= order.tax || 0 %></span>
@@ -229,7 +504,7 @@
 
   <div class="product-info">
     <h4><%= product?.productName %></h4>
-    <p>Qty: <%= item.quantity %> × ₹<%= item.price %></p>
+    <p>Qty: <%= item.quantity %> × ₹<%= item.price %><% if (item.size) { %> | Size: <span style="font-weight:600;"><%= item.size %></span><% } %></p>
   </div>
 
   <!-- ✅ Right side: subtotal + cancel item button -->

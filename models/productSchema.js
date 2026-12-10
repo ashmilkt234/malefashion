@@ -22,7 +22,12 @@ const productSchema = new Schema(
       required: true
     },
 
-    
+    regularPrice: {
+      type: Number,
+      required: false,
+      min: 0
+    },
+
     salesPrice: {
       type: Number,
       required: true,
@@ -37,7 +42,7 @@ const productSchema = new Schema(
     quantity: {
       type: Number,
       required: true,
-      min:[0,"stock cannot be negative"]
+      min: [0, "stock cannot be negative"]
     },
 
     productImage: {
@@ -50,6 +55,31 @@ const productSchema = new Schema(
       type: Boolean,
       default: false
     },
+
+    isListed: {
+      type: Boolean,
+      default: true
+    },
+
+    variants: [
+      {
+        size: {
+          type: String,
+          enum: ["S", "M", "L", "XL", "XXL", "Small", "Medium", "Large"],
+          required: true
+        },
+        stock: {
+          type: Number,
+          required: true,
+          min: [0, "Variant stock cannot be negative"],
+          default: 0
+        },
+        price: {
+          type: Number,
+          default: 0
+        }
+      }
+    ],
 
     status: {
       type: String,

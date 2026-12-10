@@ -1,6 +1,12 @@
 const Order = require("../../models/orderSchema");
-const Product = require("../../models/productSchema")
-const PDFDocument = require('pdfkit');
+const Product = require("../../models/productSchema");
+const { creditWallet } = require("./walletController");
+let PDFDocument;
+try {
+  PDFDocument = require('pdfkit');
+} catch (e) {
+  PDFDocument = null;
+}
 
 const listOrder = async (req, res) => {
   try {
@@ -77,6 +83,12 @@ const cancelOrder = async (req, res) => {
 
     order.cancelReason = req.body.reason || "";
     order.status = "Cancelled";
+    if (!order.statusHistory) order.statusHistory = [];
+    order.statusHistory.push({
+      status: "Cancelled",
+      date: new Date(),
+      comment: order.cancelReason || "Cancelled by user"
+    });
 
     let refundAmount = 0;
 
@@ -93,14 +105,15 @@ const cancelOrder = async (req, res) => {
     }
 
     // Process refund if online payment (not COD)
-    if (order.paymentMethod && order.paymentMethod.toLowerCase() !== "cod") {
+    if (order.paymentMethod && order.paymentMethod.toLowerCase() !== "cod" && order.paymentStatus === "Paid") {
       const totalRefund = order.totalAmount || (refundAmount * 1.05 + 50);
-      const User = require("../../models/userSchema");
-      const user = await User.findById(order.userId);
-      if (user) {
-        user.wallet = (user.wallet || 0) + totalRefund;
-        await user.save();
-      }
+      await creditWallet(
+        order.userId,
+        totalRefund,
+        `Refund for cancelled order #${order.orderID}`,
+        order._id,
+        order.orderID
+      );
     }
 
     await order.save();
@@ -157,21 +170,22 @@ const cancelItem=async(req,res)=>{
     );
 
     order.tax = Math.round(order.subtotal * 0.05);
-    order.totalAmount = order.subtotal + order.deliveryCharge + order.tax;
+    order.totalAmount = Math.max(0, order.subtotal - (order.couponDiscount || 0) + order.deliveryCharge + order.tax);
 
     if (activeItems.length === 0) {
       order.status = "Cancelled";
     }
 
     // Process refund if online payment (not COD)
-    if (order.paymentMethod && order.paymentMethod.toLowerCase() !== "cod") {
+    if (order.paymentMethod && order.paymentMethod.toLowerCase() !== "cod" && order.paymentStatus === "Paid") {
       const itemRefund = (item.price * item.quantity) * 1.05; // including 5% tax
-      const User = require("../../models/userSchema");
-      const user = await User.findById(order.userId);
-      if (user) {
-        user.wallet = (user.wallet || 0) + itemRefund;
-        await user.save();
-      }
+      await creditWallet(
+        order.userId,
+        itemRefund,
+        `Refund for cancelled item in order #${order.orderID}`,
+        order._id,
+        order.orderID
+      );
     }
 
     await order.save();
@@ -234,10 +248,19 @@ const downloadInvoice = async (req, res) => {
     const subtotal = order.items.reduce((sum, item) => sum + (item.price * item.quantity), 0);
     const delivery = order.deliveryCharge || 50;
     const tax      = order.tax || 0;
-    const total    = order.totalAmount || (subtotal + delivery + tax);
+    const total    = order.totalAmount || Math.max(0, subtotal - (order.couponDiscount || 0) + delivery + tax);
 
     const orderStatus  = order.status || "Pending";
     const paymentMethod = order.paymentMethod || "COD";
+
+    if (!PDFDocument) {
+      try {
+        PDFDocument = require('pdfkit');
+      } catch (err) {
+        console.error("PDFKit is not installed. Please run: npm install pdfkit");
+        return res.status(500).send("Invoice generation failed: pdfkit is not installed.");
+      }
+    }
 
     res.setHeader("Content-Type", "application/pdf");
     res.setHeader("Content-Disposition", `attachment; filename=Invoice_${order.orderID}.pdf`);
@@ -342,25 +365,37 @@ const downloadInvoice = async (req, res) => {
 
     // --- Totals Section ---
     const totalsTop = position + (order.items.length * 30) + 15;
+    let currentY = totalsTop;
 
     doc.fillColor(primaryColor)
        .font('Helvetica')
-       .text("Subtotal:", 380, totalsTop, { width: 70, align: "right" })
-       .text(`Rs. ${subtotal.toLocaleString("en-IN")}`, 460, totalsTop, { width: 70, align: "right" });
+       .text("Subtotal:", 380, currentY, { width: 70, align: "right" })
+       .text(`Rs. ${subtotal.toLocaleString("en-IN")}`, 460, currentY, { width: 70, align: "right" });
+    currentY += 20;
 
-    doc.text("Tax:", 380, totalsTop + 20, { width: 70, align: "right" })
-       .text(`Rs. ${tax.toLocaleString("en-IN")}`, 460, totalsTop + 20, { width: 70, align: "right" });
+    if (order.couponCode && order.couponDiscount > 0) {
+      doc.fillColor('#16a34a')
+         .text(`Coupon (${order.couponCode}):`, 320, currentY, { width: 130, align: "right" })
+         .text(`-Rs. ${order.couponDiscount.toLocaleString("en-IN")}`, 460, currentY, { width: 70, align: "right" });
+      currentY += 20;
+    }
 
-    doc.text("Delivery:", 380, totalsTop + 40, { width: 70, align: "right" })
-       .text(`Rs. ${delivery.toLocaleString("en-IN")}`, 460, totalsTop + 40, { width: 70, align: "right" });
+    doc.fillColor(primaryColor)
+       .text("Tax:", 380, currentY, { width: 70, align: "right" })
+       .text(`Rs. ${tax.toLocaleString("en-IN")}`, 460, currentY, { width: 70, align: "right" });
+    currentY += 20;
+
+    doc.text("Delivery:", 380, currentY, { width: 70, align: "right" })
+       .text(`Rs. ${delivery.toLocaleString("en-IN")}`, 460, currentY, { width: 70, align: "right" });
+    currentY += 25;
 
     // Total Background and Text
-    doc.rect(370, totalsTop + 65, 175, 30).fillColor(primaryColor).fill();
+    doc.rect(370, currentY, 175, 30).fillColor(primaryColor).fill();
 
     doc.fillColor('#ffffff')
        .font('Helvetica-Bold')
-       .text("Total:", 380, totalsTop + 73, { width: 70, align: "right" })
-       .text(`Rs. ${total.toLocaleString("en-IN")}`, 460, totalsTop + 73, { width: 70, align: "right" });
+       .text("Total:", 380, currentY + 8, { width: 70, align: "right" })
+       .text(`Rs. ${total.toLocaleString("en-IN")}`, 460, currentY + 8, { width: 70, align: "right" });
 
     // --- Footer ---
     const pageBottom = doc.page.height - 100;

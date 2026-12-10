@@ -6,8 +6,15 @@ const userAuth = async (req, res, next) => {
   const user = await User.findById(req.session.user);
 
   if (!user || user.isBlocked) {
-    req.session.destroy();
-    return res.redirect("/login");
+    return req.session.destroy(() => {
+      res.clearCookie("user.sid");
+      if (user && user.isBlocked) {
+        return res.status(403).render("user/blocked", {
+          title: "Account Restricted"
+        });
+      }
+      return res.redirect("/login");
+    });
   }
 
   next();

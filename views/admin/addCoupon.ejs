@@ -1,0 +1,386 @@
+<%- include('../partials/admin/header') %>
+
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<link rel="stylesheet" href="/css/dashboard.css">
+
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
+<style>
+  .back-btn {
+    background: #f1f5f9;
+    border: 1px solid #cbd5e1;
+    color: #334155;
+    padding: 6px 14px;
+    border-radius: 6px;
+    font-size: 14px;
+    font-weight: 600;
+    text-decoration: none;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  .back-btn:hover {
+    background: #e2e8f0;
+    color: #0f172a;
+  }
+  .form-card {
+    max-width: 800px;
+    margin: 0 auto;
+    background: #ffffff;
+    border-radius: 12px;
+    border: 1px solid #e2e8f0;
+    padding: 30px;
+    box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05);
+  }
+  .form-label {
+    font-weight: 600;
+    font-size: 13.5px;
+    color: #334155;
+    margin-bottom: 6px;
+  }
+  .form-control, .form-select {
+    border-radius: 8px;
+    border: 1px solid #cbd5e1;
+    padding: 9px 13px;
+    font-size: 14px;
+  }
+  .form-control:focus, .form-select:focus {
+    border-color: #0f172a;
+    box-shadow: 0 0 0 3px rgba(15, 23, 42, 0.1);
+  }
+  .error-text {
+    font-size: 12px;
+    color: #dc2626;
+    margin-top: 4px;
+    display: block;
+  }
+  .btn-submit-coupon {
+    background: #0f172a;
+    color: #fff;
+    padding: 10px 24px;
+    border-radius: 8px;
+    font-weight: 600;
+    border: none;
+    transition: background 0.2s;
+  }
+  .btn-submit-coupon:hover {
+    background: #1e293b;
+    color: #fff;
+  }
+</style>
+
+<div class="main-content">
+  <div class="container-fluid p-3 p-md-4">
+    <div class="d-flex align-items-center gap-3 mb-4">
+      <button class="back-btn" onclick="goBack()">← Back</button>
+      <h3 class="m-0 fw-bold">Add New Coupon</h3>
+    </div>
+
+    <div class="form-card">
+      <form id="addCouponForm" novalidate>
+        <div class="row g-3">
+
+          <!-- Coupon Code -->
+          <div class="col-md-6">
+            <label class="form-label" for="code">Coupon Code *</label>
+            <input
+              type="text"
+              id="code"
+              name="code"
+              class="form-control text-uppercase"
+              placeholder="e.g. FESTIVE20"
+              maxlength="20"
+              required
+            >
+            <small class="error-text" id="codeError"></small>
+          </div>
+
+          <!-- Discount Type -->
+          <div class="col-md-6">
+            <label class="form-label" for="discountType">Discount Type *</label>
+            <select id="discountType" name="discountType" class="form-select">
+              <option value="percentage">Percentage (%)</option>
+              <option value="flat">Flat Amount (₹)</option>
+            </select>
+            <small class="error-text" id="typeError"></small>
+          </div>
+
+          <!-- Discount Value -->
+          <div class="col-md-6">
+            <label class="form-label" for="discountValue">
+              Discount Value <span id="valueLabelHint">(% 1 - 90)</span> *
+            </label>
+            <input
+              type="number"
+              id="discountValue"
+              name="discountValue"
+              class="form-control"
+              placeholder="e.g. 20"
+              min="1"
+              required
+            >
+            <small class="error-text" id="valueError"></small>
+          </div>
+
+          <!-- Minimum Order Amount -->
+          <div class="col-md-6">
+            <label class="form-label" for="minOrderAmount">Minimum Order Amount (₹)</label>
+            <input
+              type="number"
+              id="minOrderAmount"
+              name="minOrderAmount"
+              class="form-control"
+              placeholder="0 (no minimum)"
+              min="0"
+              value="0"
+            >
+            <small class="error-text" id="minOrderError"></small>
+          </div>
+
+          <!-- Max Discount (Cap for Percentage) -->
+          <div class="col-md-6" id="maxDiscountGroup">
+            <label class="form-label" for="maxDiscount">Max Discount Cap (₹)</label>
+            <input
+              type="number"
+              id="maxDiscount"
+              name="maxDiscount"
+              class="form-control"
+              placeholder="e.g. 500 (optional limit)"
+              min="0"
+            >
+            <small class="text-muted d-block" style="font-size:11.5px;">Caps the maximum discount amount for percentage type</small>
+            <small class="error-text" id="maxDiscountError"></small>
+          </div>
+
+          <!-- Usage Limit (Overall) -->
+          <div class="col-md-6">
+            <label class="form-label" for="usageLimit">Total Usage Limit</label>
+            <input
+              type="number"
+              id="usageLimit"
+              name="usageLimit"
+              class="form-control"
+              placeholder="Leave blank for unlimited"
+              min="1"
+            >
+            <small class="error-text" id="usageLimitError"></small>
+          </div>
+
+          <!-- Per-User Limit -->
+          <div class="col-md-6">
+            <label class="form-label" for="perUserLimit">Per User Limit *</label>
+            <input
+              type="number"
+              id="perUserLimit"
+              name="perUserLimit"
+              class="form-control"
+              value="1"
+              min="1"
+              required
+            >
+            <small class="text-muted d-block" style="font-size:11.5px;">How many times each user can apply this coupon</small>
+            <small class="error-text" id="perUserError"></small>
+          </div>
+
+          <!-- Expiry Date -->
+          <div class="col-md-6">
+            <label class="form-label" for="expiryDate">Expiry Date *</label>
+            <input
+              type="date"
+              id="expiryDate"
+              name="expiryDate"
+              class="form-control"
+              required
+            >
+            <small class="error-text" id="expiryError"></small>
+          </div>
+
+          <!-- Description -->
+          <div class="col-12">
+            <label class="form-label" for="description">Description</label>
+            <textarea
+              id="description"
+              name="description"
+              class="form-control"
+              rows="2"
+              placeholder="e.g. Get 20% off up to ₹500 on all orders above ₹1000"
+            ></textarea>
+            <small class="error-text" id="descError"></small>
+          </div>
+
+          <!-- Active Status Switch -->
+          <div class="col-12">
+            <div class="form-check form-switch mt-2">
+              <input class="form-check-input" type="checkbox" id="isActive" name="isActive" checked>
+              <label class="form-check-label fw-semibold" for="isActive">Set Coupon Active Immediately</label>
+            </div>
+          </div>
+
+          <!-- Form Buttons -->
+          <div class="col-12 mt-4 d-flex justify-content-end gap-2">
+            <a href="/admin/coupons" class="btn btn-outline-secondary px-4">Cancel</a>
+            <button type="submit" id="submitBtn" class="btn-submit-coupon">
+              <i class="fa fa-save me-1"></i> Save Coupon
+            </button>
+          </div>
+
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+<script>
+function goBack() {
+  window.history.back();
+}
+
+// Set minimum expiry date to today
+const todayStr = new Date().toISOString().split("T")[0];
+document.getElementById('expiryDate').min = todayStr;
+
+// Dynamic hint and UI adjustment based on Discount Type
+const discountTypeSelect = document.getElementById('discountType');
+const valueLabelHint = document.getElementById('valueLabelHint');
+const maxDiscountGroup = document.getElementById('maxDiscountGroup');
+
+function updateDiscountTypeUI() {
+  if (discountTypeSelect.value === 'percentage') {
+    valueLabelHint.textContent = '(% 1 - 90)';
+    maxDiscountGroup.style.display = 'block';
+  } else {
+    valueLabelHint.textContent = '(₹ Flat amount)';
+    maxDiscountGroup.style.display = 'none';
+    document.getElementById('maxDiscount').value = '';
+  }
+}
+discountTypeSelect.addEventListener('change', updateDiscountTypeUI);
+updateDiscountTypeUI();
+
+// Form Submit Handling
+const form = document.getElementById('addCouponForm');
+const submitBtn = document.getElementById('submitBtn');
+
+form.addEventListener('submit', async function(e) {
+  e.preventDefault();
+
+  // Clear previous errors
+  document.querySelectorAll('.error-text').forEach(el => el.textContent = '');
+
+  const code = document.getElementById('code').value.trim().toUpperCase();
+  const discountType = document.getElementById('discountType').value;
+  const discountValue = parseFloat(document.getElementById('discountValue').value);
+  const minOrderAmount = parseFloat(document.getElementById('minOrderAmount').value) || 0;
+  const maxDiscountVal = document.getElementById('maxDiscount').value;
+  const maxDiscount = maxDiscountVal ? parseFloat(maxDiscountVal) : null;
+  const usageLimitVal = document.getElementById('usageLimit').value;
+  const usageLimit = usageLimitVal ? parseInt(usageLimitVal, 10) : null;
+  const perUserLimit = parseInt(document.getElementById('perUserLimit').value, 10) || 1;
+  const expiryDate = document.getElementById('expiryDate').value;
+  const description = document.getElementById('description').value.trim();
+  const isActive = document.getElementById('isActive').checked;
+
+  let isValid = true;
+
+  // Validation
+  if (!code || code.length < 3) {
+    document.getElementById('codeError').textContent = 'Code must be at least 3 characters.';
+    isValid = false;
+  } else if (!/^[A-Z0-9_-]+$/.test(code)) {
+    document.getElementById('codeError').textContent = 'Only alphanumeric characters, dashes, and underscores allowed.';
+    isValid = false;
+  }
+
+  if (isNaN(discountValue) || discountValue <= 0) {
+    document.getElementById('valueError').textContent = 'Discount value must be a positive number.';
+    isValid = false;
+  } else if (discountType === 'percentage' && (discountValue < 1 || discountValue > 90)) {
+    document.getElementById('valueError').textContent = 'Percentage discount must be between 1% and 90%.';
+    isValid = false;
+  } else if (discountType === 'flat' && minOrderAmount > 0 && discountValue > minOrderAmount) {
+    document.getElementById('valueError').textContent = 'Flat discount cannot exceed minimum order amount.';
+    isValid = false;
+  }
+
+  if (minOrderAmount < 0) {
+    document.getElementById('minOrderError').textContent = 'Minimum order amount cannot be negative.';
+    isValid = false;
+  }
+
+  if (maxDiscount !== null && maxDiscount < 0) {
+    document.getElementById('maxDiscountError').textContent = 'Max discount cannot be negative.';
+    isValid = false;
+  }
+
+  if (usageLimit !== null && usageLimit < 1) {
+    document.getElementById('usageLimitError').textContent = 'Usage limit must be at least 1.';
+    isValid = false;
+  }
+
+  if (perUserLimit < 1) {
+    document.getElementById('perUserError').textContent = 'Per-user limit must be at least 1.';
+    isValid = false;
+  }
+
+  if (!expiryDate) {
+    document.getElementById('expiryError').textContent = 'Expiry date is required.';
+    isValid = false;
+  } else if (new Date(expiryDate) < new Date(todayStr)) {
+    document.getElementById('expiryError').textContent = 'Expiry date cannot be in the past.';
+    isValid = false;
+  }
+
+  if (!isValid) return;
+
+  submitBtn.disabled = true;
+  submitBtn.innerHTML = '<i class="fa fa-spinner fa-spin me-1"></i> Saving...';
+
+  try {
+    const res = await fetch('/admin/coupons/add', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        code,
+        discountType,
+        discountValue,
+        minOrderAmount,
+        maxDiscount,
+        usageLimit,
+        perUserLimit,
+        expiryDate,
+        description,
+        isActive
+      })
+    });
+
+    const data = await res.json();
+
+    if (data.success) {
+      Swal.fire({
+        icon: 'success',
+        title: 'Success!',
+        text: data.message || 'Coupon created successfully',
+        timer: 1800,
+        showConfirmButton: false
+      }).then(() => {
+        window.location.href = '/admin/coupons';
+      });
+    } else {
+      Swal.fire({
+        icon: 'error',
+        title: 'Validation Error',
+        text: data.message || 'Failed to create coupon'
+      });
+      submitBtn.disabled = false;
+      submitBtn.innerHTML = '<i class="fa fa-save me-1"></i> Save Coupon';
+    }
+  } catch (err) {
+    Swal.fire('Error', 'Server error. Please try again.', 'error');
+    submitBtn.disabled = false;
+    submitBtn.innerHTML = '<i class="fa fa-save me-1"></i> Save Coupon';
+  }
+});
+</script>
+</body>
+</html>

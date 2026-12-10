@@ -1,0 +1,555 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Payment Failed | Male-Fashion</title>
+
+  <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" />
+  <link rel="shortcut icon" href="/img/hero/cr.jpg" type="image/png" />
+
+  <style>
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    :root {
+      --bg-page: #f8fafc;
+      --card-bg: #ffffff;
+      --text-primary: #0f172a;
+      --text-muted: #64748b;
+      --border-color: #e2e8f0;
+      --danger: #dc2626;
+      --danger-soft: #fee2e2;
+      --danger-bg: #fef2f2;
+      --danger-border: #fecaca;
+      --accent: #0f172a;
+      --accent-hover: #1e293b;
+    }
+
+    body {
+      font-family: 'Inter', 'Nunito', sans-serif;
+      background: radial-gradient(circle at top, #fef2f2 0%, var(--bg-page) 48%);
+      color: var(--text-primary);
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px 16px;
+    }
+
+    .failed-card {
+      width: 100%;
+      max-width: 480px;
+      background: var(--card-bg);
+      border: 1px solid var(--border-color);
+      border-radius: 18px;
+      padding: 40px 32px;
+      text-align: center;
+      box-shadow: 0 20px 45px rgba(15, 23, 42, 0.08);
+      animation: fadeUp 0.45s ease both;
+    }
+
+    .icon-wrapper {
+      width: 96px;
+      height: 96px;
+      background: var(--danger-soft);
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin: 0 auto 24px;
+      animation: popIn 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275) both;
+      box-shadow: 0 10px 25px rgba(220, 38, 38, 0.14);
+    }
+
+    .icon-wrapper svg {
+      width: 48px;
+      height: 48px;
+      stroke: var(--danger);
+      stroke-width: 2.75;
+      fill: none;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    .icon-wrapper svg .circle {
+      stroke-dasharray: 166;
+      stroke-dashoffset: 166;
+      animation: drawCircle 0.5s 0.12s ease forwards;
+    }
+
+    .icon-wrapper svg .cross-line {
+      stroke-dasharray: 34;
+      stroke-dashoffset: 34;
+      animation: drawCross 0.28s 0.5s ease forwards;
+    }
+
+    .icon-wrapper svg .cross-line-2 {
+      animation-delay: 0.65s;
+    }
+
+    .status-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.6px;
+      color: var(--danger);
+      background: var(--danger-bg);
+      border: 1px solid var(--danger-border);
+      padding: 5px 12px;
+      border-radius: 999px;
+      margin-bottom: 14px;
+    }
+
+    h1 {
+      font-family: 'Nunito', 'Inter', sans-serif;
+      font-size: 1.85rem;
+      font-weight: 800;
+      color: var(--text-primary);
+      margin-bottom: 10px;
+      line-height: 1.2;
+    }
+
+    .lead-message {
+      font-size: 0.98rem;
+      color: var(--text-muted);
+      line-height: 1.6;
+      max-width: 380px;
+      margin: 0 auto 22px;
+    }
+
+    .reason-box {
+      background: var(--danger-bg);
+      border: 1px solid var(--danger-border);
+      border-left: 4px solid var(--danger);
+      border-radius: 10px;
+      padding: 13px 16px;
+      text-align: left;
+      margin-bottom: 24px;
+      font-size: 13.5px;
+      line-height: 1.5;
+      color: #991b1b;
+      word-break: break-word;
+    }
+
+    .reason-label {
+      display: block;
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      color: #b91c1c;
+      margin-bottom: 3px;
+    }
+
+    .retry-status {
+      display: none;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 11px 14px;
+      border-radius: 10px;
+      font-size: 13px;
+      font-weight: 500;
+      margin-bottom: 18px;
+      text-align: left;
+    }
+
+    .retry-status.info {
+      display: flex;
+      background: #f1f5f9;
+      border: 1px solid #cbd5e1;
+      color: #334155;
+    }
+
+    .retry-status.error {
+      display: flex;
+      background: var(--danger-bg);
+      border: 1px solid var(--danger-border);
+      color: #991b1b;
+    }
+
+    .retry-status.success {
+      display: flex;
+      background: #ecfdf5;
+      border: 1px solid #a7f3d0;
+      color: #065f46;
+    }
+
+    .btn-group {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      margin-top: 4px;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 9px;
+      width: 100%;
+      padding: 14px 24px;
+      border-radius: 11px;
+      font-size: 15px;
+      font-weight: 700;
+      text-decoration: none;
+      cursor: pointer;
+      transition: transform 0.15s ease, box-shadow 0.2s ease, background 0.2s ease, border-color 0.2s ease;
+    }
+
+    .btn-try-again {
+      background: var(--accent);
+      color: #ffffff;
+      border: 2px solid var(--accent);
+      box-shadow: 0 6px 16px rgba(15, 23, 42, 0.16);
+    }
+
+    .btn-try-again:hover:not(:disabled) {
+      background: var(--accent-hover);
+      border-color: var(--accent-hover);
+      transform: translateY(-1px);
+      box-shadow: 0 10px 22px rgba(15, 23, 42, 0.22);
+    }
+
+    .btn-try-again:disabled {
+      opacity: 0.7;
+      cursor: not-allowed;
+      transform: none;
+    }
+
+    .btn-checkout {
+      background: #ffffff;
+      color: var(--text-primary);
+      border: 1.5px solid #cbd5e1;
+    }
+
+    .btn-checkout:hover {
+      background: #f8fafc;
+      border-color: #94a3b8;
+      transform: translateY(-1px);
+    }
+
+    .alt-link-wrap {
+      margin-top: 18px;
+      padding-top: 16px;
+      border-top: 1px solid var(--border-color);
+      font-size: 13px;
+      color: var(--text-muted);
+    }
+
+    .alt-link {
+      color: var(--text-primary);
+      font-weight: 600;
+      text-decoration: none;
+    }
+
+    .alt-link:hover {
+      text-decoration: underline;
+    }
+
+    @media (max-width: 480px) {
+      .failed-card {
+        padding: 30px 20px;
+        border-radius: 14px;
+      }
+
+      h1 {
+        font-size: 1.55rem;
+      }
+
+      .icon-wrapper {
+        width: 82px;
+        height: 82px;
+        margin-bottom: 20px;
+      }
+
+      .icon-wrapper svg {
+        width: 42px;
+        height: 42px;
+      }
+
+      .btn {
+        padding: 13px 18px;
+        font-size: 14.5px;
+      }
+    }
+
+    @keyframes popIn {
+      from { transform: scale(0.55); opacity: 0; }
+      to   { transform: scale(1); opacity: 1; }
+    }
+
+    @keyframes drawCircle {
+      to { stroke-dashoffset: 0; }
+    }
+
+    @keyframes drawCross {
+      to { stroke-dashoffset: 0; }
+    }
+
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(14px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+  </style>
+</head>
+<body>
+
+  <main class="failed-card" role="main" aria-labelledby="failedHeading">
+    <div class="icon-wrapper" aria-hidden="true">
+      <svg viewBox="0 0 52 52">
+        <circle class="circle" cx="26" cy="26" r="24" />
+        <line class="cross-line" x1="17" y1="17" x2="35" y2="35" />
+        <line class="cross-line cross-line-2" x1="35" y1="17" x2="17" y2="35" />
+      </svg>
+    </div>
+
+    <div class="status-badge">
+      <i class="fas fa-circle-xmark" aria-hidden="true"></i>
+      Transaction Incomplete
+    </div>
+
+    <h1 id="failedHeading">Payment Failed ❌</h1>
+
+    <p class="lead-message">
+      Your payment could not be completed. Please try again.
+    </p>
+
+    <div class="reason-box" id="reasonBox" style="<%= reason ? '' : 'display: none;' %>">
+      <span class="reason-label">Failure Reason</span>
+      <span id="reasonText"><%= reason || '' %></span>
+    </div>
+
+    <div class="retry-status" id="retryStatus" role="status" aria-live="polite"></div>
+
+    <div class="btn-group">
+      <button type="button" class="btn btn-try-again" id="tryAgainBtn">
+        <i class="fas fa-rotate-right" aria-hidden="true"></i>
+        <span>Try Again</span>
+      </button>
+
+      <a href="/checkout" class="btn btn-checkout" id="backToCheckoutBtn">
+        <i class="fas fa-arrow-left" aria-hidden="true"></i>
+        <span>Back to Checkout</span>
+      </a>
+    </div>
+
+    <% if (hasActiveCheckout) { %>
+      <div class="alt-link-wrap">
+        Want to switch payment options?
+        <a href="/payment" class="alt-link">Choose another payment method</a>
+      </div>
+    <% } %>
+  </main>
+
+  <% if (canRetryRazorpay) { %>
+    <script src="https://checkout.razorpay.com/v1/checkout.js"></script>
+  <% } %>
+
+  <script>
+    (function () {
+      const canRetryRazorpay = <%= canRetryRazorpay ? 'true' : 'false' %>;
+      const hasActiveCheckout = <%= hasActiveCheckout ? 'true' : 'false' %>;
+
+      const tryAgainBtn = document.getElementById('tryAgainBtn');
+      const retryStatus = document.getElementById('retryStatus');
+      const reasonBox = document.getElementById('reasonBox');
+      const reasonText = document.getElementById('reasonText');
+
+      let isRetrying = false;
+      let isVerifying = false;
+
+      function escapeHtml(str) {
+        return String(str || '').replace(/[&<>'"]/g, function (tag) {
+          return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', "'": '&#39;', '"': '&quot;' })[tag] || tag;
+        });
+      }
+
+      function setStatus(type, iconClass, msg, extraLink) {
+        if (!retryStatus) return;
+        retryStatus.className = 'retry-status' + (type ? ' ' + type : '');
+        if (!type || !msg) {
+          retryStatus.innerHTML = '';
+          return;
+        }
+        let html = '<i class="' + escapeHtml(iconClass) + '" aria-hidden="true"></i><span>' + escapeHtml(msg);
+        if (extraLink && extraLink.href && extraLink.label) {
+          html += ' <a href="' + escapeHtml(extraLink.href) + '" style="color:inherit;font-weight:700;text-decoration:underline;margin-left:4px;">' + escapeHtml(extraLink.label) + '</a>';
+        }
+        html += '</span>';
+        retryStatus.innerHTML = html;
+      }
+
+      function updateFailureReason(msg) {
+        if (!reasonBox || !reasonText || !msg) return;
+        reasonText.textContent = msg;
+        reasonBox.style.display = 'block';
+      }
+
+      function setRetryLoading(loading, label) {
+        if (!tryAgainBtn) return;
+        tryAgainBtn.disabled = loading;
+        if (loading) {
+          tryAgainBtn.innerHTML = '<i class="fas fa-spinner fa-spin" aria-hidden="true"></i><span>' + escapeHtml(label || 'Processing...') + '</span>';
+        } else {
+          tryAgainBtn.innerHTML = '<i class="fas fa-rotate-right" aria-hidden="true"></i><span>Try Again</span>';
+        }
+      }
+
+      async function retryRazorpayPayment() {
+        if (isRetrying || isVerifying) return;
+
+        isRetrying = true;
+        setRetryLoading(true, 'Initiating Payment...');
+        setStatus('info', 'fas fa-circle-notch fa-spin', 'Creating a new payment session...');
+
+        try {
+          const res = await fetch('/razorpay/create-order', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' }
+          });
+
+          const data = await res.json();
+
+          if (!data.success) {
+            if (data.isProductUnavailable) {
+              const names = Array.isArray(data.unavailableProducts) && data.unavailableProducts.length > 0
+                ? data.unavailableProducts.join(', ')
+                : (data.productName || 'Some items');
+              updateFailureReason('Unavailable item(s): ' + names + '. ' + (data.message || ''));
+              setStatus('error', 'fas fa-triangle-exclamation', 'Please review your cart before retrying.', { href: '/cart', label: 'Go to Cart' });
+              isRetrying = false;
+              setRetryLoading(false);
+              return;
+            }
+
+            const errMsg = data.message || 'Failed to initiate online payment.';
+            updateFailureReason(errMsg);
+            setStatus('error', 'fas fa-circle-exclamation', errMsg);
+            isRetrying = false;
+            setRetryLoading(false);
+            return;
+          }
+
+          if (typeof Razorpay !== 'function') {
+            const sdkMsg = 'Payment gateway could not be loaded. Please check your connection and try again.';
+            updateFailureReason(sdkMsg);
+            setStatus('error', 'fas fa-wifi', sdkMsg);
+            isRetrying = false;
+            setRetryLoading(false);
+            return;
+          }
+
+          setStatus('', '', '');
+          let attemptFailed = false;
+
+          const options = {
+            key: data.keyId,
+            amount: data.razorpayOrder.amount,
+            currency: data.razorpayOrder.currency,
+            name: 'MenFashion',
+            description: 'Order Payment',
+            order_id: data.razorpayOrder.id,
+            prefill: {
+              name: data.user?.name || '',
+              email: data.user?.email || '',
+              contact: data.user?.phone || ''
+            },
+            theme: { color: '#0f172a' },
+            handler: async function (response) {
+              if (isVerifying) return;
+              isVerifying = true;
+              setRetryLoading(true, 'Verifying Payment...');
+              setStatus('info', 'fas fa-circle-notch fa-spin', 'Verifying your payment. Please wait...');
+
+              try {
+                const verifyRes = await fetch('/razorpay/verify-payment', {
+                  method: 'POST',
+                  headers: { 'Content-Type': 'application/json' },
+                  body: JSON.stringify({
+                    razorpay_order_id: response.razorpay_order_id,
+                    razorpay_payment_id: response.razorpay_payment_id,
+                    razorpay_signature: response.razorpay_signature
+                  })
+                });
+                const verifyData = await verifyRes.json();
+
+                if (verifyData.success) {
+                  setStatus('success', 'fas fa-check-circle', 'Payment successful! Redirecting to confirmation...');
+                  window.location.href = '/order-success';
+                  return;
+                }
+
+                isVerifying = false;
+                isRetrying = false;
+                setRetryLoading(false);
+
+                if (verifyData.isProductUnavailable) {
+                  updateFailureReason(verifyData.message || 'Some products in your cart are unavailable.');
+                  setStatus('error', 'fas fa-triangle-exclamation', 'Please review your cart.', { href: '/cart', label: 'Go to Cart' });
+                } else {
+                  const verifyMsg = verifyData.message || 'Payment could not be verified.';
+                  updateFailureReason(verifyMsg);
+                  setStatus('error', 'fas fa-circle-exclamation', verifyMsg);
+                }
+              } catch (err) {
+                isVerifying = false;
+                isRetrying = false;
+                setRetryLoading(false);
+                const netMsg = 'Unable to verify payment due to a network error. Please contact support or try again.';
+                updateFailureReason(netMsg);
+                setStatus('error', 'fas fa-circle-exclamation', netMsg);
+              }
+            },
+            modal: {
+              ondismiss: function () {
+                if (!attemptFailed && !isVerifying) {
+                  isRetrying = false;
+                  setRetryLoading(false);
+                  setStatus('info', 'fas fa-info-circle', 'Payment window closed. Click Try Again when you are ready.');
+                }
+              }
+            }
+          };
+
+          const rzp = new Razorpay(options);
+          rzp.on('payment.failed', function (response) {
+            attemptFailed = true;
+            isRetrying = false;
+            const failReason = response?.error?.description || response?.error?.reason || 'Payment was not successful.';
+            window.location.href = '/payment-failed?method=razorpay&reason=' + encodeURIComponent(failReason);
+          });
+          rzp.open();
+        } catch (err) {
+          isRetrying = false;
+          setRetryLoading(false);
+          const connMsg = 'Unable to connect to the payment server. Please try again.';
+          updateFailureReason(connMsg);
+          setStatus('error', 'fas fa-circle-exclamation', connMsg);
+        }
+      }
+
+      if (tryAgainBtn) {
+        tryAgainBtn.addEventListener('click', function () {
+          if (canRetryRazorpay) {
+            retryRazorpayPayment();
+          } else if (hasActiveCheckout) {
+            window.location.href = '/payment';
+          } else {
+            window.location.href = '/checkout';
+          }
+        });
+      }
+    })();
+  </script>
+
+</body>
+</html>

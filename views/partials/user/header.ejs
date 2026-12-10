@@ -154,5 +154,16 @@
     if (drawerOverlay) {
       drawerOverlay.addEventListener('click', closeDrawer);
     }
+
+    // Highlight active nav link based on current path
+    const uPath = window.location.pathname.toLowerCase().replace(/\/+$/, '') || '/';
+    document.querySelectorAll('.nav-links li a, .mobile-nav-links li a').forEach(link => {
+      const href = (link.getAttribute('href') || '').toLowerCase().replace(/\/+$/, '') || '/';
+      if (href === '/' && uPath === '/') {
+        link.classList.add('active');
+      } else if (href !== '/' && (uPath === href || uPath.startsWith(href + '/'))) {
+        link.classList.add('active');
+      }
+    });
   });
 </script>

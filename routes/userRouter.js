@@ -9,6 +9,7 @@ const cartController=require("../controllers/user/cartController.js");
 const wishlistController=require("../controllers/user/wishlistController.js");
 const checkoutController=require("../controllers/user/checkoutController.js");
 const orderController=require("../controllers/user/orderController.js");
+const walletController=require("../controllers/user/walletController.js");
 const passport = require("passport");
 const multerProfile=require("../middleware/multerProfile.js");
 
@@ -116,10 +117,22 @@ router.post("/move-to-cart",wishlistController.moveToCart);
 //checkout
 router.get("/checkout",checkoutController.loadCheckout);
 router.get("/payment",checkoutController.getPaymentPage);
-// router.post("/apply-coupon",checkoutController.applyCoupon)
+router.get("/payment-failed", checkoutController.getPaymentFailedPage);
+router.post("/apply-coupon", userAuth, checkoutController.applyCoupon);
+router.post("/remove-coupon", userAuth, checkoutController.removeCoupon);
+router.get("/available-coupons", userAuth, checkoutController.getAvailableCoupons);
+router.post("/checkout/apply-coupon", userAuth, checkoutController.applyCoupon);
+router.post("/checkout/remove-coupon", userAuth, checkoutController.removeCoupon);
 router.post("/place-order",checkoutController.placeOrder);
 router.post('/checkout/proceed', checkoutController.proceedToPayment);
 router.post('/checkout/add-address', checkoutController.addAddressFromCheckout);
+router.post("/razorpay/create-order", checkoutController.createRazorpayOrder);
+router.post("/razorpay/verify-payment", checkoutController.verifyRazorpayPayment);
+
+router.get('/payment-failed',checkoutController.paymentFailed )
+
+// coupon fallback
+router.get(["/coupons", "/coupon"], (req, res) => res.redirect("/admin/coupons"));
 
 //order
 router.get("/order",orderController.listOrder);
@@ -142,5 +155,9 @@ router.get('/profile/check-email', userProfile.checkEmailExist)
 router.post("/profile/resend-email-otp",userProfile.resendEmailOtp)
 router.post("/profile/upload",multerProfile.single("profilePicture"),userProfile.uploadProfilePicture);
 router.get('/profile/remove-photo', userProfile.removeProfilePhoto);
+
+// ─── Wallet ───────────────────────────────────────────────────────────────────
+router.get("/wallet", userAuth, walletController.getWallet);
+router.get("/wallet/balance", userAuth, walletController.getWalletBalance);
 
 module.exports = router;

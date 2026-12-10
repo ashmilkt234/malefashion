@@ -2,81 +2,86 @@
 
 <!-- =============== HEADER =============== -->
     <header class="header">
-        <div class="logo">
-            <div class="logo-icon">V</div>
-            <span>VogueLuxe</span>
+        <div style="display:flex; align-items:center; gap: 12px;">
+            <button class="sidebar-toggle-btn" id="sidebarToggleBtn" aria-label="Toggle navigation">
+                <i class="fas fa-bars"></i>
+            </button>
+            <div class="logo">
+                <div class="logo-icon">V</div>
+                <span>VogueLuxe</span>
+            </div>
         </div>
         
-    
-        
-       <div class="header-right"> 
-            <!-- <div class="search-container">
-                <i class="fas fa-search search-icon"></i>
-                <input type="text" class="search-input" placeholder="Search for something">
-            </div> --> 
-            <!-- <img src="https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?w=100&h=100&fit=crop&crop=face" alt="User" class="user-avatar"> -->
+        <div class="header-right"> 
+             <!-- Additional actions or profile avatar -->
         </div>
     </header>
 
+    <!-- Sidebar Overlay for mobile -->
+    <div class="sidebar-overlay" id="sidebarOverlay"></div>
+
     <!-- =============== SIDEBAR =============== -->
-    <aside class="sidebar">
+    <aside class="sidebar" id="adminSidebar">
+        <div class="sidebar-mobile-header">
+            <span>Menu</span>
+            <button class="sidebar-close-btn" id="sidebarCloseBtn"><i class="fas fa-times"></i></button>
+        </div>
         <ul class="sidebar-menu">
-            <li class="sidebar-item">
-                <a href="/admin/dashboard" class="sidebar-link ">
+            <li class="sidebar-item" data-tab="dashboard">
+                <a href="/admin/dashboard" class="sidebar-link">
                     <i class="fas fa-home"></i>
                     <span>Dashboard</span>
                 </a>
             </li>
-            <li class="sidebar-item">
+            <li class="sidebar-item" data-tab="products">
                 <a href="/admin/product" class="sidebar-link">
                     <i class="fas fa-cube"></i>
                     <span>Products</span>
                 </a>
             </li>
-            <li class="sidebar-item">
-                <a href="/admin/user" class="sidebar-link ">
+            <li class="sidebar-item" data-tab="users">
+                <a href="/admin/user" class="sidebar-link">
                     <i class="fas fa-users"></i>
                     <span>Users</span>
                 </a>
             </li>
-            <li class="sidebar-item">
-                <a href="/admin/orders" class="sidebar-link ">
+            <li class="sidebar-item" data-tab="orders">
+                <a href="/admin/orders" class="sidebar-link">
                     <i class="fas fa-shopping-bag"></i>
                     <span>Orders</span>
                 </a>
             </li>
-            <li class="sidebar-item">
-                <a href="/admin/category" class="sidebar-link ">
+            <li class="sidebar-item" data-tab="category">
+                <a href="/admin/category" class="sidebar-link">
                     <i class="fas fa-list"></i>
                     <span>Category</span>
                 </a>
             </li>
-            <li class="sidebar-item">
-                <a href="#" class="sidebar-link">
+            <li class="sidebar-item" data-tab="coupons">
+                <a href="/admin/coupons" class="sidebar-link">
                     <i class="fas fa-ticket-alt"></i>
                     <span>Coupons</span>
                 </a>
             </li>
-            <li class="sidebar-item">
-                <a href="#" class="sidebar-link">
-                    <i class="fas fa-gift"></i>
-                    <span>Offers</span>
+            <li class="sidebar-item" data-tab="inventory">
+                <a href="/admin/inventory" class="sidebar-link">
+                    <i class="fas fa-warehouse"></i>
+                    <span>Inventory</span>
                 </a>
-            </li> 
-<li class="sidebar-item">
-    <a href="/admin/inventory" class="sidebar-link">
-        <i class="fas fa-warehouse"></i>
-        <span>Inventory</span>
-    </a>
-</li>
-              
+            </li>
+            <li class="sidebar-item" data-tab="salesReport">
+                <a href="/admin/salesReport" class="sidebar-link">
+                    <i class="fas fa-chart-line"></i>
+                    <span>Sales Report</span>
+                </a>
+            </li>
         </ul>
-   <div class="logout-section">
-  <button id="logoutBtn" class="logout-btn">
-      <i class="fas fa-sign-out-alt"></i>
-      <span>Logout</span>
-  </button>
-</div>
+        <div class="logout-section">
+            <button id="logoutBtn" class="logout-btn">
+                <i class="fas fa-sign-out-alt"></i>
+                <span>Logout</span>
+            </button>
+        </div>
     </aside>
     <body>
         
@@ -103,50 +108,152 @@ document.getElementById("logoutBtn").addEventListener("click", function () {
               });
           }
         });
-  }
+    }
   });
 });
 
-  const currentPath = window.location.pathname;
+  // Highlight active menu tab based on current URL path
+  (function highlightActiveTab() {
+    const currentPath = window.location.pathname.toLowerCase().replace(/\/+$/, '') || '/';
+
+    function getActiveTab(path) {
+      if (path === '/admin' || path === '/admin/dashboard') return 'dashboard';
+      if (path.includes('/product') || path.includes('/addproduct') || path.includes('/editproduct')) return 'products';
+      if (path.includes('/user')) return 'users';
+      if (path.includes('/order')) return 'orders';
+      if (path.includes('/categor') || path.includes('/addcategory') || path.includes('/editcategory') || path.startsWith('/admin/edit/')) return 'category';
+      if (path.includes('/coupon')) return 'coupons';
+      if (path.includes('/inventory')) return 'inventory';
+      return null;
+    }
+
+    const activeTab = getActiveTab(currentPath);
+    const sidebarItems = document.querySelectorAll('.sidebar-item');
+    let matched = false;
+
+    sidebarItems.forEach(item => {
+      item.classList.remove('active');
+      const link = item.querySelector('.sidebar-link');
+      if (link) link.classList.remove('active');
+
+      const tab = item.getAttribute('data-tab');
+      if (activeTab && tab === activeTab) {
+        item.classList.add('active');
+        if (link) link.classList.add('active');
+        matched = true;
+      }
+    });
+
+    // Fallback: If no tab matched via rules, try exact href matching
+    if (!matched) {
+      sidebarItems.forEach(item => {
+        const link = item.querySelector('.sidebar-link');
+        if (!link) return;
+        const href = (link.getAttribute('href') || '').toLowerCase().replace(/\/+$/, '');
+        if (href && href !== '#' && (currentPath === href || currentPath.startsWith(href))) {
+          item.classList.add('active');
+          link.classList.add('active');
+        }
+      });
+    }
+  })();
+
   const sidebarLinks = document.querySelectorAll('.sidebar-item a');
 
-  sidebarLinks.forEach(link => {
-    if (link.getAttribute('href') === currentPath) {
-      link.parentElement.classList.add('active');
-    }
-  });
+  // Mobile sidebar toggle handler
+  const sidebarToggleBtn = document.getElementById('sidebarToggleBtn');
+  const sidebarCloseBtn = document.getElementById('sidebarCloseBtn');
+  const adminSidebar = document.getElementById('adminSidebar');
+  const sidebarOverlay = document.getElementById('sidebarOverlay');
 
+  function openSidebar() {
+    if (adminSidebar) adminSidebar.classList.add('open');
+    if (sidebarOverlay) sidebarOverlay.classList.add('active');
+    document.body.classList.add('sidebar-open');
+  }
+
+  function closeSidebar() {
+    if (adminSidebar) adminSidebar.classList.remove('open');
+    if (sidebarOverlay) sidebarOverlay.classList.remove('active');
+    document.body.classList.remove('sidebar-open');
+  }
+
+  if (sidebarToggleBtn) {
+    sidebarToggleBtn.addEventListener('click', function(e) {
+      e.stopPropagation();
+      if (adminSidebar && adminSidebar.classList.contains('open')) {
+        closeSidebar();
+      } else {
+        openSidebar();
+      }
+    });
+  }
+
+  if (sidebarCloseBtn) {
+    sidebarCloseBtn.addEventListener('click', closeSidebar);
+  }
+
+  if (sidebarOverlay) {
+    sidebarOverlay.addEventListener('click', closeSidebar);
+  }
+
+  // Close sidebar on link click on small screens
+  sidebarLinks.forEach(link => {
+    link.addEventListener('click', () => {
+      if (window.innerWidth <= 992) {
+        closeSidebar();
+      }
+    });
+  });
 
 </script>
 <style>
   .sidebar-item {
-  list-style: none;
-}
+    list-style: none;
+    margin: 0;
+  }
 
-.sidebar-link {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  padding: 12px 18px;
-  color: #bfc9d4;
-  text-decoration: none;
-  transition: all 0.3s ease;
-  border-left: 4px solid transparent;
-}
+  .sidebar-link {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 13px 20px;
+    color: #475569 !important;
+    text-decoration: none;
+    font-size: 14.5px;
+    font-weight: 500;
+    transition: all 0.2s ease;
+    border-left: 4px solid transparent;
+  }
 
-.sidebar-link i {
-  font-size: 16px;
-}
+  .sidebar-link i {
+    width: 20px;
+    font-size: 16px;
+    color: #64748b;
+    transition: color 0.2s ease;
+  }
 
-/* ACTIVE STATE */
-.sidebar-item.active .sidebar-link {
-  background: #1e293b;
-  color: #ffffff;
-  border-left: 4px solid #3b82f6;
-}
+  .sidebar-link:hover {
+    background: #f1f5f9;
+    color: #0f172a !important;
+  }
 
-.sidebar-item.active .sidebar-link i {
-  color: #3b82f6;
-}
+  .sidebar-link:hover i {
+    color: #0f172a;
+  }
+
+  /* ACTIVE STATE */
+  .sidebar-item.active .sidebar-link,
+  .sidebar-link.active {
+    background: #0f172a !important;
+    color: #ffffff !important;
+    border-left: 4px solid #3b82f6 !important;
+    font-weight: 600 !important;
+  }
+
+  .sidebar-item.active .sidebar-link i,
+  .sidebar-link.active i {
+    color: #60a5fa !important;
+  }
 </style>        
     </body>

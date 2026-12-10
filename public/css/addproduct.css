@@ -59,10 +59,11 @@
         }
 
         .container {
-            max-width: 600px;
+            max-width: 900px;
             margin: 0 auto;
-            background: white;
-            min-height: 100vh;
+            background: transparent;
+            min-height: auto;
+            padding: 0 15px;
         }
 
         .header {
@@ -316,11 +317,18 @@
 
         .form-container {
     max-width: 900px;
-    margin: 71px auto;
+    margin: 20px auto;
     padding: 30px;
     background-color: #ffffff;
-    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
-    border-radius: 10px;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+    border-radius: 12px;
+}
+
+@media (max-width: 576px) {
+    .form-container {
+        padding: 20px 15px;
+        margin: 10px auto;
+    }
 }
 
 .form-row {

@@ -7,130 +7,378 @@
     <title>Dashboard</title>
     <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
     <link rel="stylesheet" href="/css/dashboard.css">
- 
-    
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        .dashboard-container {
+            padding: 24px;
+        }
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+            gap: 20px;
+            margin-bottom: 28px;
+        }
+        .stat-card {
+            background: #fff;
+            padding: 22px;
+            border-radius: 12px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.08);
+            border: 1px solid #e2e8f0;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+        .stat-title {
+            font-size: 13px;
+            color: #64748b;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+        .stat-value {
+            font-size: 26px;
+            font-weight: 800;
+            color: #1e293b;
+            margin: 6px 0;
+        }
+        .stat-sub {
+            font-size: 12px;
+            color: #10b981;
+            display: flex;
+            align-items: center;
+            gap: 4px;
+        }
+        .stat-sub.warn { color: #f59e0b; }
+        .stat-icon {
+            width: 52px;
+            height: 52px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 22px;
+        }
+        .stat-icon.user { background: #eff6ff; color: #3b82f6; }
+        .stat-icon.order { background: #f0fdf4; color: #16a34a; }
+        .stat-icon.sales { background: #faf5ff; color: #9333ea; }
+        .stat-icon.pending { background: #fffbeb; color: #d97706; }
+
+        .charts-row {
+            display: grid;
+            grid-template-columns: 2fr 1fr;
+            gap: 20px;
+            margin-bottom: 28px;
+        }
+        @media (max-width: 992px) {
+            .charts-row { grid-template-columns: 1fr; }
+        }
+        .chart-card {
+            background: #fff;
+            border-radius: 12px;
+            padding: 22px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.08);
+            border: 1px solid #e2e8f0;
+        }
+        .chart-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 20px;
+        }
+        .chart-title {
+            font-size: 16px;
+            font-weight: 700;
+            color: #1e293b;
+            margin: 0;
+        }
+        .dashboard-table-card {
+            background: #fff;
+            border-radius: 12px;
+            padding: 22px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.08);
+            border: 1px solid #e2e8f0;
+            margin-bottom: 28px;
+        }
+        .table-responsive {
+            overflow-x: auto;
+        }
+        .dash-table {
+            width: 100%;
+            border-collapse: collapse;
+            text-align: left;
+        }
+        .dash-table th {
+            padding: 12px 16px;
+            background: #f8fafc;
+            color: #64748b;
+            font-size: 12px;
+            text-transform: uppercase;
+            font-weight: 700;
+            border-bottom: 1px solid #e2e8f0;
+        }
+        .dash-table td {
+            padding: 14px 16px;
+            border-bottom: 1px solid #f1f5f9;
+            font-size: 13px;
+            color: #334155;
+            vertical-align: middle;
+        }
+        .badge {
+            padding: 4px 8px;
+            border-radius: 6px;
+            font-size: 11px;
+            font-weight: 600;
+        }
+        .badge-success { background: #dcfce7; color: #15803d; }
+        .badge-warning { background: #fef3c7; color: #b45309; }
+        .badge-danger { background: #fee2e2; color: #b91c1c; }
+        .badge-info { background: #e0f2fe; color: #0369a1; }
+    </style>
 </head> 
 <body>
-    
-
-    <!-- =============== MAIN CONTENT =============== -->
     <main class="main-content">
-        <!-- Stats Cards -->
-        <div class="stats-grid">
-            <div class="stat-card">
-                <div class="stat-header">
+        <div class="dashboard-container">
+            <!-- Header title -->
+            <div style="margin-bottom: 24px;">
+                <h2 style="font-size: 24px; font-weight: 800; color: #0f172a; margin: 0 0 4px 0;">Dashboard Overview</h2>
+                <p style="font-size: 13px; color: #64748b; margin: 0;">Real-time business performance and analytics</p>
+            </div>
+
+            <!-- Stats Grid -->
+            <div class="stats-grid">
+                <!-- Total Users -->
+                <div class="stat-card">
                     <div>
-                        <div class="stat-title">Total User</div>
-                        <div class="stat-value">40,689</div>
-                        <div class="stat-change up">
-                            <i class="fas fa-arrow-up"></i>
-                            8.5% Up from yesterday
+                        <div class="stat-title">Total Customers</div>
+                        <div class="stat-value"><%= (typeof totalUsers !== 'undefined' && totalUsers !== null ? totalUsers : 0).toLocaleString('en-IN') %></div>
+                        <div class="stat-sub">
+                            <i class="fas fa-user-check"></i> Registered Accounts
                         </div>
                     </div>
                     <div class="stat-icon user">
                         <i class="fas fa-users"></i>
                     </div>
                 </div>
-            </div>
 
-            <div class="stat-card">
-                <div class="stat-header">
+                <!-- Total Orders -->
+                <div class="stat-card">
                     <div>
-                        <div class="stat-title">Total Order</div>
-                        <div class="stat-value">10293</div>
-                        <div class="stat-change up">
-                            <i class="fas fa-arrow-up"></i>
-                            1.3% Up from past week
+                        <div class="stat-title">Total Orders</div>
+                        <div class="stat-value"><%= (typeof totalOrders !== 'undefined' && totalOrders !== null ? totalOrders : 0).toLocaleString('en-IN') %></div>
+                        <div class="stat-sub">
+                            <i class="fas fa-box"></i> <%= typeof deliveredOrders !== 'undefined' ? deliveredOrders : 0 %> Delivered
                         </div>
                     </div>
                     <div class="stat-icon order">
                         <i class="fas fa-shopping-bag"></i>
                     </div>
                 </div>
-            </div>
 
-            <div class="stat-card">
-                <div class="stat-header">
+                <!-- Total Sales -->
+                <div class="stat-card">
                     <div>
-                        <div class="stat-title">Total Sales</div>
-                        <div class="stat-value">$89,000</div>
-                        <div class="stat-change down">
-                            <i class="fas fa-arrow-down"></i>
-                            4.3% Down from yesterday
+                        <div class="stat-title">Total Sales Revenue</div>
+                        <div class="stat-value">₹<%= Math.round(typeof totalSales !== 'undefined' && totalSales !== null ? totalSales : 0).toLocaleString('en-IN') %></div>
+                        <div class="stat-sub">
+                            <i class="fas fa-check-circle"></i> Excluding Cancelled
                         </div>
                     </div>
                     <div class="stat-icon sales">
-                        <i class="fas fa-chart-line"></i>
+                        <i class="fas fa-indian-rupee-sign">₹</i>
                     </div>
                 </div>
-            </div>
 
-            <div class="stat-card">
-                <div class="stat-header">
+                <!-- Total Pending / Processing -->
+                <div class="stat-card">
                     <div>
-                        <div class="stat-title">Total Pending</div>
-                        <div class="stat-value">2040</div>
-                        <div class="stat-change up">
-                            <i class="fas fa-arrow-up"></i>
-                            1.8% Up from yesterday
+                        <div class="stat-title">Pending Orders</div>
+                        <div class="stat-value"><%= (typeof pendingOrders !== 'undefined' && pendingOrders !== null ? pendingOrders : 0).toLocaleString('en-IN') %></div>
+                        <div class="stat-sub warn">
+                            <i class="fas fa-clock"></i> Requires Fulfillment
                         </div>
                     </div>
                     <div class="stat-icon pending">
-                        <i class="fas fa-clock"></i>
+                        <i class="fas fa-hourglass-half"></i>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Charts Section -->
+            <div class="charts-row">
+                <!-- Sales Trend Chart -->
+                <div class="chart-card">
+                    <div class="chart-header">
+                        <h3 class="chart-title"><i class="fas fa-chart-line" style="color: #2563eb; margin-right: 8px;"></i>Sales Trends (<%= new Date().getFullYear() %>)</h3>
+                        <span style="font-size: 12px; color: #64748b; font-weight: 600;">Monthly Revenue</span>
+                    </div>
+                    <div style="height: 280px; position: relative;">
+                        <canvas id="salesChart"></canvas>
+                    </div>
+                </div>
+
+                <!-- Quick Export & Reports Card -->
+                <div class="chart-card" style="display: flex; flex-direction: column; justify-content: space-between;">
+                    <div>
+                        <div class="chart-header">
+                            <h3 class="chart-title"><i class="fas fa-file-invoice" style="color: #10b981; margin-right: 8px;"></i>Sales Report</h3>
+                        </div>
+                        <p style="font-size: 13px; color: #64748b; line-height: 1.5; margin-bottom: 20px;">
+                            Download detailed transaction ledgers, coupon usage, and revenue reports filtered by custom dates.
+                        </p>
+                    </div>
+
+                    <div style="display: flex; flex-direction: column; gap: 10px;">
+                        <a href="/admin/salesReport" class="btn btn-primary" style="background: #2563eb; border: none; padding: 12px; border-radius: 8px; color: #fff; font-weight: 700; text-align: center; text-decoration: none; display: flex; align-items: center; justify-content: center; gap: 8px;">
+                            <i class="fas fa-table"></i> Open Sales Ledger
+                        </a>
+                        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px;">
+                            <a href="/admin/salesReport/download/pdf?filterType=monthly" style="background: #ef4444; color: #fff; text-decoration: none; padding: 10px; border-radius: 8px; font-size: 13px; font-weight: 600; text-align: center; display: flex; align-items: center; justify-content: center; gap: 6px;">
+                                <i class="fas fa-file-pdf"></i> PDF Export
+                            </a>
+                            <a href="/admin/salesReport/download/excel?filterType=monthly" style="background: #10b981; color: #fff; text-decoration: none; padding: 10px; border-radius: 8px; font-size: 13px; font-weight: 600; text-align: center; display: flex; align-items: center; justify-content: center; gap: 6px;">
+                                <i class="fas fa-file-excel"></i> Excel Export
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Two Column Row: Top Selling Products & Recent Orders -->
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(350px, 1fr)); gap: 20px;">
+                <!-- Recent Orders -->
+                <div class="dashboard-table-card">
+                    <div class="chart-header">
+                        <h3 class="chart-title"><i class="fas fa-shopping-cart" style="color: #6366f1; margin-right: 8px;"></i>Recent Orders</h3>
+                        <a href="/admin/orders" style="font-size: 12px; color: #2563eb; font-weight: 700; text-decoration: none;">View All &rarr;</a>
+                    </div>
+                    <div class="table-responsive">
+                        <table class="dash-table">
+                            <thead>
+                                <tr>
+                                    <th>Order ID</th>
+                                    <th>Customer</th>
+                                    <th>Amount</th>
+                                    <th>Status</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <% if (typeof recentOrders !== 'undefined' && recentOrders && recentOrders.length > 0) { %>
+                                    <% recentOrders.forEach(o => { %>
+                                        <tr>
+                                            <td style="font-weight: 700; color: #2563eb;">
+                                                <a href="/admin/orders/edit/<%= o._id %>" style="color: inherit; text-decoration: none;">
+                                                    <%= o.orderID || o._id.toString().slice(-6) %>
+                                                </a>
+                                            </td>
+                                            <td><%= o.userId?.name || o.address?.name || 'Customer' %></td>
+                                            <td style="font-weight: 700;">₹<%= (o.totalAmount || 0).toLocaleString('en-IN') %></td>
+                                            <td>
+                                                <span class="badge <%= o.status === 'Delivered' ? 'badge-success' : (o.status === 'Cancelled' ? 'badge-danger' : 'badge-warning') %>">
+                                                    <%= o.status %>
+                                                </span>
+                                            </td>
+                                        </tr>
+                                    <% }) %>
+                                <% } else { %>
+                                    <tr>
+                                        <td colspan="4" style="text-align: center; color: #94a3b8; padding: 20px;">No recent orders.</td>
+                                    </tr>
+                                <% } %>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- Top Selling Products -->
+                <div class="dashboard-table-card">
+                    <div class="chart-header">
+                        <h3 class="chart-title"><i class="fas fa-fire" style="color: #f97316; margin-right: 8px;"></i>Top Selling Products</h3>
+                        <a href="/admin/product" style="font-size: 12px; color: #2563eb; font-weight: 700; text-decoration: none;">View All &rarr;</a>
+                    </div>
+                    <div class="table-responsive">
+                        <table class="dash-table">
+                            <thead>
+                                <tr>
+                                    <th>Product</th>
+                                    <th>Price</th>
+                                    <th>Qty Sold</th>
+                                    <th>Total Revenue</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <% if (typeof topProducts !== 'undefined' && topProducts && topProducts.length > 0) { %>
+                                    <% topProducts.forEach(tp => { %>
+                                        <tr>
+                                            <td style="font-weight: 600;">
+                                                <%= tp.productName %>
+                                            </td>
+                                            <td>₹<%= tp.salesPrice %></td>
+                                            <td>
+                                                <span class="badge badge-info"><%= tp.totalQuantity %> sold</span>
+                                            </td>
+                                            <td style="font-weight: 700; color: #16a34a;">₹<%= (tp.totalRevenue || 0).toLocaleString('en-IN') %></td>
+                                        </tr>
+                                    <% }) %>
+                                <% } else { %>
+                                    <tr>
+                                        <td colspan="4" style="text-align: center; color: #94a3b8; padding: 20px;">No sales recorded yet.</td>
+                                    </tr>
+                                <% } %>
+                            </tbody>
+                        </table>
                     </div>
                 </div>
             </div>
         </div>
-
-        <!-- Charts Section -->
-        <div class="charts-section">
-            <div class="chart-card">
-                <div class="chart-header">
-                    <h3 class="chart-title">Sales Details</h3>
-                    <select class="dropdown">
-                        <option>October</option>
-                        <option>November</option>
-                        <option>December</option>
-                    </select>
-                </div>
-                <div class="chart-container">
-                    <svg class="chart-svg" viewBox="0 0 800 260">
-                        <defs>
-                            <linearGradient id="gradient" x1="0%" y1="0%" x2="0%" y2="100%">
-                                <stop offset="0%" style="stop-color:black;stop-opacity:0.3" />
-                                <stop offset="100%" style="stop-color:black;stop-opacity:0.05" />
-                            </linearGradient>
-                        </defs>
-                        <path class="chart-area" d="M50,200 L120,180 L190,160 L260,140 L330,120 L400,100 L470,90 L540,110 L610,130 L680,150 L750,170 L750,220 L50,220 Z"/>
-                        <path class="chart-line" d="M50,200 L120,180 L190,160 L260,140 L330,120 L400,100 L470,90 L540,110 L610,130 L680,150 L750,170"/>
-                        <circle class="chart-point" cx="470" cy="90"/>
-                        <text x="470" y="75" text-anchor="middle" font-size="12" fill="#3b82f6" font-weight="600">$4,364</text>
-                    </svg>
-                </div>
-            </div>
-
-            <div class="chart-card">
-                <div class="print-section">
-                    <h3 class="print-title">Print sales report</h3>
-                    <select class="print-dropdown">
-                        <option>October</option>
-                        <option>November</option>
-                        <option>December</option>
-                    </select>
-                    <div class="print-buttons">
-                        <button class="print-btn print-pdf">Print pdf</button>
-                        <button class="print-btn print-excel">print excel</button>
-                    </div>
-                </div>
-            </div>
-        </div>
-
-        <!-- Orders Table -->
-       
     </main>
 
-   
+    <script>
+        const ctx = document.getElementById('salesChart').getContext('2d');
+        const months = <%- JSON.stringify(typeof months !== 'undefined' ? months : ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"]) %>;
+        const monthlySales = <%- JSON.stringify(typeof monthlySales !== 'undefined' ? monthlySales : [0,0,0,0,0,0,0,0,0,0,0,0]) %>;
+
+        new Chart(ctx, {
+            type: 'line',
+            data: {
+                labels: months,
+                datasets: [{
+                    label: 'Revenue (₹)',
+                    data: monthlySales,
+                    backgroundColor: 'rgba(37, 99, 235, 0.1)',
+                    borderColor: '#2563eb',
+                    borderWidth: 2.5,
+                    fill: true,
+                    tension: 0.35,
+                    pointBackgroundColor: '#2563eb',
+                    pointRadius: 4,
+                    pointHoverRadius: 6
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: { display: false }
+                },
+                scales: {
+                    x: {
+                        grid: { display: false },
+                        ticks: { color: '#64748b', font: { size: 11 } }
+                    },
+                    y: {
+                        grid: { color: '#f1f5f9' },
+                        ticks: {
+                            color: '#64748b',
+                            font: { size: 11 },
+                            callback: function(value) {
+                                return '₹' + value.toLocaleString('en-IN');
+                            }
+                        }
+                    }
+                }
+            }
+        });
+    </script>
 </body>
 </html>
-
 <%- include('../partials/admin/footer') %>

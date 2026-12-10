@@ -73,7 +73,10 @@ const postchangepassword = async (req, res) => {
 
     let userId = req.session.user;
     let user = await User.findById(userId).select('+password');
-
+    if (!user) {
+      return res.redirect("/login");
+  }
+  
     if (user.googleId) {
       return res.status(403).json({
         success: false,
@@ -84,7 +87,7 @@ const postchangepassword = async (req, res) => {
     console.log("USER PASSWORD:", user.password);
 
 
-    if (!user || !user.password) {
+    if (!user.password) {
       return res.render("user/changepassword", {
         message: "No password found. Please reset your password."
       });
@@ -403,29 +406,24 @@ const postChangeUsername = async (req, res) => {
       return res.json({ success: false, message: "Session expired" });
     }
     const { username } = req.body;
-    if (!username || username.length < 3) {
-      return res.json({ success: false, message: "Invalid username" });
+    if (!username || username.trim().length < 3) {
+      return res.json({ success: false, message: "Name must be at least 3 characters" });
     }
 
-    const otp = generateOtp();
-    const user = await User.findById(req.session.user).select('email');
-    if (!user?.email) {
-      return res.json({ success: false, message: "Email not found" });
-    }
+    const updatedUser = await User.findByIdAndUpdate(
+      req.session.user,
+      { name: username.trim() },
+      { new: true, runValidators: true }
+    );
 
-    const emailSend = await sendVerificationEmail(user.email, otp);
-    if (!emailSend) {
-      return res.json({ success: false, message: "Failed to send OTP" });
+    if (!updatedUser) {
+      return res.json({ success: false, message: "User not found. Please log in again." });
     }
-
-    req.session.newUsername = username;
-    req.session.usernameOtp = otp.toString();
-    req.session.usernameOtpExpiry = Date.now() + 5 * 60 * 1000;
 
     return res.status(200).json({
       success: true,
-      message: "OTP sent successfully",
-      redirectTo: "/profile/change-username-otp"
+      message: "Name updated successfully!",
+      redirectTo: "/userProfile"
     });
   } catch (error) {
     console.error("Change username error:", error);

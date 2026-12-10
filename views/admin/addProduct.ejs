@@ -16,6 +16,7 @@
 <body>
   <%- include('../partials/admin/header') %>
 
+<div class="main-content">
 <div class="container">
 
     <div class="form-container">
@@ -93,9 +94,40 @@
 
             <!-- Stock Count -->
             <div class="form-group">
-                <label class="form-label">Stock Count</label>
-                <input type="number" name="quantity" class="form-input" placeholder="Enter stock count">
+                <label class="form-label">Stock Count (Total)</label>
+                <input type="number" name="quantity" class="form-input" placeholder="Enter total stock count">
                 <div id="quantity-error" class="error-message"></div>
+            </div>
+
+            <!-- Size Variants & Dynamic Pricing -->
+            <div class="form-group">
+                <label class="form-label">Size Variants & Pricing</label>
+                <div style="background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px; padding: 14px; margin-top: 6px;">
+                    <p style="font-size: 13px; color: #64748b; margin-bottom: 12px;">Set stock and pricing per size variant (Medium is +₹10, Large is +₹20 automatically if custom price is blank):</p>
+                    <div style="display: grid; grid-template-columns: 90px 1fr 1fr; gap: 10px; font-weight: 600; font-size: 13px; color: #475569; margin-bottom: 8px;">
+                        <span>Size</span>
+                        <span>Stock</span>
+                        <span>Custom Price (Optional)</span>
+                    </div>
+
+                    <div style="display: grid; grid-template-columns: 90px 1fr 1fr; gap: 10px; align-items: center; margin-bottom: 8px;">
+                        <span style="font-weight: 600; font-size: 14px;">Small (S)</span>
+                        <input type="number" name="stock_S" class="form-input" placeholder="Stock for S" min="0">
+                        <input type="number" name="price_S" class="form-input" placeholder="Base Price">
+                    </div>
+
+                    <div style="display: grid; grid-template-columns: 90px 1fr 1fr; gap: 10px; align-items: center; margin-bottom: 8px;">
+                        <span style="font-weight: 600; font-size: 14px;">Medium (M)</span>
+                        <input type="number" name="stock_M" class="form-input" placeholder="Stock for M" min="0">
+                        <input type="number" name="price_M" class="form-input" placeholder="+10 (Base + 10)">
+                    </div>
+
+                    <div style="display: grid; grid-template-columns: 90px 1fr 1fr; gap: 10px; align-items: center;">
+                        <span style="font-weight: 600; font-size: 14px;">Large (L)</span>
+                        <input type="number" name="stock_L" class="form-input" placeholder="Stock for L" min="0">
+                        <input type="number" name="price_L" class="form-input" placeholder="+20 (Base + 20)">
+                    </div>
+                </div>
             </div>
 
             <!-- Description -->
@@ -470,5 +502,6 @@ if (urlParams.get('error')) {
     text-align: center;
 }
 </style>
+</div>
 </body>
 </html>

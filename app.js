@@ -22,7 +22,8 @@ db()
 //Middleware
 app.use(express.json())
 app.use(express.urlencoded({ extended: true }))
-app.use(session({
+const adminSession = session({
+  name: "admin.sid",
   secret: process.env.SESSION_SECRET,
   resave: false,
   saveUninitialized: false,
@@ -30,9 +31,27 @@ app.use(session({
     secure: false,
     httpOnly: true,
     maxAge: 72 * 60 * 60 * 1000
-
   }
-}))
+});
+
+const userSession = session({
+  name: "user.sid",
+  secret: process.env.SESSION_SECRET,
+  resave: false,
+  saveUninitialized: false,
+  cookie: {
+    secure: false,
+    httpOnly: true,
+    maxAge: 72 * 60 * 60 * 1000
+  }
+});
+
+app.use((req, res, next) => {
+  if (req.path.startsWith("/admin") || req.path.startsWith("/category")) {
+    return adminSession(req, res, next);
+  }
+  return userSession(req, res, next);
+});
 app.use(flash())
 
 app.use((req, res, next) => {

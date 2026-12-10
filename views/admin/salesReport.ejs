@@ -1,0 +1,213 @@
+<%- include('../partials/admin/header') %>
+
+<div class="content">
+  <div class="container-fluid">
+    <!-- Header -->
+    <div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-2">
+      <div>
+        <h2 class="text-dark font-weight-bold mb-1">Sales Report</h2>
+        <p class="text-muted mb-0">Overview of store revenue, discounts, and order performance (<%= dateRangeStr %>)</p>
+      </div>
+      <div class="d-flex gap-2">
+        <a href="/admin/salesReport/download/excel?filterType=<%= filterType %>&startDate=<%= startDate %>&endDate=<%= endDate %>" 
+           class="btn btn-outline-success d-flex align-items-center gap-1 shadow-sm">
+          <i class="fas fa-file-excel"></i> Export Excel
+        </a>
+        <a href="/admin/salesReport/download/pdf?filterType=<%= filterType %>&startDate=<%= startDate %>&endDate=<%= endDate %>" 
+           class="btn btn-outline-danger d-flex align-items-center gap-1 shadow-sm">
+          <i class="fas fa-file-pdf"></i> Export PDF
+        </a>
+      </div>
+    </div>
+
+    <!-- Filter Bar Card -->
+    <div class="card mb-4 border-0 shadow-sm" style="border-radius: 12px;">
+      <div class="card-body p-3">
+        <form action="/admin/salesReport" method="GET" id="reportFilterForm" class="row g-3 align-items-end">
+          <div class="col-md-3">
+            <label class="form-label font-weight-semibold text-secondary small">Filter Period</label>
+            <select name="filterType" id="filterTypeSelect" class="form-select custom-select">
+              <option value="daily" <%= filterType === 'daily' ? 'selected' : '' %>>Today (Daily)</option>
+              <option value="weekly" <%= filterType === 'weekly' ? 'selected' : '' %>>Last 7 Days (Weekly)</option>
+              <option value="monthly" <%= filterType === 'monthly' ? 'selected' : '' %>>This Month (Monthly)</option>
+              <option value="yearly" <%= filterType === 'yearly' ? 'selected' : '' %>>This Year (Yearly)</option>
+              <option value="custom" <%= filterType === 'custom' ? 'selected' : '' %>>Custom Date Range</option>
+            </select>
+          </div>
+
+          <div class="col-md-3 custom-date-col" style="<%= filterType === 'custom' ? '' : 'display: none;' %>">
+            <label class="form-label font-weight-semibold text-secondary small">Start Date</label>
+            <input type="date" name="startDate" id="startDateInput" class="form-control" value="<%= startDate %>">
+          </div>
+
+          <div class="col-md-3 custom-date-col" style="<%= filterType === 'custom' ? '' : 'display: none;' %>">
+            <label class="form-label font-weight-semibold text-secondary small">End Date</label>
+            <input type="date" name="endDate" id="endDateInput" class="form-control" value="<%= endDate %>">
+          </div>
+
+          <div class="col-md-3">
+            <button type="submit" class="btn btn-primary w-100 font-weight-bold" style="height: 38px;">
+              <i class="fas fa-filter"></i> Apply Filter
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <!-- Metrics Cards -->
+    <div class="row g-3 mb-4">
+      <div class="col-md-4">
+        <div class="card border-0 shadow-sm p-3 h-100" style="border-radius: 12px; background: linear-gradient(135deg, #1e293b, #334155); color: #fff;">
+          <div class="d-flex justify-content-between align-items-center">
+            <div>
+              <span class="text-uppercase text-light small font-weight-bold">Total Sales Count</span>
+              <h2 class="mt-2 mb-0 font-weight-bold"><%= summary.totalSalesCount || 0 %></h2>
+              <small class="text-light opacity-75">Processed Orders</small>
+            </div>
+            <div style="background: rgba(255,255,255,0.15); border-radius: 50%; width: 50px; height: 50px; display: flex; align-items: center; justify-content: center; font-size: 20px;">
+              <i class="fas fa-shopping-cart text-light"></i>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="col-md-4">
+        <div class="card border-0 shadow-sm p-3 h-100" style="border-radius: 12px; background: linear-gradient(135deg, #059669, #10b981); color: #fff;">
+          <div class="d-flex justify-content-between align-items-center">
+            <div>
+              <span class="text-uppercase text-light small font-weight-bold">Total Revenue</span>
+              <h2 class="mt-2 mb-0 font-weight-bold">₹<%= (summary.totalOrderAmount || 0).toLocaleString('en-IN') %></h2>
+              <small class="text-light opacity-75">Net Order Value</small>
+            </div>
+            <div style="background: rgba(255,255,255,0.15); border-radius: 50%; width: 50px; height: 50px; display: flex; align-items: center; justify-content: center; font-size: 20px;">
+              <i class="fas fa-indian-rupee-sign text-light">₹</i>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="col-md-4">
+        <div class="card border-0 shadow-sm p-3 h-100" style="border-radius: 12px; background: linear-gradient(135deg, #d97706, #f59e0b); color: #fff;">
+          <div class="d-flex justify-content-between align-items-center">
+            <div>
+              <span class="text-uppercase text-light small font-weight-bold">Total Discounts Given</span>
+              <h2 class="mt-2 mb-0 font-weight-bold">₹<%= (summary.totalCouponDiscount || 0).toLocaleString('en-IN') %></h2>
+              <small class="text-light opacity-75">Coupon Discounts</small>
+            </div>
+            <div style="background: rgba(255,255,255,0.15); border-radius: 50%; width: 50px; height: 50px; display: flex; align-items: center; justify-content: center; font-size: 20px;">
+              <i class="fas fa-percent text-light">%</i>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Orders Table -->
+    <div class="card border-0 shadow-sm" style="border-radius: 12px; overflow: hidden;">
+      <div class="card-header bg-white py-3 border-0 d-flex justify-content-between align-items-center">
+        <h5 class="mb-0 font-weight-bold text-dark">Order Transactions</h5>
+        <span class="badge bg-secondary font-weight-normal"><%= totalOrders %> records found</span>
+      </div>
+
+      <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0 text-center">
+          <thead class="table-light">
+            <tr>
+              <th>Order ID</th>
+              <th>Date</th>
+              <th>Customer</th>
+              <th>Payment Method</th>
+              <th>Payment Status</th>
+              <th>Discount</th>
+              <th>Status</th>
+              <th>Total Amount</th>
+            </tr>
+          </thead>
+          <tbody>
+            <% if (orders && orders.length > 0) { %>
+              <% orders.forEach(order => { %>
+                <tr>
+                  <td class="font-weight-bold text-primary">
+                    <%= order.orderID || order._id.toString().slice(-8) %>
+                  </td>
+                  <td><%= new Date(order.createdAt).toLocaleDateString('en-IN') %></td>
+                  <td><%= order.userId?.name || order.address?.name || "Guest" %></td>
+                  <td>
+                    <span class="badge bg-light text-dark border">
+                      <%= order.paymentMethod || "N/A" %>
+                    </span>
+                  </td>
+                  <td>
+                    <span class="badge <%= order.paymentStatus === 'Paid' ? 'bg-success' : (order.paymentStatus === 'Pending' ? 'bg-warning text-dark' : 'bg-danger') %>">
+                      <%= order.paymentStatus || 'Pending' %>
+                    </span>
+                  </td>
+                  <td class="text-danger font-weight-bold">
+                    ₹<%= order.couponDiscount || 0 %>
+                  </td>
+                  <td>
+                    <span class="badge <%= order.status === 'Delivered' ? 'bg-success' : (order.status === 'Cancelled' ? 'bg-danger' : 'bg-info text-dark') %>">
+                      <%= order.status %>
+                    </span>
+                  </td>
+                  <td class="font-weight-bold text-dark">
+                    ₹<%= (order.totalAmount || 0).toLocaleString('en-IN') %>
+                  </td>
+                </tr>
+              <% }) %>
+            <% } else { %>
+              <tr>
+                <td colspan="8" class="py-5 text-muted">
+                  <i class="fas fa-inbox fa-3x mb-3 text-secondary d-block"></i>
+                  No sales transactions found for this period.
+                </td>
+              </tr>
+            <% } %>
+          </tbody>
+        </table>
+      </div>
+
+      <!-- Pagination -->
+      <% if (totalPages > 1) { %>
+        <div class="card-footer bg-white border-0 py-3 d-flex justify-content-center">
+          <nav aria-label="Page navigation">
+            <ul class="pagination mb-0">
+              <% if (currentPage > 1) { %>
+                <li class="page-item">
+                  <a class="page-link" href="?filterType=<%= filterType %>&startDate=<%= startDate %>&endDate=<%= endDate %>&page=<%= currentPage - 1 %>">&laquo; Prev</a>
+                </li>
+              <% } %>
+
+              <% for (let i = 1; i <= totalPages; i++) { %>
+                <li class="page-item <%= i === currentPage ? 'active' : '' %>">
+                  <a class="page-link" href="?filterType=<%= filterType %>&startDate=<%= startDate %>&endDate=<%= endDate %>&page=<%= i %>"><%= i %></a>
+                </li>
+              <% } %>
+
+              <% if (currentPage < totalPages) { %>
+                <li class="page-item">
+                  <a class="page-link" href="?filterType=<%= filterType %>&startDate=<%= startDate %>&endDate=<%= endDate %>&page=<%= currentPage + 1 %>">Next &raquo;</a>
+                </li>
+              <% } %>
+            </ul>
+          </nav>
+        </div>
+      <% } %>
+    </div>
+  </div>
+</div>
+
+<script>
+  const filterSelect = document.getElementById('filterTypeSelect');
+  const customDateCols = document.querySelectorAll('.custom-date-col');
+
+  filterSelect.addEventListener('change', function() {
+    if (this.value === 'custom') {
+      customDateCols.forEach(el => el.style.display = 'block');
+    } else {
+      customDateCols.forEach(el => el.style.display = 'none');
+    }
+  });
+</script>
+
+<%- include('../partials/admin/footer') %>

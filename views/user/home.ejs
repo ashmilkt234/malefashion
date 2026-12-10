@@ -651,7 +651,7 @@
             <div class="hero-text-section">
                 <h1>Fall ALL Winter Collections 2026</h1>
                 <p>A specialist label creating luxury essentials. Ethically crafted with an unwavering commitment to exceptional quality.</p>
-                <a href="/Shop" class="hero-btn">Shop Now’\</a>
+                <a href="/Shop" class="hero-btn">Shop Now</a>
             </div>
             <div class="hero-image-section">
                 <img src="/img/hero/new.png" alt="Hero Image">
@@ -710,20 +710,11 @@
                         </button>
                     </div>
                     <div class="product-info">
-                        <div class="product-rating">
-                            <% let rating = products[i].rating || 4; %>
-                            <% for (let j=0; j < 5; j++) { %>
-                                <% if (j < rating) { %>
-                                    <i class="fa fa-star"></i>
-                                <% } else { %>
-                                    <i class="fa fa-star-o"></i>
-                                <% } %>
-                            <% } %>
-                        </div>
+                       
                         <h5><%= products[i].productName %></h5>
                         <div class="product-price-row">
-                            <span class="product-price">â‚¹<%= products[i].salesPrice %></span>
-                            <span class="product-original-price">â‚¹<%= Math.round(products[i].salesPrice * 1.3) %></span>
+                            <span class="product-price">₹<%= products[i].salesPrice %></span>
+                            <span class="product-original-price">₹<%= Math.round(products[i].salesPrice * 1.3) %></span>
                             <button class="add-to-cart-icon"
                                 onclick="event.stopPropagation(); addToCart('<%= products[i]._id %>')">
                                 <i class="fa fa-shopping-cart"></i>
@@ -751,19 +742,10 @@
                         </button>
                     </div>
                     <div class="trending-info">
-                        <div class="product-rating">
-                            <% let rating = products[i].rating || 4; %>
-                            <% for (let j=0; j < 5; j++) { %>
-                                <% if (j < rating) { %>
-                                    <i class="fa fa-star"></i>
-                                <% } else { %>
-                                    <i class="fa fa-star-o"></i>
-                                <% } %>
-                            <% } %>
-                        </div>
+                  
                         <h5><%= products[i].productName %></h5>
                         <div class="product-price-row">
-                            <span class="product-price">â‚¹<%= products[i].salesPrice %></span>
+                            <span class="product-price">₹<%= products[i].salesPrice %></span>
                             <button class="add-to-cart-icon"
                                 onclick="event.stopPropagation(); addToCart('<%= products[i]._id %>')">
                                 <i class="fa fa-shopping-cart"></i>
@@ -868,7 +850,7 @@
                         <span>2025</span>
                     </div>
                     <h5>The Health Benefits Of Sunglasses</h5>
-                    <a href="#">Read More â†’</a>
+                    <a href="#">Read More </a>
                 </div>
             </div>
         </div>
@@ -881,6 +863,19 @@
 
 
 async function addToCart(productId) {
+       const qty = document.getElementById("quantity").value;
+
+    // Get selected size
+    const selectedSize = document.querySelector(
+        'input[name="productSize"]:checked'
+    );
+
+    if (!selectedSize) {
+        document.getElementById("sizeError").classList.add("show");
+        return;
+    }
+
+    const size = selectedSize.value;
     try {
         const response = await fetch("/cart/add", {
             method: "POST",
@@ -908,7 +903,7 @@ async function addToCart(productId) {
         } else {
             Swal.fire({
                 icon: 'error',
-                title: 'Oops...',
+                title: 'Error',
                 text: data.message || 'Something went wrong!'
             });
         }
@@ -1132,7 +1127,7 @@ async function addToCart(productId) {
         } else {
             Swal.fire({
                 icon: 'error',
-                title: 'Oops...',
+                title: 'Error',
                 text: data.message || 'Something went wrong!'
             });
         }
@@ -1168,6 +1163,15 @@ async function addToWishlist(productId) {
     console.error(err);
   }
 }
+// Size Selection
+document.querySelectorAll('input[name="productSize"]').forEach(input => {
+    input.addEventListener('change', function () {
 
+        document.getElementById("selectedSizeText").innerText =
+            "Selected: " + this.value;
+
+        document.getElementById("sizeError").classList.remove("show");
+    });
+});
 
 </script>

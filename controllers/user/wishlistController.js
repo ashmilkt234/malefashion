@@ -122,7 +122,7 @@ const moveToCart=async(req,res)=>{
             cart=new Cart({
                 user_id:userId,
                 items:[{
-                  productId: productId,
+                  product_id: productId,
                     quantity:1
                 }]
             })

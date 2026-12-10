@@ -4,12 +4,9 @@
 
 <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
- <script src="https://cdnjs.cloudflare.com/ajax/libs/sweetalert/2.1.2/sweetalert.min.js"></script>
- <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-  <link rel="stylesheet" href="/css/product.css">
-<link rel="stylesheet" href="/css/dashboard.css">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<link rel="stylesheet" href="/css/product.css">
 <link rel="stylesheet" href="/css/dashboard.css">
 <link rel="stylesheet" href="/css/orderadmin.css">
 
@@ -24,9 +21,9 @@
   }
 
   .page-wrapper {
-    max-width: 900px;
-    margin: 32px auto;
-    padding: 0 20px;
+    max-width: 1000px;
+    margin: 20px auto 60px auto;
+    padding: 0 20px 40px 20px;
   }
 
   /* Header */
@@ -61,7 +58,7 @@
   /* Grid layout */
   .grid {
     display: grid;
-    grid-template-columns: 1fr 300px;
+    grid-template-columns: 1fr 340px;
     gap: 20px;
     align-items: start;
   }
@@ -161,26 +158,33 @@
   }
 
   /* Update Status section */
-  .update-status-card { margin-top: 20px; }
-  .update-status-card .card-title { margin-bottom: 16px; }
+  .update-status-card { margin-top: 0; }
+  .update-status-card .card-title { margin-bottom: 6px; }
 
   .status-buttons {
     display: flex;
     flex-wrap: wrap;
-    gap: 10px;
+    gap: 8px;
+    margin-top: 12px;
   }
 
   .status-btn {
-    padding: 9px 20px;
+    flex: 1 1 calc(50% - 8px);
+    padding: 9px 12px;
     border-radius: 8px;
     border: 1.5px solid #e0e0e0;
     background: #fff;
-    font-size: 13px;
+    font-size: 12px;
     font-weight: 600;
     color: #555;
     cursor: pointer;
+    text-align: center;
     transition: all 0.2s;
     font-family: 'Plus Jakarta Sans', sans-serif;
+  }
+
+  .status-btn:last-child {
+    flex: 1 1 100%;
   }
 
   .status-btn:hover {
@@ -192,14 +196,15 @@
     background: #5c35d4;
     border-color: #5c35d4;
     color: #fff;
+    box-shadow: 0 2px 6px rgba(92, 53, 212, 0.25);
   }
 
   /* Hidden submit */
   #statusInput { display: none; }
   .submit-btn {
-    margin-top: 20px;
+    margin-top: 16px;
     width: 100%;
-    padding: 13px;
+    padding: 12px;
     background: #5c35d4;
     color: #fff;
     border: none;
@@ -209,6 +214,10 @@
     cursor: pointer;
     font-family: 'Plus Jakarta Sans', sans-serif;
     transition: background 0.2s;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
   }
   .submit-btn:hover { background: #4a28b8; }
 
@@ -241,11 +250,114 @@
     font-weight: 500;
   }
 
-  @media (max-width: 700px) {
+  @media (max-width: 900px) {
     .grid { grid-template-columns: 1fr; }
+    .page-wrapper { padding: 0 10px 40px 10px; margin: 10px auto 40px auto; }
+  }
+
+  /* Admin Order Tracking Timeline */
+  .admin-tracking-card {
+    background: #fff;
+    border-radius: 14px;
+    padding: 24px;
+    margin-bottom: 20px;
+    box-shadow: 0 1px 6px rgba(0,0,0,0.06);
+  }
+  .admin-timeline {
+    display: flex;
+    justify-content: space-between;
+    position: relative;
+    margin-top: 20px;
+  }
+  .admin-timeline-step {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    position: relative;
+    text-align: center;
+    z-index: 2;
+  }
+  .admin-timeline-step:not(:last-child)::after {
+    content: '';
+    position: absolute;
+    top: 20px;
+    left: 50%;
+    width: 100%;
+    height: 3px;
+    background: #e0e0e0;
+    z-index: -1;
+  }
+  .admin-timeline-step.completed:not(:last-child)::after {
+    background: #2e7d32;
+  }
+  .admin-timeline-step.cancelled-line:not(:last-child)::after {
+    background: #d32f2f;
+  }
+  .admin-step-circle {
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    background: #fff;
+    border: 3px solid #e0e0e0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 15px;
+    color: #aaa;
+    margin-bottom: 8px;
+  }
+  .admin-timeline-step.completed .admin-step-circle {
+    background: #2e7d32;
+    border-color: #2e7d32;
+    color: #fff;
+  }
+  .admin-timeline-step.active .admin-step-circle {
+    border-color: #5c35d4;
+    color: #5c35d4;
+    font-weight: bold;
+    box-shadow: 0 0 0 4px rgba(92, 53, 212, 0.2);
+  }
+  .admin-timeline-step.cancelled .admin-step-circle {
+    background: #d32f2f;
+    border-color: #d32f2f;
+    color: #fff;
+  }
+  .admin-step-title {
+    font-size: 12px;
+    font-weight: 700;
+    color: #555;
+  }
+  .admin-timeline-step.active .admin-step-title {
+    color: #5c35d4;
+  }
+  .admin-timeline-step.cancelled .admin-step-title {
+    color: #d32f2f;
+  }
+  .admin-step-time {
+    font-size: 11px;
+    color: #888;
+    margin-top: 2px;
+  }
+  @media (max-width: 600px) {
+    .admin-timeline {
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 15px;
+    }
+    .admin-timeline-step {
+      flex-direction: row;
+      align-items: center;
+      text-align: left;
+      gap: 12px;
+    }
+    .admin-timeline-step:not(:last-child)::after {
+      display: none;
+    }
   }
 </style>
 
+<div class="main-content">
 <div class="page-wrapper">
 
   <!-- Header -->
@@ -262,6 +374,91 @@
     <!-- LEFT COLUMN -->
     <div>
           <button class="back-btn" onclick="goBack()">← Back</button> 
+
+      <!-- Order Tracking Timeline Card -->
+      <%
+        const adminHistory = order.statusHistory || [];
+        const getAdminStatusDate = (statusName) => {
+          const entry = adminHistory.slice().reverse().find(h => h.status && h.status.toLowerCase() === statusName.toLowerCase());
+          if (entry && entry.date) {
+            return new Date(entry.date).toLocaleDateString('en-IN', {
+              day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit'
+            });
+          }
+          if (statusName.toLowerCase() === 'pending') {
+            return new Date(order.createdAt).toLocaleDateString('en-IN', {
+              day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit'
+            });
+          }
+          return '';
+        };
+
+        const isOrderCancelled = order.status === 'Cancelled';
+        const adminSteps = [
+          { key: 'Pending', label: 'Pending', icon: 'fa-clock' },
+          { key: 'Shipped', label: 'Shipped', icon: 'fa-truck-fast' },
+          { key: 'Out for Delivery', label: 'Out for Delivery', icon: 'fa-box' },
+          { key: 'Delivered', label: 'Delivered', icon: 'fa-circle-check' }
+        ];
+
+        const adminMap = {
+          'pending': 0,
+          'shipped': 1,
+          'out for delivery': 2,
+          'delivered': 3
+        };
+
+        const activeStepIdx = adminMap[order.status ? order.status.toLowerCase() : 'pending'] ?? 0;
+      %>
+
+      <div class="admin-tracking-card">
+        <div style="display:flex; justify-content:space-between; align-items:center;">
+          <div>
+            <div class="card-title"><i class="fa-solid fa-timeline" style="color: #5c35d4; margin-right: 6px;"></i>Order Status Timeline</div>
+            <div class="card-subtitle" style="margin-bottom:0;">Live tracking & milestone history</div>
+          </div>
+          <span class="status-badge <%= order.status.toLowerCase().replace(/\s+/g,'-') %>" style="float:none; margin:0;">
+            <%= order.status %>
+          </span>
+        </div>
+
+        <% if (isOrderCancelled) { %>
+          <div class="admin-timeline">
+            <div class="admin-timeline-step completed cancelled-line">
+              <div class="admin-step-circle"><i class="fa-solid fa-check"></i></div>
+              <div class="admin-step-title">Pending / Placed</div>
+              <div class="admin-step-time"><%= getAdminStatusDate('Pending') %></div>
+            </div>
+            <div class="admin-timeline-step cancelled">
+              <div class="admin-step-circle"><i class="fa-solid fa-xmark"></i></div>
+              <div class="admin-step-title">Cancelled</div>
+              <div class="admin-step-time">
+                <%= getAdminStatusDate('Cancelled') || new Date(order.updatedAt).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) %>
+              </div>
+            </div>
+          </div>
+        <% } else { %>
+          <div class="admin-timeline">
+            <% adminSteps.forEach((st, idx) => {
+              let sClass = '';
+              if (idx < activeStepIdx) sClass = 'completed';
+              else if (idx === activeStepIdx) sClass = 'active';
+            %>
+              <div class="admin-timeline-step <%= sClass %>">
+                <div class="admin-step-circle">
+                  <i class="fa-solid <%= st.icon %>"></i>
+                </div>
+                <div class="admin-step-title"><%= st.label %></div>
+                <div class="admin-step-time">
+                  <% const timeStr = getAdminStatusDate(st.key); %>
+                  <%= (timeStr && idx <= activeStepIdx) ? timeStr : (idx === activeStepIdx ? 'In Progress' : 'Pending') %>
+                </div>
+              </div>
+            <% }) %>
+          </div>
+        <% } %>
+      </div>
+
       <!-- Products Ordered -->
       <div class="card">
 
@@ -276,7 +473,14 @@
         <!-- Product items -->
         <% order.items.forEach(item => { %>
         <div class="product-item" style="flex-wrap: wrap;">
-          <div class="product-icon">📦</div>
+          <div class="product-icon" style="overflow: hidden;">
+            <% const img = item.productId?.productImage?.[0] || item.productId?.images?.[0]; %>
+            <% if (img) { %>
+              <img src="/uploads/product-images/<%= img %>" alt="<%= item.productId?.productName || 'Product' %>" style="width: 100%; height: 100%; object-fit: cover; border-radius: 8px;">
+            <% } else { %>
+              📦
+            <% } %>
+          </div>
           <div class="product-info">
             <div class="product-name"><%= item.productId?.productName || 'Product' %></div>
             <div class="product-qty">Qty: <%= item.quantity %> × ₹<%= item.productId?.salesPrice || 0 %></div>
@@ -317,6 +521,13 @@
         </div>
         <% }) %>
 
+        <% if (order.couponCode && order.couponDiscount > 0) { %>
+        <div class="d-flex justify-content-between align-items-center mb-2 px-1" style="color: #16a34a; font-weight: 600; font-size: 14px;">
+          <span><i class="fas fa-ticket-alt me-1"></i> Coupon Discount (<%= order.couponCode %>)</span>
+          <span>-₹<%= order.couponDiscount.toLocaleString() %></span>
+        </div>
+        <% } %>
+
         <!-- Order Total -->
         <div class="order-total">
           <span>Order Total</span>
@@ -324,25 +535,58 @@
         </div>
       </div>
 
-      <!-- Update Status -->
-      <div class="card update-status-card">
-        <div class="card-title">Update Status</div>
+    </div>
 
-        <form method="POST" action="/admin/orders/edit/<%= order._id %>">
+    <!-- RIGHT COLUMN -->
+    <div style="display: flex; flex-direction: column; gap: 20px;">
+
+      <!-- Update Status Card -->
+      <div class="card update-status-card">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px;">
+          <div class="card-title" style="margin-bottom: 0;">
+            <i class="fa-solid fa-pen-to-square" style="color: #5c35d4; margin-right: 6px;"></i>Update Status
+          </div>
+          <span class="status-badge <%= order.status.toLowerCase().replace(/\s+/g,'-') %>" style="float:none; margin:0;">
+            <%= order.status %>
+          </span>
+        </div>
+        <div class="card-subtitle" style="margin-bottom: 12px;">Change delivery milestone</div>
+
+        <form method="POST" action="/admin/orders/edit/<%= order._id %>" id="statusForm">
           <input type="hidden" name="status" id="statusInput" value="<%= order.status %>">
 
           <div class="status-buttons">
+            <% 
+              const validTransitions = {
+                'Pending': ['Pending', 'Shipped', 'Cancelled'],
+                'Shipped': ['Shipped', 'Out for Delivery', 'Cancelled'],
+                'Out for Delivery': ['Out for Delivery', 'Delivered', 'Cancelled'],
+                'Delivered': ['Delivered'],
+                'Cancelled': ['Cancelled']
+              };
+              const allowedNext = validTransitions[order.status] || [];
+            %>
             <% ['Pending','Shipped','Out for Delivery','Delivered','Cancelled'].forEach(s => { %>
+              <% const isAllowed = allowedNext.includes(s); %>
               <button 
                 type="button" 
                 class="status-btn <%= order.status === s ? 'active' : '' %>"
+                <%= !isAllowed ? 'disabled style="opacity: 0.45; cursor: not-allowed;" title="Not allowed from ' + order.status + '"' : '' %>
                 onclick="selectStatus(this, '<%= s %>')">
                 <%= s %>
               </button>
             <% }) %>
           </div>
 
-          <button type="submit" class="submit-btn">Update Order Status</button>
+          <% if (order.status === 'Cancelled') { %>
+          <div style="margin-top: 10px; padding: 8px 12px; background: #fff1f0; border: 1px solid #ffccc7; border-radius: 8px; font-size: 11px; color: #cf1322;">
+            <i class="fa-solid fa-circle-exclamation me-1"></i> Order is Cancelled and cannot be changed.
+          </div>
+          <% } %>
+
+          <button type="submit" class="submit-btn" id="updateStatusBtn">
+            <i class="fa-solid fa-arrows-rotate"></i> Update Order Status
+          </button>
         </form>
 
         <% if (order.returnStatus && order.returnStatus !== 'None') { %>
@@ -354,10 +598,10 @@
           <% if (order.returnStatus === 'Requested') { %>
           <div style="margin-top:10px; display:flex; gap:8px;">
             <form action="/admin/orders/approve-return/<%= order._id %>" method="POST">
-              <button type="submit" class="submit-btn" style="background:#2e7d32; width:auto; padding:8px 20px;">Approve Return</button>
+              <button type="submit" class="submit-btn" style="background:#2e7d32; width:auto; padding:8px 20px; margin-top:0;">Approve Return</button>
             </form>
             <form action="/admin/orders/reject-return/<%= order._id %>" method="POST">
-              <button type="submit" class="submit-btn" style="background:#c62828; width:auto; padding:8px 20px;">Reject Return</button>
+              <button type="submit" class="submit-btn" style="background:#c62828; width:auto; padding:8px 20px; margin-top:0;">Reject Return</button>
             </form>
           </div>
           <% } %>
@@ -365,29 +609,29 @@
         <% } %>
       </div>
 
-    </div>
+      <!-- Customer Details Card -->
+      <div class="card customer-card">
+        <h3>👤 Customer details</h3>
 
-    <!-- RIGHT COLUMN — Customer Details -->
-    <div class="card customer-card">
-      <h3>👤 Customer details</h3>
+        <div class="section-label">Name</div>
+        <p><%= order.userId?.name || 'N/A' %></p>
 
-      <div class="section-label">Name</div>
-      <p><%= order.userId?.name || 'N/A' %></p>
+        <div class="section-label">Email</div>
+        <p><%= order.address?.email || order.userId?.email || 'N/A' %></p>
 
-    
-   <div class="section-label">Email</div>
-<p><%= order.address?.email || order.userId?.email || 'N/A' %></p>
+        <div class="section-label">Shipping Address</div>
+        <p>
+          <%= order.address?.address_line || '' %>,
+          <%= order.address?.city || '' %>,
+          <%= order.address?.state || '' %>
+          <%= order.address?.pincode || '' %>
+        </p>
+      </div>
 
-      <div class="section-label">Shipping Address</div>
-      <p>
-        <%= order.address?.address_line || '' %>,
-        <%= order.address?.city || '' %>,
-        <%= order.address?.state || '' %>
-        <%= order.address?.pincode || '' %>
-      </p>
     </div>
 
   </div>
+</div>
 </div>
 
 <script>
@@ -400,9 +644,9 @@ function selectStatus(btn, status) {
   document.getElementById('statusInput').value = status;
 }
 
-
-
- function goBack() {
-            window.history.back();
-        }
+function goBack() {
+  window.history.back();
+}
 </script>
+
+<%- include('../partials/admin/footer') %>

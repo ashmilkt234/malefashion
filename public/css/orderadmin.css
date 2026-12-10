@@ -313,29 +313,4 @@ body {
   .pagination { gap: 4px; }
   .page-btn { width: 32px; height: 32px; font-size: 12px; }
 }
-.container {
-  margin-left: 200px !important;
-  max-width: calc(100% - 210px) !important;
-  padding: 20px !important;
-}
-
-.pagination .page-item.active .page-link {
-  background-color: #0d6efd;
-  border-color: #0d6efd;
-  color: #fff;
-}
-
-.pagination .page-link {
-  color: #0d6efd;
-}
-
-.pagination .page-link:hover {
-  background-color: #e9ecef;
-}
-@media (max-width: 768px) {
-  .container {
-    margin-left: 0 !important;
-    max-width: 100% !important;
-    padding: 12px !important;
-  }
-}
+/* .container override removed to avoid breaking Bootstrap layouts across admin */

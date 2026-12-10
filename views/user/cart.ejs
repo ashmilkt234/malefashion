@@ -44,27 +44,29 @@
 
           <div class="cart-details">
             <h4><%= item.product_id.productName %></h4>
-            <p>Price: ₹<%= item.product_id.salesPrice %></p>
+            <p>Price: ₹<%= item.price || item.product_id.salesPrice %></p>
+            <p style="margin: 3px 0 6px 0; font-size: 13px; color: #555;">
+              Size: <span style="display:inline-block; padding: 1px 8px; border: 1px solid #ccc; border-radius: 4px; font-weight: 600; font-size: 12px; background: #fafafa;"><%= item.size || 'M' %></span>
+            </p>
             <% if (item.product_id.stock < 5) { %>
               <small style="color: #ff6b6b;">Only <%= item.product_id.stock %> left in stock</small>
             <% } %>
           </div>
 
           <div class="cart-quantity">
-            <button onclick="updateQty('<%= item.product_id._id %>', 'dec')" 
+            <button onclick="updateQty('<%= item.product_id._id %>', 'dec', '<%= item.size || 'M' %>', '<%= item._id %>')" 
                     <%= item.quantity <= 1 ? 'disabled' : '' %>>-</button>
-            <span id="qty-<%= item.product_id._id %>"><%= item.quantity %></span>
-            <button onclick="updateQty('<%= item.product_id._id %>', 'inc')"
+            <span id="qty-<%= item._id %>"><%= item.quantity %></span>
+            <button onclick="updateQty('<%= item.product_id._id %>', 'inc', '<%= item.size || 'M' %>', '<%= item._id %>')"
                     <%= item.quantity >= Math.min(5, item.product_id.stock) ? 'disabled' : '' %>>+</button>
           </div>
 
-          <!-- ✅ ONLY CHANGE IN HTML: added data-price attribute -->
-          <div class="cart-price" id="price-<%= item.product_id._id %>" data-price="<%= item.product_id.salesPrice %>">
-            ₹<%= item.product_id.salesPrice * item.quantity %>
+          <div class="cart-price" id="price-<%= item._id %>" data-price="<%= item.price || item.product_id.salesPrice %>">
+            ₹<%= (item.price || item.product_id.salesPrice) * item.quantity %>
           </div>
 
           <div class="cart-remove">
-            <button onclick="removeFromCart('<%= item.product_id._id %>')">✖</button>
+            <button onclick="removeFromCart('<%= item.product_id._id %>', '<%= item.size || 'M' %>', '<%= item._id %>')">✖</button>
           </div>
 
         </div>
@@ -100,10 +102,10 @@
 
 <script>
 // ✅ ONLY updateQty function is changed — everything else is untouched
-async function updateQty(productId, action) {
+async function updateQty(productId, action, size, itemId) {
   try {
-    const qtyElement = document.getElementById(`qty-${productId}`);
-    const priceElement = document.getElementById(`price-${productId}`);
+    const qtyElement = (itemId ? document.getElementById(`qty-${itemId}`) : null) || document.getElementById(`qty-${productId}`);
+    const priceElement = (itemId ? document.getElementById(`price-${itemId}`) : null) || document.getElementById(`price-${productId}`);
     const currentQty = parseInt(qtyElement.textContent);
 
     if (action === 'dec' && currentQty <= 1) {
@@ -117,28 +119,25 @@ async function updateQty(productId, action) {
         confirmButtonText: "Yes, remove it!",
         cancelButtonText: "No"
       });
-      if (result.isConfirmed) removeFromCart(productId);
+      if (result.isConfirmed) removeFromCart(productId, size, itemId);
       return;
     }
 
     const response = await fetch("/cart/update", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ productId, action })
+      body: JSON.stringify({ productId, action, size, itemId })
     });
 
     const data = await response.json();
 
     if (data.success) {
-      // ✅ Update quantity
       const newQty = action === 'inc' ? currentQty + 1 : currentQty - 1;
       qtyElement.textContent = newQty;
 
-      // ✅ Update item price
       const unitPrice = parseInt(priceElement.dataset.price);
       priceElement.textContent = `₹${unitPrice * newQty}`;
 
-      // ✅ Update subtotal and total
       const prices = document.querySelectorAll('.cart-price');
       let subtotal = 0;
       prices.forEach(p => {
@@ -147,7 +146,6 @@ async function updateQty(productId, action) {
       document.getElementById('subtotal').textContent = `₹${subtotal}`;
       document.getElementById('total').textContent = `₹${subtotal + 50}`;
 
-      // ✅ Update button disabled state
       const decBtn = qtyElement.previousElementSibling;
       const incBtn = qtyElement.nextElementSibling;
       decBtn.disabled = newQty <= 1;
@@ -163,8 +161,7 @@ async function updateQty(productId, action) {
   }
 }
 
-// ✅ removeFromCart — NO CHANGE
-async function removeFromCart(productId) {
+async function removeFromCart(productId, size, itemId) {
   const result = await Swal.fire({
     title: "Are you sure?",
     text: "Do you want to remove this product from cart?",
@@ -190,7 +187,7 @@ async function removeFromCart(productId) {
       headers: {
         "Content-Type": "application/json"
       },
-      body: JSON.stringify({ productId })
+      body: JSON.stringify({ productId, size, itemId })
     });
 
     const data = await res.json();
@@ -200,13 +197,13 @@ async function removeFromCart(productId) {
         title: "Removed!",
         text: "Product removed successfully.",
         icon: "success",
-        timer: 1500,
+        timer: 1200,
         showConfirmButton: false
       });
 
       location.reload();
     } else {
-      Swal.fire("Error", "Failed to remove product", "error");
+      Swal.fire("Error", data.message || "Failed to remove product", "error");
     }
   }
 }

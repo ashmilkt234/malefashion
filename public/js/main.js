@@ -100,7 +100,7 @@
     /*--------------------------
         Select
     ----------------------------*/
-    $("select").niceSelect();
+    $("select:not(.no-nice-select):not(.form-control-modern):not(.checkout-input):not(#addr_state):not(#chk_state):not(#state)").niceSelect();
 
     /*-------------------
 		Radio Btn

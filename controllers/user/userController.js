@@ -18,7 +18,8 @@
       console.log("OTP", otp);
       const emailUser = process.env.NODEMAILER_EMAIL ? process.env.NODEMAILER_EMAIL.trim() : "";
       const emailPass = process.env.NODEMAILER_PASSWORD ? process.env.NODEMAILER_PASSWORD.trim().replace(/\s+/g, "") : "";
-
+console.log("Email loaded:", !!emailUser);
+console.log("Password loaded:", !!emailPass);
       const transporter = nodemailer.createTransport({
         service: "gmail",
         auth: {
@@ -26,7 +27,9 @@
           pass: emailPass,
         },
       });
+const isConnected = await transporter.verify();
 
+console.log("Gmail SMTP Connected:", isConnected);
       const info = await transporter.sendMail({
         from: emailUser,
         to: email,

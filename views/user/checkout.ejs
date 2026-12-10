@@ -399,6 +399,21 @@
       color: var(--text-dark);
       transition: border-color 0.2s, box-shadow 0.2s;
       outline: none;
+      display: block !important;
+      height: 44px;
+    }
+
+    select.checkout-input {
+      appearance: auto !important;
+      -webkit-appearance: menulist !important;
+      -moz-appearance: menulist !important;
+      cursor: pointer;
+      background-color: #fff;
+    }
+
+    .modal-body-custom .nice-select,
+    .nice-select.checkout-input {
+      display: none !important;
     }
 
     .checkout-input:focus {
@@ -570,35 +585,86 @@
         <div class="row g-3">
           <div class="col-md-6 checkout-form-group">
             <label>Full Name *</label>
-            <input type="text" name="name" class="checkout-input" required placeholder="e.g. John Doe">
+            <input type="text" name="name" id="chk_name" class="checkout-input" required placeholder="e.g. Rahul Sharma" maxlength="50">
+            <small class="text-danger d-none" id="chk_err_name" style="font-size:11.5px;"></small>
           </div>
           <div class="col-md-6 checkout-form-group">
             <label>Mobile Number (10 digits) *</label>
-            <input type="tel" name="phone" class="checkout-input" pattern="[0-9]{10}" maxlength="10" required placeholder="10-digit phone number">
+            <input type="tel" name="phone" id="chk_phone" class="checkout-input" maxlength="10" required placeholder="10-digit mobile number (starts with 6-9)">
+            <small class="text-danger d-none" id="chk_err_phone" style="font-size:11.5px;"></small>
           </div>
-          <div class="col-12 checkout-form-group">
-            <label>Address (Flat, House no., Building, Street) *</label>
-            <textarea name="address_line" class="checkout-input" rows="2" required placeholder="Street address, apartment, area"></textarea>
+          <div class="col-md-6 checkout-form-group">
+            <label>House / Building Name *</label>
+            <input type="text" name="house_name" id="chk_house" class="checkout-input" required placeholder="Flat / House No. / Building" maxlength="100">
+            <small class="text-danger d-none" id="chk_err_house" style="font-size:11.5px;"></small>
+          </div>
+          <div class="col-md-6 checkout-form-group">
+            <label>Street / Locality *</label>
+            <input type="text" name="street" id="chk_street" class="checkout-input" required placeholder="Street / Sector / Locality" maxlength="100">
+            <small class="text-danger d-none" id="chk_err_street" style="font-size:11.5px;"></small>
           </div>
           <div class="col-md-6 checkout-form-group">
             <label>Landmark (Optional)</label>
-            <input type="text" name="landmark" class="checkout-input" placeholder="e.g. Near town park">
+            <input type="text" name="landmark" id="chk_landmark" class="checkout-input" placeholder="e.g. Near town park" maxlength="100">
+            <small class="text-danger d-none" id="chk_err_landmark" style="font-size:11.5px;"></small>
           </div>
           <div class="col-md-6 checkout-form-group">
-            <label>Pincode *</label>
-            <input type="text" name="pincode" class="checkout-input" pattern="[0-9]{6}" maxlength="6" required placeholder="6-digit PIN code">
+            <label>PIN Code *</label>
+            <input type="text" name="pincode" id="chk_pincode" class="checkout-input" maxlength="6" required placeholder="6-digit PIN code">
+            <small class="text-danger d-none" id="chk_err_pincode" style="font-size:11.5px;"></small>
           </div>
           <div class="col-md-4 checkout-form-group">
             <label>City / Town *</label>
-            <input type="text" name="city" class="checkout-input" required placeholder="City">
+            <input type="text" name="city" id="chk_city" class="checkout-input" required placeholder="City" maxlength="50">
+            <small class="text-danger d-none" id="chk_err_city" style="font-size:11.5px;"></small>
           </div>
           <div class="col-md-4 checkout-form-group">
             <label>District *</label>
-            <input type="text" name="district" class="checkout-input" required placeholder="District">
+            <input type="text" name="district" id="chk_district" class="checkout-input" required placeholder="District" maxlength="50">
+            <small class="text-danger d-none" id="chk_err_district" style="font-size:11.5px;"></small>
           </div>
           <div class="col-md-4 checkout-form-group">
             <label>State *</label>
-            <input type="text" name="state" class="checkout-input" required placeholder="State">
+            <select name="state" id="chk_state" class="checkout-input no-nice-select" required>
+              <option value="">-- Select State --</option>
+              <option value="Andhra Pradesh">Andhra Pradesh</option>
+              <option value="Arunachal Pradesh">Arunachal Pradesh</option>
+              <option value="Assam">Assam</option>
+              <option value="Bihar">Bihar</option>
+              <option value="Chhattisgarh">Chhattisgarh</option>
+              <option value="Goa">Goa</option>
+              <option value="Gujarat">Gujarat</option>
+              <option value="Haryana">Haryana</option>
+              <option value="Himachal Pradesh">Himachal Pradesh</option>
+              <option value="Jharkhand">Jharkhand</option>
+              <option value="Karnataka">Karnataka</option>
+              <option value="Kerala">Kerala</option>
+              <option value="Madhya Pradesh">Madhya Pradesh</option>
+              <option value="Maharashtra">Maharashtra</option>
+              <option value="Manipur">Manipur</option>
+              <option value="Meghalaya">Meghalaya</option>
+              <option value="Mizoram">Mizoram</option>
+              <option value="Nagaland">Nagaland</option>
+              <option value="Odisha">Odisha</option>
+              <option value="Punjab">Punjab</option>
+              <option value="Rajasthan">Rajasthan</option>
+              <option value="Sikkim">Sikkim</option>
+              <option value="Tamil Nadu">Tamil Nadu</option>
+              <option value="Telangana">Telangana</option>
+              <option value="Tripura">Tripura</option>
+              <option value="Uttar Pradesh">Uttar Pradesh</option>
+              <option value="Uttarakhand">Uttarakhand</option>
+              <option value="West Bengal">West Bengal</option>
+              <option value="Delhi">Delhi</option>
+              <option value="Jammu and Kashmir">Jammu and Kashmir</option>
+              <option value="Ladakh">Ladakh</option>
+              <option value="Chandigarh">Chandigarh</option>
+              <option value="Puducherry">Puducherry</option>
+              <option value="Andaman and Nicobar Islands">Andaman and Nicobar Islands</option>
+              <option value="Dadra and Nagar Haveli and Daman and Diu">Dadra and Nagar Haveli and Daman and Diu</option>
+              <option value="Lakshadweep">Lakshadweep</option>
+            </select>
+            <small class="text-danger d-none" id="chk_err_state" style="font-size:11.5px;"></small>
           </div>
           <div class="col-12 checkout-form-group" style="margin-top: 4px;">
             <label style="display: flex; align-items: center; gap: 8px; font-weight: 500; cursor: pointer;">
@@ -634,18 +700,24 @@
       const modal = document.getElementById('checkoutAddressModal');
       modal.classList.add('active');
       document.body.style.overflow = 'hidden';
+      // Destroy NiceSelect on checkout state dropdown if attached
+      if (window.jQuery && $.fn.niceSelect) {
+        $('#chk_state').niceSelect('destroy');
+      }
       // Focus first input
       setTimeout(() => {
-        const firstInput = modal.querySelector('input[name="name"]');
+        const firstInput = document.getElementById('chk_name');
         if (firstInput) firstInput.focus();
       }, 100);
     }
 
-    function closeAddressModal() {
+    function closeAddressModal(clearForm = true) {
       const modal = document.getElementById('checkoutAddressModal');
       modal.classList.remove('active');
       document.body.style.overflow = '';
-      document.getElementById('checkoutAddressForm').reset();
+      if (clearForm) {
+        document.getElementById('checkoutAddressForm').reset();
+      }
     }
 
     // Close on backdrop click
@@ -655,36 +727,159 @@
       }
     });
 
+    // Real-time constraints for checkout address modal
+    document.getElementById('chk_phone')?.addEventListener('input', function() {
+      this.value = this.value.replace(/\D/g, '').slice(0, 10);
+      const err = document.getElementById('chk_err_phone');
+      if (err) err.classList.add('d-none');
+    });
+
+    document.getElementById('chk_pincode')?.addEventListener('input', function() {
+      this.value = this.value.replace(/\D/g, '').slice(0, 6);
+      const err = document.getElementById('chk_err_pincode');
+      if (err) err.classList.add('d-none');
+    });
+
+    ['chk_name', 'chk_house', 'chk_street', 'chk_landmark', 'chk_city', 'chk_district', 'chk_state'].forEach(id => {
+      const el = document.getElementById(id);
+      if (el) {
+        el.addEventListener('input', function() {
+          const err = document.getElementById(id.replace('chk_', 'chk_err_'));
+          if (err) err.classList.add('d-none');
+        });
+      }
+    });
+
     // Handle in-checkout address submission
     document.getElementById('checkoutAddressForm').addEventListener('submit', async function(e) {
       e.preventDefault();
 
-      const form = this;
       const saveBtn = document.getElementById('saveAddressModalBtn');
 
-      const name = form.name.value.trim();
-      const phone = form.phone.value.trim();
-      const address_line = form.address_line.value.trim();
-      const landmark = form.landmark.value.trim();
-      const pincode = form.pincode.value.trim();
-      const city = form.city.value.trim();
-      const district = form.district.value.trim();
-      const state = form.state.value.trim();
-      const is_default = form.is_default.checked;
+      const name = (document.getElementById('chk_name').value || '').trim();
+      const phone = (document.getElementById('chk_phone').value || '').trim();
+      const house_name = (document.getElementById('chk_house').value || '').trim();
+      const street = (document.getElementById('chk_street').value || '').trim();
+      const landmark = (document.getElementById('chk_landmark').value || '').trim();
+      const pincode = (document.getElementById('chk_pincode').value || '').trim();
+      const city = (document.getElementById('chk_city').value || '').trim();
+      const district = (document.getElementById('chk_district').value || '').trim();
+      const state = (document.getElementById('chk_state').value || '').trim();
+      const isDefaultChecked = document.querySelector('#checkoutAddressForm input[name="is_default"]')?.checked;
 
-      // Basic client-side validation
-      if (!name || !phone || !address_line || !city || !district || !state || !pincode) {
-        Swal.fire({ icon: 'warning', title: 'Incomplete', text: 'Please fill in all required fields.' });
-        return;
+      const setChkErr = (errId, inputId, msg) => {
+        const el = document.getElementById(errId);
+        const inp = document.getElementById(inputId);
+        if (el) {
+          el.textContent = msg;
+          el.classList.remove('d-none');
+        }
+        if (inp) inp.classList.add('is-invalid');
+      };
+
+      // Clear previous error styles
+      ['chk_name', 'chk_phone', 'chk_house', 'chk_street', 'chk_landmark', 'chk_pincode', 'chk_city', 'chk_district', 'chk_state'].forEach(id => {
+        const inp = document.getElementById(id);
+        const err = document.getElementById(id.replace('chk_', 'chk_err_'));
+        if (inp) inp.classList.remove('is-invalid');
+        if (err) {
+          err.textContent = '';
+          err.classList.add('d-none');
+        }
+      });
+
+      let valid = true;
+
+      // 1. Name: 3 - 50 letters and spaces only
+      if (!name) {
+        setChkErr('chk_err_name', 'chk_name', 'Full name is required.');
+        valid = false;
+      } else if (name.length < 3 || name.length > 50) {
+        setChkErr('chk_err_name', 'chk_name', 'Name must be 3-50 characters.');
+        valid = false;
+      } else if (!/^[A-Za-z\s]+$/.test(name)) {
+        setChkErr('chk_err_name', 'chk_name', 'Name can only contain letters and spaces.');
+        valid = false;
       }
 
-      if (!/^\d{10}$/.test(phone)) {
-        Swal.fire({ icon: 'warning', title: 'Invalid Phone', text: 'Please enter a valid 10-digit phone number.' });
-        return;
+      // 2. Phone: 10 digits starting with 6-9
+      if (!phone) {
+        setChkErr('chk_err_phone', 'chk_phone', 'Mobile number is required.');
+        valid = false;
+      } else if (!/^[6-9]\d{9}$/.test(phone)) {
+        setChkErr('chk_err_phone', 'chk_phone', 'Enter a valid 10-digit number starting with 6, 7, 8, or 9.');
+        valid = false;
       }
 
-      if (!/^\d{6}$/.test(pincode)) {
-        Swal.fire({ icon: 'warning', title: 'Invalid Pincode', text: 'Please enter a valid 6-digit pincode.' });
+      // 3. House: 3 - 100 characters
+      if (!house_name) {
+        setChkErr('chk_err_house', 'chk_house', 'House / Building name is required.');
+        valid = false;
+      } else if (house_name.length < 3 || house_name.length > 100) {
+        setChkErr('chk_err_house', 'chk_house', 'House / Building name must be 3-100 characters.');
+        valid = false;
+      }
+
+      // 4. Street: 3 - 100 characters
+      if (!street) {
+        setChkErr('chk_err_street', 'chk_street', 'Street / Locality is required.');
+        valid = false;
+      } else if (street.length < 3 || street.length > 100) {
+        setChkErr('chk_err_street', 'chk_street', 'Street / Locality must be 3-100 characters.');
+        valid = false;
+      }
+
+      // 5. Landmark: Optional max 100
+      if (landmark && landmark.length > 100) {
+        setChkErr('chk_err_landmark', 'chk_landmark', 'Landmark cannot exceed 100 characters.');
+        valid = false;
+      }
+
+      // 6. Pincode: 6 digits, cannot start with 0
+      if (!pincode) {
+        setChkErr('chk_err_pincode', 'chk_pincode', 'PIN code is required.');
+        valid = false;
+      } else if (!/^[1-9]\d{5}$/.test(pincode)) {
+        setChkErr('chk_err_pincode', 'chk_pincode', 'PIN must be 6 digits and cannot start with 0.');
+        valid = false;
+      }
+
+      // 7. City: 2 - 50 letters
+      if (!city) {
+        setChkErr('chk_err_city', 'chk_city', 'City is required.');
+        valid = false;
+      } else if (city.length < 2 || city.length > 50) {
+        setChkErr('chk_err_city', 'chk_city', 'City must be 2-50 characters.');
+        valid = false;
+      } else if (!/^[A-Za-z\s.-]+$/.test(city)) {
+        setChkErr('chk_err_city', 'chk_city', 'City can only contain letters and spaces.');
+        valid = false;
+      }
+
+      // 8. District: 2 - 50 letters
+      if (!district) {
+        setChkErr('chk_err_district', 'chk_district', 'District is required.');
+        valid = false;
+      } else if (district.length < 2 || district.length > 50) {
+        setChkErr('chk_err_district', 'chk_district', 'District must be 2-50 characters.');
+        valid = false;
+      } else if (!/^[A-Za-z\s.-]+$/.test(district)) {
+        setChkErr('chk_err_district', 'chk_district', 'District can only contain letters and spaces.');
+        valid = false;
+      }
+
+      // 9. State: required
+      if (!state) {
+        setChkErr('chk_err_state', 'chk_state', 'Please select a state / UT.');
+        valid = false;
+      }
+
+      if (!valid) {
+        Swal.fire({
+          icon: 'warning',
+          title: 'Validation Error',
+          text: 'Please fill in all required fields properly.'
+        });
         return;
       }
 
@@ -694,17 +889,22 @@
       try {
         const response = await fetch('/checkout/add-address', {
           method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
+          headers: {
+            'Content-Type': 'application/json',
+            'Accept': 'application/json'
+          },
           body: JSON.stringify({
             name,
             phone,
-            address_line,
+            house_name,
+            street,
             landmark,
             pincode,
             city,
             district,
             state,
-            is_default
+            country: 'India',
+            is_default: !!isDefaultChecked
           })
         });
 
@@ -739,6 +939,10 @@
             }[tag] || tag));
           };
 
+          const displayLine = (addr.house_name && addr.street)
+            ? `<strong>${escapeHtml(addr.house_name)}</strong>, ${escapeHtml(addr.street)}`
+            : escapeHtml(addr.address_line);
+
           card.innerHTML = `
             <input type="radio" name="selectedAddress" value="${addr._id}" checked>
             <div class="address-info">
@@ -747,8 +951,8 @@
                 ${addr.is_default ? '<span class="badge-default-tag">DEFAULT</span>' : ''}
               </span>
               <p class="details">
-                ${escapeHtml(addr.address_line)}<br>
-                ${addr.landmark ? escapeHtml(addr.landmark) + '<br>' : ''}
+                ${displayLine}<br>
+                ${addr.landmark ? 'Landmark: ' + escapeHtml(addr.landmark) + '<br>' : ''}
                 ${escapeHtml(addr.city)}, ${escapeHtml(addr.district)} - ${escapeHtml(addr.pincode)}<br>
                 <i class="fas fa-phone-alt"></i> ${escapeHtml(addr.phone)}
               </p>
@@ -760,19 +964,42 @@
 
           closeAddressModal();
 
+          // SweetAlert message: Add New Delivery Address
           Swal.fire({
             icon: 'success',
-            title: 'Address Added!',
-            text: 'Delivery address added and selected.',
-            timer: 1600,
-            showConfirmButton: false
+            title: 'Add New Delivery Address',
+            text: 'New delivery address has been added successfully and selected!',
+            timer: 2000,
+            showConfirmButton: true,
+            confirmButtonColor: '#0f172a'
           });
         } else {
-          Swal.fire({ icon: 'error', title: 'Error', text: result.message || 'Failed to add address.' });
+          // Highlight server validation errors
+          if (result.errors) {
+            if (result.errors.name) setChkErr('chk_err_name', 'chk_name', result.errors.name);
+            if (result.errors.phone) setChkErr('chk_err_phone', 'chk_phone', result.errors.phone);
+            if (result.errors.house_name) setChkErr('chk_err_house', 'chk_house', result.errors.house_name);
+            if (result.errors.street) setChkErr('chk_err_street', 'chk_street', result.errors.street);
+            if (result.errors.landmark) setChkErr('chk_err_landmark', 'chk_landmark', result.errors.landmark);
+            if (result.errors.pincode) setChkErr('chk_err_pincode', 'chk_pincode', result.errors.pincode);
+            if (result.errors.city) setChkErr('chk_err_city', 'chk_city', result.errors.city);
+            if (result.errors.district) setChkErr('chk_err_district', 'chk_district', result.errors.district);
+            if (result.errors.state) setChkErr('chk_err_state', 'chk_state', result.errors.state);
+          }
+
+          Swal.fire({
+            icon: 'error',
+            title: 'Failed to Add Address',
+            text: result.message || 'Please check your inputs and try again.'
+          });
         }
       } catch (err) {
         console.error('Add address error:', err);
-        Swal.fire({ icon: 'error', title: 'Network Error', text: 'Could not connect to server.' });
+        Swal.fire({
+          icon: 'error',
+          title: 'Network Error',
+          text: 'Could not connect to the server. Your entered details have been kept.'
+        });
       } finally {
         saveBtn.disabled = false;
         saveBtn.innerHTML = '<i class="fas fa-check"></i> Save & Deliver Here';
@@ -804,6 +1031,36 @@
 
         if(result.success){
           window.location.href = result.redirect || result.render || "/payment";
+        } else if (result.isProductUnavailable || result.title === "Product Unavailable!") {
+          nextBtn.disabled = false;
+          nextBtn.innerHTML = 'Proceed to Payment <i class="fas fa-chevron-right" style="font-size: 12px; margin-left: 4px;"></i>';
+          const productNames = result.unavailableProducts && result.unavailableProducts.length > 0
+            ? result.unavailableProducts.join(", ")
+            : (result.productName || "A product in your cart");
+
+          Swal.fire({
+            icon: "error",
+            title: result.title || "Product Unavailable!",
+            html: `
+              <div style="text-align: center;">
+                <p style="font-weight: 600; color: #dc2626; margin-bottom: 8px;">
+                  Unavailable: ${productNames}
+                </p>
+                <p style="color: #4b5563; font-size: 14px; margin-bottom: 0;">
+                  ${result.message || "Some products in your cart are currently unavailable. Please remove them from your cart and try again."}
+                </p>
+              </div>
+            `,
+            confirmButtonText: "OK",
+            confirmButtonColor: "#222",
+            showCancelButton: true,
+            cancelButtonText: "Return to Cart",
+            cancelButtonColor: "#d33"
+          }).then((res) => {
+            if (res.isConfirmed || res.dismiss === Swal.DismissReason.cancel) {
+              window.location.href = "/cart";
+            }
+          });
         } else {
           nextBtn.disabled = false;
           nextBtn.innerHTML = 'Proceed to Payment <i class="fas fa-chevron-right" style="font-size: 12px; margin-left: 4px;"></i>';

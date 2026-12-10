@@ -20,7 +20,8 @@
     :root {
       --primary-bg: #f8fafc;
       --section-bg: #ffffff;
-      --accent-color: #000;
+      --accent-color: #0f172a;
+      --accent-hover: #1e293b;
       --text-dark: #1e293b;
       --text-light: #64748b;
       --border-color: #e2e8f0;
@@ -64,7 +65,7 @@
 
     .form-container {
       background: var(--section-bg);
-      padding: 40px;
+      padding: 36px 40px;
       border-radius: var(--section-radius);
       box-shadow: var(--shadow-sm);
       border: 1px solid var(--border-color);
@@ -84,43 +85,85 @@
       font-weight: 700;
       color: var(--text-dark);
       margin: 0;
+      display: flex;
+      align-items: center;
+      gap: 8px;
     }
 
-    .form-group label {
+    .form-label {
       font-weight: 600;
       font-size: 13px;
-      margin-bottom: 8px;
+      margin-bottom: 6px;
       display: block;
+      color: var(--text-dark);
+    }
+
+    .form-label .req {
+      color: #ef4444;
     }
 
     .form-control-modern {
       border-radius: 8px;
-      padding: 12px 15px;
-      border: 1px solid var(--border-color);
+      padding: 11px 14px;
+      border: 1.5px solid var(--border-color);
       width: 100%;
+      font-size: 14px;
+      background-color: #f8fafc;
+      transition: all 0.2s ease;
+      display: block !important;
+      height: 46px;
+    }
+
+    select.form-control-modern {
+      appearance: auto !important;
+      -webkit-appearance: menulist !important;
+      -moz-appearance: menulist !important;
+      cursor: pointer;
+    }
+
+    .form-container .nice-select,
+    .nice-select.form-control-modern {
+      display: none !important;
     }
 
     .form-control-modern:focus {
-      border-color: #000;
+      border-color: #0f172a;
+      background-color: #fff;
       outline: none;
-      box-shadow: 0 0 0 3px rgba(0,0,0,0.05);
+      box-shadow: 0 0 0 3px rgba(15,23,42,0.06);
+    }
+
+    .form-control-modern.is-invalid {
+      border-color: #ef4444 !important;
+      background-color: #fff5f5 !important;
     }
 
     .btn-update {
-      background: #000;
+      background: var(--accent-color);
       color: #fff;
-      padding: 14px;
+      padding: 13px 20px;
       border-radius: 8px;
       font-weight: 700;
+      font-size: 14px;
       border: none;
       width: 100%;
-      margin-top: 20px;
+      margin-top: 15px;
+      cursor: pointer;
       transition: all 0.2s;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
     }
 
-    .btn-update:hover {
-      background: #1a1a1a;
+    .btn-update:hover:not(:disabled) {
+      background: var(--accent-hover);
       transform: translateY(-1px);
+    }
+
+    .btn-update:disabled {
+      opacity: 0.7;
+      cursor: not-allowed;
     }
 
     .back-btn {
@@ -131,6 +174,7 @@
       display: flex;
       align-items: center;
       gap: 5px;
+      transition: color 0.2s;
     }
 
     .back-btn:hover {
@@ -138,12 +182,17 @@
     }
 
     .error-text {
-      font-size: 11px;
+      font-size: 11.5px;
       color: #ef4444;
       margin-top: 4px;
-      display: block;
+      display: none;
       font-weight: 500;
-      min-height: 15px;
+    }
+
+    .form-hint {
+      font-size: 11px;
+      color: var(--text-light);
+      margin-top: 3px;
     }
 
     footer {
@@ -163,75 +212,118 @@
     <main class="main-content">
       <div class="form-container">
         <div class="section-header">
-          <h2 class="section-title">Edit Address</h2>
+          <h2 class="section-title"><i class="fas fa-edit"></i> Edit Delivery Address</h2>
           <a href="/address" class="back-btn">
              <i class="fas fa-arrow-left"></i> Cancel
           </a>
         </div>
 
-        <form action="/address/edit/<%= address._id %>" method="POST" class="row g-3" id="editAddressForm">
+        <form action="/address/edit/<%= address._id %>" method="POST" class="row g-3" id="editAddressForm" novalidate>
+          <!-- 1. Full Name -->
           <div class="col-md-6">
-            <label class="form-label">First Name *</label>
-            <input type="text" name="first_name" id="first_name" class="form-control-modern" 
-                   value="<%= address.name.split(' ')[0] %>">
-            <small class="error-text" id="first_name_err"></small>
+            <label class="form-label" for="name">Full Name <span class="req">*</span></label>
+            <input type="text" name="name" id="name" class="form-control-modern" 
+                   value="<%= address.name %>" maxlength="50" placeholder="e.g. Rahul Sharma">
+            <small class="error-text" id="name_err"></small>
+            <div class="form-hint">3–50 characters, letters and spaces only.</div>
           </div>
+
+          <!-- 2. Phone Number -->
           <div class="col-md-6">
-            <label class="form-label">Last Name *</label>
-            <input type="text" name="last_name" id="last_name" class="form-control-modern" 
-                   value="<%= address.name.split(' ')[1] || '' %>">
-            <small class="error-text" id="last_name_err"></small>
-          </div>
-          <div class="col-md-12">
-            <label class="form-label">Phone Number *</label>
+            <label class="form-label" for="phone">Mobile Number <span class="req">*</span></label>
             <input type="tel" name="phone" id="phone" class="form-control-modern" 
-                   value="<%= address.phone %>" maxlength="10">
+                   value="<%= address.phone %>" maxlength="10" placeholder="10-digit mobile number">
             <small class="error-text" id="phone_err"></small>
+            <div class="form-hint">10 digits starting with 6, 7, 8, or 9.</div>
           </div>
+
+          <!-- 3. House / Building Name -->
           <div class="col-md-6">
-            <label class="form-label">Pincode *</label>
+            <label class="form-label" for="house_name">House / Building Name <span class="req">*</span></label>
+            <input type="text" name="house_name" id="house_name" class="form-control-modern" 
+                   value="<%= address.house_name || (address.address_line ? address.address_line.split(',')[0].trim() : '') %>" maxlength="100" placeholder="Flat / House / Building">
+            <small class="error-text" id="house_name_err"></small>
+          </div>
+
+          <!-- 4. Street / Locality -->
+          <div class="col-md-6">
+            <label class="form-label" for="street">Street / Locality <span class="req">*</span></label>
+            <input type="text" name="street" id="street" class="form-control-modern" 
+                   value="<%= address.street || (address.address_line && address.address_line.includes(',') ? address.address_line.split(',').slice(1).join(',').trim() : address.address_line) %>" maxlength="100" placeholder="Street / Sector / Locality">
+            <small class="error-text" id="street_err"></small>
+          </div>
+
+          <!-- 5. Landmark -->
+          <div class="col-md-6">
+            <label class="form-label" for="landmark">Landmark (Optional)</label>
+            <input type="text" name="landmark" id="landmark" class="form-control-modern" 
+                   value="<%= address.landmark || '' %>" maxlength="100" placeholder="e.g. Near town park">
+            <small class="error-text" id="landmark_err"></small>
+          </div>
+
+          <!-- 6. Pincode -->
+          <div class="col-md-6">
+            <label class="form-label" for="pincode">PIN Code <span class="req">*</span></label>
             <input type="text" name="pincode" id="pincode" class="form-control-modern" 
-                   value="<%= address.pincode %>" maxlength="6">
+                   value="<%= address.pincode %>" maxlength="6" placeholder="6-digit PIN code">
             <small class="error-text" id="pincode_err"></small>
           </div>
-          <div class="col-md-6">
-            <label class="form-label">Country *</label>
-            <input type="text" name="country" id="country" class="form-control-modern" 
-                   value="<%= address.country %>">
-            <small class="error-text" id="country_err"></small>
-          </div>
-          <div class="col-12">
-            <label class="form-label">Address (Area and Street) *</label>
-            <textarea name="address_line" id="address_line" class="form-control-modern" rows="3"><%= address.address_line %></textarea>
-            <small class="error-text" id="address_line_err"></small>
-          </div>
+
+          <!-- 7. City -->
           <div class="col-md-4">
-            <label class="form-label">City *</label>
-            <input type="text" name="city" id="city" class="form-control-modern" value="<%= address.city %>">
+            <label class="form-label" for="city">City <span class="req">*</span></label>
+            <input type="text" name="city" id="city" class="form-control-modern" value="<%= address.city %>" maxlength="50" placeholder="City">
             <small class="error-text" id="city_err"></small>
           </div>
+
+          <!-- 8. District -->
           <div class="col-md-4">
-            <label class="form-label">District *</label>
-            <input type="text" name="district" id="district" class="form-control-modern" value="<%= address.district %>">
+            <label class="form-label" for="district">District <span class="req">*</span></label>
+            <input type="text" name="district" id="district" class="form-control-modern" value="<%= address.district %>" maxlength="50" placeholder="District">
             <small class="error-text" id="district_err"></small>
           </div>
+
+          <!-- 9. State -->
           <div class="col-md-4">
-            <label class="form-label">State *</label>
-            <input type="text" name="state" id="state" class="form-control-modern" value="<%= address.state %>">
+            <label class="form-label" for="state">State <span class="req">*</span></label>
+            <select name="state" id="state" class="form-control-modern">
+              <option value="">-- Select State / UT --</option>
+              <% 
+                const statesList = (typeof indianStates !== 'undefined' && indianStates && indianStates.length > 0) ? indianStates : [
+                  "Andhra Pradesh","Arunachal Pradesh","Assam","Bihar","Chhattisgarh","Goa","Gujarat","Haryana",
+                  "Himachal Pradesh","Jharkhand","Karnataka","Kerala","Madhya Pradesh","Maharashtra","Manipur",
+                  "Meghalaya","Mizoram","Nagaland","Odisha","Punjab","Rajasthan","Sikkim","Tamil Nadu","Telangana",
+                  "Tripura","Uttar Pradesh","Uttarakhand","West Bengal","Delhi","Jammu and Kashmir","Ladakh",
+                  "Chandigarh","Puducherry","Andaman and Nicobar Islands","Dadra and Nagar Haveli and Daman and Diu","Lakshadweep"
+                ];
+                statesList.forEach(st => {
+              %>
+                <option value="<%= st %>" <%= (address.state && address.state.toLowerCase() === st.toLowerCase()) ? 'selected' : '' %>><%= st %></option>
+              <% }) %>
+            </select>
             <small class="error-text" id="state_err"></small>
           </div>
+
+          <!-- 10. Country -->
           <div class="col-md-6">
-            <label class="form-label">Landmark</label>
-            <input type="text" name="landmark" class="form-control-modern" value="<%= address.landmark %>">
+            <label class="form-label" for="country">Country <span class="req">*</span></label>
+            <input type="text" name="country" id="country" class="form-control-modern" 
+                   value="India" readonly style="background-color: #f1f5f9; cursor: not-allowed;">
+            <small class="error-text" id="country_err"></small>
           </div>
+
+          <!-- Alternate Phone -->
           <div class="col-md-6">
-            <label class="form-label">Alternate Phone *</label>
+            <label class="form-label" for="alternate_phone">Alternate Phone (Optional)</label>
             <input type="tel" name="alternate_phone" id="alternate_phone" class="form-control-modern" 
-                   value="<%= address.alternate_phone %>" maxlength="10">
+                   value="<%= address.alternate_phone || '' %>" maxlength="10" placeholder="Optional 10-digit number">
             <small class="error-text" id="alternate_phone_err"></small>
           </div>
+
           <div class="col-12">
-            <button type="submit" class="btn-update">Update Address</button>
+            <button type="submit" class="btn-update" id="updateBtn">
+              <i class="fas fa-check"></i> Update Address
+            </button>
           </div>
         </form>
       </div>
@@ -242,50 +334,171 @@
   <%- include('../partials/user/footer') %>
 
   <script>
-    document.getElementById('editAddressForm').addEventListener('submit', function(e) {
-      let isValid = true;
-      const fields = ['first_name', 'last_name', 'phone', 'pincode', 'country', 'address_line', 'city', 'district', 'state', 'alternate_phone'];
-      
-      // Clear previous errors
-      document.querySelectorAll('.error-text').forEach(el => el.textContent = '');
+    function setErr(id, msg) {
+      const inp = document.getElementById(id);
+      const err = document.getElementById(id + '_err');
+      if (inp) inp.classList.add('is-invalid');
+      if (err) {
+        err.textContent = msg;
+        err.style.display = 'block';
+      }
+    }
 
-      fields.forEach(field => {
-        const input = document.getElementById(field);
-        if (!input) return;
-        const value = input.value.trim();
-        const errEl = document.getElementById(field + '_err');
+    function clearErr(id) {
+      const inp = document.getElementById(id);
+      const err = document.getElementById(id + '_err');
+      if (inp) inp.classList.remove('is-invalid');
+      if (err) {
+        err.textContent = '';
+        err.style.display = 'none';
+      }
+    }
 
-        if (!value) {
-          errEl.textContent = 'This field is required';
-          isValid = false;
-        } else {
-          if ((field === 'phone' || field === 'alternate_phone') && !/^\d{10}$/.test(value)) {
-            errEl.textContent = 'Enter a valid 10-digit phone number';
-            isValid = false;
-          }
-          if (field === 'pincode' && !/^\d{6}$/.test(value)) {
-            errEl.textContent = 'Enter a valid 6-digit pincode';
-            isValid = false;
-          }
-        }
-      });
+    // Real-time digit filtering
+    document.getElementById('phone').addEventListener('input', function() {
+      this.value = this.value.replace(/\D/g, '').slice(0, 10);
+      clearErr('phone');
+    });
 
-      if (!isValid) {
-        e.preventDefault();
+    document.getElementById('pincode').addEventListener('input', function() {
+      this.value = this.value.replace(/\D/g, '').slice(0, 6);
+      clearErr('pincode');
+    });
+
+    document.getElementById('alternate_phone').addEventListener('input', function() {
+      this.value = this.value.replace(/\D/g, '').slice(0, 10);
+      clearErr('alternate_phone');
+    });
+
+    ['name', 'house_name', 'street', 'landmark', 'city', 'district', 'state'].forEach(id => {
+      const el = document.getElementById(id);
+      if (el) {
+        el.addEventListener('input', () => clearErr(id));
+        el.addEventListener('change', () => clearErr(id));
       }
     });
 
-    // Pincode constraint: only numbers, max 6
-    document.getElementById('pincode').addEventListener('input', function(e) {
-      this.value = this.value.replace(/[^0-9]/g, '').slice(0, 6);
+    document.getElementById('editAddressForm').addEventListener('submit', function(e) {
+      let isValid = true;
+
+      const name = document.getElementById('name').value.trim();
+      const phone = document.getElementById('phone').value.trim();
+      const house_name = document.getElementById('house_name').value.trim();
+      const street = document.getElementById('street').value.trim();
+      const landmark = document.getElementById('landmark').value.trim();
+      const pincode = document.getElementById('pincode').value.trim();
+      const city = document.getElementById('city').value.trim();
+      const district = document.getElementById('district').value.trim();
+      const state = document.getElementById('state').value.trim();
+      const altPhone = document.getElementById('alternate_phone').value.trim();
+
+      // Clear all
+      ['name', 'phone', 'house_name', 'street', 'landmark', 'pincode', 'city', 'district', 'state', 'alternate_phone'].forEach(clearErr);
+
+      // 1. Name
+      if (!name) {
+        setErr('name', 'Full name is required.');
+        isValid = false;
+      } else if (name.length < 3 || name.length > 50) {
+        setErr('name', 'Full name must be 3-50 characters.');
+        isValid = false;
+      } else if (!/^[A-Za-z\s]+$/.test(name)) {
+        setErr('name', 'Full name can only contain letters and spaces.');
+        isValid = false;
+      }
+
+      // 2. Phone
+      if (!phone) {
+        setErr('phone', 'Mobile number is required.');
+        isValid = false;
+      } else if (!/^[6-9]\d{9}$/.test(phone)) {
+        setErr('phone', 'Enter a valid 10-digit number starting with 6, 7, 8, or 9.');
+        isValid = false;
+      }
+
+      // 3. House
+      if (!house_name) {
+        setErr('house_name', 'House / Building name is required.');
+        isValid = false;
+      } else if (house_name.length < 3 || house_name.length > 100) {
+        setErr('house_name', 'House / Building name must be 3-100 characters.');
+        isValid = false;
+      }
+
+      // 4. Street
+      if (!street) {
+        setErr('street', 'Street / Locality is required.');
+        isValid = false;
+      } else if (street.length < 3 || street.length > 100) {
+        setErr('street', 'Street / Locality must be 3-100 characters.');
+        isValid = false;
+      }
+
+      // 5. Landmark
+      if (landmark && landmark.length > 100) {
+        setErr('landmark', 'Landmark cannot exceed 100 characters.');
+        isValid = false;
+      }
+
+      // 6. Pincode
+      if (!pincode) {
+        setErr('pincode', 'PIN code is required.');
+        isValid = false;
+      } else if (!/^[1-9]\d{5}$/.test(pincode)) {
+        setErr('pincode', 'PIN code must be 6 digits and cannot start with 0.');
+        isValid = false;
+      }
+
+      // 7. City
+      if (!city) {
+        setErr('city', 'City is required.');
+        isValid = false;
+      } else if (city.length < 2 || city.length > 50) {
+        setErr('city', 'City must be 2-50 characters.');
+        isValid = false;
+      } else if (!/^[A-Za-z\s.-]+$/.test(city)) {
+        setErr('city', 'City can only contain letters and spaces.');
+        isValid = false;
+      }
+
+      // 8. District
+      if (!district) {
+        setErr('district', 'District is required.');
+        isValid = false;
+      } else if (district.length < 2 || district.length > 50) {
+        setErr('district', 'District must be 2-50 characters.');
+        isValid = false;
+      } else if (!/^[A-Za-z\s.-]+$/.test(district)) {
+        setErr('district', 'District can only contain letters and spaces.');
+        isValid = false;
+      }
+
+      // 9. State
+      if (!state) {
+        setErr('state', 'Please select a valid Indian State.');
+        isValid = false;
+      }
+
+      // Alt Phone
+      if (altPhone && !/^[6-9]\d{9}$/.test(altPhone)) {
+        setErr('alternate_phone', 'Alternate phone must be a 10-digit number starting with 6-9.');
+        isValid = false;
+      }
+
+      if (!isValid) {
+        e.preventDefault();
+        Swal.fire({
+          icon: 'warning',
+          title: 'Validation Error',
+          text: 'Please correct the highlighted fields before saving.'
+        });
+      }
     });
 
-    // Phone constraints: only numbers, max 10
-    ['phone', 'alternate_phone'].forEach(id => {
-      document.getElementById(id).addEventListener('input', function(e) {
-        this.value = this.value.replace(/[^0-9]/g, '').slice(0, 10);
-      });
-    });
+    const params = new URLSearchParams(window.location.search);
+    if (params.get("error")) {
+      Swal.fire('Error', decodeURIComponent(params.get("error")), 'error');
+    }
   </script>
 
 </body>

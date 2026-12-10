@@ -80,43 +80,37 @@ const addCategoryOffer = async (req, res) => {
     const percentage = parseInt(req.body.percentage);
     const categoryId = req.body.categoryId;
 
+    if (isNaN(percentage) || percentage < 1 || percentage > 99) {
+      return res.status(400).json({ status: false, message: "Offer percentage must be between 1 and 99" });
+    }
+
     // Find category
     const category = await Category.findById(categoryId);
     if (!category) {
       return res.status(404).json({ status: false, message: "Category not found" });
     }
 
+    // Update category offer
+    category.categoryOffer = percentage;
+    await category.save();
+
     // Get products under category
     const products = await Product.find({ category: category._id });
 
-    // Check higher product offer
-    const hasHigherOffer = products.some(
-      product => product.productOffer > percentage
-    );
-
-    if (hasHigherOffer) {
-      return res.json({
-        status: false,
-        message: "Some products already have higher offer"
-      });
-    }
-
-    // Update category offer
-    await Category.updateOne(
-      { _id: categoryId },
-      { $set: { categoryOffer: percentage } }
-    );
-
-    // Update product prices
+    // Update product prices based on higher offer between productOffer and categoryOffer
     for (const product of products) {
-      product.productOffer = percentage;
+      if (!product.regularPrice || product.regularPrice <= 0) {
+        product.regularPrice = product.salesPrice;
+      }
+      const prodOffer = product.productOffer || 0;
+      const effectiveOffer = Math.max(prodOffer, percentage);
       product.salesPrice = Math.floor(
-        product.regularPrice - (product.regularPrice * percentage / 100)
+        product.regularPrice - (product.regularPrice * effectiveOffer / 100)
       );
       await product.save();
     }
 
-    res.json({ status: true, message: "Category offer added" });
+    res.json({ status: true, message: "Category offer added successfully" });
 
   } catch (error) {
     console.error(error);
@@ -137,29 +131,34 @@ const removeCategoryOffer = async (req, res) => {
       return res.json({ status: false, message: "Category not found" });
     }
 
-    const percentage = category.categoryOffer;  
-
-    // Get products
-    const products = await Product.find({ category: category._id });
-
-    // Reset product offers
-    for (const product of products) {
-      product.salesPrice += Math.floor(
-        product.regularPrice * percentage / 100
-      );
-      product.productOffer = 0;
-      await product.save();
-    }
-
     // Reset category offer
     category.categoryOffer = 0;
     await category.save();
 
-    res.json({ status: true });
+    // Get products
+    const products = await Product.find({ category: category._id });
+
+    // Reset product prices
+    for (const product of products) {
+      if (!product.regularPrice || product.regularPrice <= 0) {
+        product.regularPrice = product.salesPrice;
+      }
+      const prodOffer = product.productOffer || 0;
+      if (prodOffer > 0) {
+        product.salesPrice = Math.floor(
+          product.regularPrice - (product.regularPrice * prodOffer / 100)
+        );
+      } else {
+        product.salesPrice = product.regularPrice;
+      }
+      await product.save();
+    }
+
+    res.json({ status: true, message: "Category offer removed successfully" });
 
   } catch (error) {
     console.error(error);
-    res.status(500).json({ status: false });
+    res.status(500).json({ status: false, message: "Server error" });
   }
 };
 

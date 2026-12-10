@@ -1,5 +1,6 @@
 const Order = require("../../models/orderSchema");
 const Product = require("../../models/productSchema");
+const { creditWallet } = require("../user/walletController");
 
 const loadOrders = async (req, res) => {
   try {
@@ -54,20 +55,22 @@ const totalPages = Math.ceil(totalOrders / limit)
 const editOrderPage = async (req,res)=>{
   try{
 
-    const order = await Order.findById(req.params.id).populate("userId", "name email")       
-      .populate("items.productId", "productName salesPrice").lean()
+    const order = await Order.findById(req.params.id)
+      .populate("userId", "name email phone")       
+      .populate("items.productId", "productName salesPrice productImage images")
+      .lean();
 
     if(!order){
-      return res.redirect("/admin/orders")
+      return res.redirect("/admin/orders");
     }
 
-    res.render("admin/editOrder",{order})
+    res.render("admin/editOrder", { order });
 
   }catch(error){
-    console.log("Edit order error",error)
-    res.redirect("/admin/orders")
+    console.log("Edit order error",error);
+    res.redirect("/admin/orders");
   }
-}
+};
 
 
 const updateOrder = async (req, res) => {
@@ -77,12 +80,16 @@ const updateOrder = async (req, res) => {
 
     const allowedStatuses = [
       "Pending",
-      "Processing",
       "Shipped",
-      "Delivered"
+      "Out for Delivery",
+      "Delivered",
+      "Cancelled"
     ];
 
-    if (!allowedStatuses.includes(status)) {
+    if (!status || !allowedStatuses.includes(status)) {
+      if (req.xhr || req.headers.accept?.includes("json") || req.is("json")) {
+        return res.status(400).json({ success: false, message: "Invalid order status" });
+      }
       req.flash("error", "Invalid order status");
       return res.redirect(`/admin/orders/edit/${id}`);
     }
@@ -90,29 +97,125 @@ const updateOrder = async (req, res) => {
     const order = await Order.findById(id);
 
     if (!order) {
+      if (req.xhr || req.headers.accept?.includes("json") || req.is("json")) {
+        return res.status(404).json({ success: false, message: "Order not found" });
+      }
       req.flash("error", "Order not found");
       return res.redirect("/admin/orders");
     }
 
+    // Check if order is already cancelled or returned
     if (
-      order.status === "Cancelled" ||
+      (order.status === "Cancelled" && status !== "Cancelled") ||
       order.returnStatus === "Returned" ||
       order.returnStatus === "Approved"
     ) {
-      req.flash("error", "This order cannot be updated");
+      const msg = "This order has been cancelled or returned and cannot be modified";
+      if (req.xhr || req.headers.accept?.includes("json") || req.is("json")) {
+        return res.status(400).json({ success: false, message: msg });
+      }
+      req.flash("error", msg);
       return res.redirect(`/admin/orders/edit/${id}`);
     }
 
-    order.status = status;
-    await order.save();
+    // Enforce step-by-step status transitions
+    const validTransitions = {
+      "Pending": ["Pending", "Shipped", "Cancelled"],
+      "Shipped": ["Shipped", "Out for Delivery", "Cancelled"],
+      "Out for Delivery": ["Out for Delivery", "Delivered", "Cancelled"],
+      "Delivered": ["Delivered"],
+      "Cancelled": ["Cancelled"]
+    };
 
-    req.flash("success", "Order updated successfully");
-    res.redirect("/admin/orders");
+    const allowedNext = validTransitions[order.status] || [];
+    if (!allowedNext.includes(status)) {
+      const msg = `Cannot change order status directly from ${order.status} to ${status}`;
+      if (req.xhr || req.headers.accept?.includes("json") || req.is("json")) {
+        return res.status(400).json({ success: false, message: msg });
+      }
+      req.flash("error", msg);
+      return res.redirect(`/admin/orders/edit/${id}`);
+    }
+
+    if (order.status !== status) {
+      const prevStatus = order.status;
+      order.status = status;
+
+      if (!order.statusHistory) order.statusHistory = [];
+      order.statusHistory.push({
+        status: status,
+        date: new Date(),
+        comment: `Order status changed from ${prevStatus} to ${status} by admin`
+      });
+
+      // Status specific actions:
+      if (status === "Cancelled") {
+        let refundAmount = 0;
+        for (let item of order.items) {
+          if (item.status !== "Cancelled") {
+            await Product.findByIdAndUpdate(item.productId, {
+              $inc: { quantity: item.quantity }
+            });
+            if (item.size) {
+              await Product.updateOne(
+                { _id: item.productId, "variants.size": item.size },
+                { $inc: { "variants.$.stock": item.quantity } }
+              );
+            }
+            refundAmount += item.price * item.quantity;
+            item.status = "Cancelled";
+          }
+        }
+
+        // Refund if online paid
+        if (order.paymentMethod && order.paymentMethod.toLowerCase() !== "cod" && order.paymentStatus === "Paid") {
+          const totalRefund = order.totalAmount || (refundAmount * 1.05 + (order.deliveryCharge || 50));
+          await creditWallet(
+            order.userId,
+            totalRefund,
+            `Refund for order #${order.orderID} cancelled by admin`,
+            order._id,
+            order.orderID
+          );
+        }
+      } else if (status === "Delivered") {
+        for (let item of order.items) {
+          if (item.status !== "Cancelled") {
+            item.status = "Delivered";
+          }
+        }
+        if (order.paymentMethod && order.paymentMethod.toLowerCase() === "cod") {
+          order.paymentStatus = "Paid";
+        }
+      } else if (status === "Shipped" || status === "Out for Delivery") {
+        for (let item of order.items) {
+          if (item.status !== "Cancelled" && item.status !== "Delivered") {
+            item.status = status;
+          }
+        }
+      }
+
+      await order.save();
+    }
+
+    if (req.xhr || req.headers.accept?.includes("json") || req.is("json")) {
+      return res.json({
+        success: true,
+        message: `Order status updated to "${status}" successfully!`,
+        status
+      });
+    }
+
+    req.flash("success", `Order status updated to "${status}" successfully`);
+    return res.redirect(`/admin/orders/edit/${id}`);
 
   } catch (error) {
     console.error("Update order error:", error);
+    if (req.xhr || req.headers.accept?.includes("json") || req.is("json")) {
+      return res.status(500).json({ success: false, message: "Unable to update order" });
+    }
     req.flash("error", "Unable to update order");
-    res.redirect("/admin/orders");
+    res.redirect(`/admin/orders/edit/${req.params.id}`);
   }
 };
 
@@ -148,16 +251,23 @@ const cancelOrder = async (req, res) => {
 
     order.status = "Cancelled";
     order.cancelReason = req.body.reason || "Cancelled by admin";
+    if (!order.statusHistory) order.statusHistory = [];
+    order.statusHistory.push({
+      status: "Cancelled",
+      date: new Date(),
+      comment: order.cancelReason
+    });
 
     // Process refund if online payment (not COD)
     if (order.paymentMethod && order.paymentMethod.toLowerCase() !== "cod") {
       const totalRefund = order.totalAmount || (refundAmount * 1.05 + 50);
-      const User = require("../../models/userSchema");
-      const user = await User.findById(order.userId);
-      if (user) {
-        user.wallet = (user.wallet || 0) + totalRefund;
-        await user.save();
-      }
+      await creditWallet(
+        order.userId,
+        totalRefund,
+        `Refund for order #${order.orderID} cancelled by admin`,
+        order._id,
+        order.orderID
+      );
     }
 
     await order.save();
@@ -212,7 +322,7 @@ const cancelItem = async (req, res) => {
     );
 
     order.tax = Math.round(order.subtotal * 0.05);
-    order.totalAmount = order.subtotal + order.deliveryCharge + order.tax;
+    order.totalAmount = Math.max(0, order.subtotal - (order.couponDiscount || 0) + order.deliveryCharge + order.tax);
 
     if (activeItems.length === 0) {
       order.status = "Cancelled";
@@ -221,12 +331,13 @@ const cancelItem = async (req, res) => {
     // Process refund if online payment (not COD)
     if (order.paymentMethod && order.paymentMethod.toLowerCase() !== "cod") {
       const itemRefund = (item.price * item.quantity) * 1.05; // 5% tax
-      const User = require("../../models/userSchema");
-      const user = await User.findById(order.userId);
-      if (user) {
-        user.wallet = (user.wallet || 0) + itemRefund;
-        await user.save();
-      }
+      await creditWallet(
+        order.userId,
+        itemRefund,
+        `Refund for cancelled item in order #${order.orderID}`,
+        order._id,
+        order.orderID
+      );
     }
 
     await order.save();
@@ -260,6 +371,17 @@ const approveReturn = async (req, res) => {
     order.status = "Cancelled"; // mark order as effectively closed
 
     await order.save();
+
+    // Refund to wallet for online-paid orders
+    if (order.paymentMethod && order.paymentMethod.toLowerCase() !== "cod" && order.paymentStatus === "Paid") {
+      await creditWallet(
+        order.userId,
+        order.totalAmount,
+        `Refund for returned order #${order.orderID}`,
+        order._id,
+        order.orderID
+      );
+    }
 
     res.redirect("/admin/orders");
   } catch (error) {
@@ -337,6 +459,19 @@ const approveItemReturn = async (req, res) => {
     }
 
     await order.save();
+
+    // Refund item amount to wallet for online-paid orders
+    if (order.paymentMethod && order.paymentMethod.toLowerCase() !== "cod" && order.paymentStatus === "Paid") {
+      const itemRefund = (item.price * item.quantity) * 1.05; // 5% tax
+      await creditWallet(
+        order.userId,
+        itemRefund,
+        `Refund for returned item in order #${order.orderID}`,
+        order._id,
+        order.orderID
+      );
+    }
+
     res.redirect(`/admin/orders/edit/${orderId}`);
   } catch (error) {
     console.error("Approve item return error:", error);

@@ -50,8 +50,8 @@ router.post("/removeCategoryOffer", adminAuth, categoryController.removeCategory
 router.get("/addCategory", adminAuth, categoryController.loadAddCategory)
 router.get("/listCategory",adminAuth,categoryController.getListCategory)
 router.get("/unlistCategory",adminAuth,categoryController.getUnlistCategory)
-router.get("/edit/:id" ,adminAuth,categoryController.loadEditCategory);
-router.post("/edit/:id",adminAuth,upload.none(),categoryController.editCategory)
+router.get(["/category/edit/:id", "/edit/:id"], adminAuth, categoryController.loadEditCategory);
+router.post(["/category/edit/:id", "/edit/:id"], adminAuth, upload.none(), categoryController.editCategory);
 router.post("/category/delete/:id",adminAuth,categoryController.softDeletecategory)
 router.post("/category/restore/:id",adminAuth,categoryController.restorecategory)
 // ----------------- Products -----------------
@@ -76,6 +76,9 @@ router.post("/product/:id/soft-delete",adminAuth,productController.softDelete)
 
 router.post("/product/:id/restore",adminAuth,productController.restore)
 
+router.post("/addProductOffer", adminAuth, productController.addProductOffer);
+router.post("/removeProductOffer", adminAuth, productController.removeProductOffer);
+
 router.get("/orders", orderController.loadOrders)
 router.get("/orders/edit/:id",orderController.editOrderPage)
 router.post("/orders/edit/:id",orderController.updateOrder)
@@ -89,5 +92,21 @@ router.post("/orders/:orderId/cancel-item/:itemId", orderController.cancelItem)
 router.get("/inventory", inventoryController.loadInventory)
 router.post("/inventory/adjust", inventoryController.adjustStock)
 router.get("/orders/mark-returned/:id", orderController.markReturned);
+
+// ----------------- Coupons -----------------
+const couponController = require("../controllers/admin/couponController");
+router.get(["/coupons", "/coupon"], adminAuth, couponController.loadCoupons);
+router.get(["/coupons/add", "/coupon/add"], adminAuth, couponController.loadAddCoupon);
+router.post(["/coupons/add", "/coupon/add"], adminAuth, couponController.addCoupon);
+router.get(["/coupons/edit/:id", "/coupon/edit/:id"], adminAuth, couponController.loadEditCoupon);
+router.post(["/coupons/edit/:id", "/coupon/edit/:id"], adminAuth, couponController.editCoupon);
+router.post(["/coupons/toggle/:id", "/coupon/toggle/:id"], adminAuth, couponController.toggleCoupon);
+router.post(["/coupons/delete/:id", "/coupon/delete/:id"], adminAuth, couponController.deleteCoupon);
+
+// ----------------- Sales Report -----------------
+const salesReportController = require("../controllers/admin/salesReportController");
+router.get("/salesReport", adminAuth, salesReportController.getSalesReportPage);
+router.get("/salesReport/download/excel", adminAuth, salesReportController.downloadExcelReport);
+router.get("/salesReport/download/pdf", adminAuth, salesReportController.downloadPdfReport);
 
 module.exports = router;    

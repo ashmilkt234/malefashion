@@ -72,12 +72,46 @@ const addProducts = async (req, res) => {
       }
     }
 
+    const basePrice = Number(salesPrice) || 0;
+    const variants = [
+      {
+        size: "S",
+        stock: req.body.stock_S !== undefined && req.body.stock_S !== "" ? Number(req.body.stock_S) : (Number(quantity) || 0),
+        price: req.body.price_S !== undefined && req.body.price_S !== "" ? Number(req.body.price_S) : basePrice
+      },
+      {
+        size: "M",
+        stock: req.body.stock_M !== undefined && req.body.stock_M !== "" ? Number(req.body.stock_M) : (Number(quantity) || 0),
+        price: req.body.price_M !== undefined && req.body.price_M !== "" ? Number(req.body.price_M) : (basePrice + 10)
+      },
+      {
+        size: "L",
+        stock: req.body.stock_L !== undefined && req.body.stock_L !== "" ? Number(req.body.stock_L) : (Number(quantity) || 0),
+        price: req.body.price_L !== undefined && req.body.price_L !== "" ? Number(req.body.price_L) : (basePrice + 20)
+      }
+    ];
+
+    const variantStockSum = variants.reduce((s, v) => s + (v.stock || 0), 0);
+    const finalQuantity = variantStockSum > 0 ? variantStockSum : Number(quantity);
+
+    // Apply category offer if active
+    let effectiveOffer = 0;
+    if (categoryDoc.categoryOffer && categoryDoc.categoryOffer > 0) {
+      effectiveOffer = categoryDoc.categoryOffer;
+    }
+    const finalSalesPrice = effectiveOffer > 0 
+      ? Math.floor(basePrice - (basePrice * effectiveOffer / 100))
+      : basePrice;
+
     const newProduct = new Product({
       productName,
       description,
       category: categoryDoc._id,
-      salesPrice,
-      quantity,
+      regularPrice: basePrice,
+      salesPrice: finalSalesPrice,
+      productOffer: 0,
+      quantity: finalQuantity,
+      variants,
       productImage: images,
       status: "Available",
       createdOn: new Date()
@@ -258,13 +292,46 @@ const editProduct = async (req, res) => {
     if(quantity<0){
       return res.status(400).json({ error: "Stock cannot be negative" });
     }
+    const basePrice = Number(data.salesPrice) || 0;
+    const variants = [
+      {
+        size: "S",
+        stock: data.stock_S !== undefined && data.stock_S !== "" ? Number(data.stock_S) : (Number(quantity) || 0),
+        price: data.price_S !== undefined && data.price_S !== "" ? Number(data.price_S) : basePrice
+      },
+      {
+        size: "M",
+        stock: data.stock_M !== undefined && data.stock_M !== "" ? Number(data.stock_M) : (Number(quantity) || 0),
+        price: data.price_M !== undefined && data.price_M !== "" ? Number(data.price_M) : (basePrice + 10)
+      },
+      {
+        size: "L",
+        stock: data.stock_L !== undefined && data.stock_L !== "" ? Number(data.stock_L) : (Number(quantity) || 0),
+        price: data.price_L !== undefined && data.price_L !== "" ? Number(data.price_L) : (basePrice + 20)
+      }
+    ];
+
+    const variantStockSum = variants.reduce((s, v) => s + (v.stock || 0), 0);
+    const finalQuantity = variantStockSum > 0 ? variantStockSum : Number(quantity);
+
+    // Fetch category to get categoryOffer
+    const catDoc = await Category.findById(data.category);
+    const catOffer = (catDoc && catDoc.categoryOffer) || 0;
+    const prodOffer = product.productOffer || 0;
+    const effectiveOffer = Math.max(prodOffer, catOffer);
+    const finalSalesPrice = effectiveOffer > 0 
+      ? Math.floor(basePrice - (basePrice * effectiveOffer / 100))
+      : basePrice;
+
     // Update product
     await Product.findByIdAndUpdate(id, {
       productName: data.productName,
       category: data.category,
       description: data.description,
-      salesPrice: data.salesPrice,
-      quantity: quantity,
+      regularPrice: basePrice,
+      salesPrice: finalSalesPrice,
+      quantity: finalQuantity,
+      variants,
       productImage: finalImages
     });
 
@@ -359,6 +426,78 @@ return res.status(200).json({
   }
 }
 
+// ================= Add Product Offer =================
+const addProductOffer = async (req, res) => {
+  try {
+    const percentage = parseInt(req.body.percentage);
+    const productId = req.body.productId;
+
+    if (isNaN(percentage) || percentage < 1 || percentage > 99) {
+      return res.status(400).json({ status: false, message: "Offer percentage must be between 1 and 99" });
+    }
+
+    const product = await Product.findById(productId).populate("category");
+    if (!product) {
+      return res.status(404).json({ status: false, message: "Product not found" });
+    }
+
+    // Set regularPrice if not set
+    if (!product.regularPrice || product.regularPrice <= 0) {
+      product.regularPrice = product.salesPrice;
+    }
+
+    product.productOffer = percentage;
+
+    // Effective offer is maximum of product offer and category offer
+    const categoryOffer = (product.category && product.category.categoryOffer) || 0;
+    const effectiveOffer = Math.max(product.productOffer, categoryOffer);
+
+    product.salesPrice = Math.floor(
+      product.regularPrice - (product.regularPrice * effectiveOffer / 100)
+    );
+
+    await product.save();
+    return res.json({ status: true, message: "Product offer added successfully" });
+  } catch (error) {
+    console.error("Add Product Offer Error:", error);
+    return res.status(500).json({ status: false, message: "Server error" });
+  }
+};
+
+// ================= Remove Product Offer =================
+const removeProductOffer = async (req, res) => {
+  try {
+    const productId = req.body.productId;
+
+    const product = await Product.findById(productId).populate("category");
+    if (!product) {
+      return res.status(404).json({ status: false, message: "Product not found" });
+    }
+
+    if (!product.regularPrice || product.regularPrice <= 0) {
+      product.regularPrice = product.salesPrice;
+    }
+
+    product.productOffer = 0;
+
+    // If category offer is still active, recalculate with category offer; else restore regularPrice
+    const categoryOffer = (product.category && product.category.categoryOffer) || 0;
+    if (categoryOffer > 0) {
+      product.salesPrice = Math.floor(
+        product.regularPrice - (product.regularPrice * categoryOffer / 100)
+      );
+    } else {
+      product.salesPrice = product.regularPrice;
+    }
+
+    await product.save();
+    return res.json({ status: true, message: "Product offer removed successfully" });
+  } catch (error) {
+    console.error("Remove Product Offer Error:", error);
+    return res.status(500).json({ status: false, message: "Server error" });
+  }
+};
+
 module.exports = {
   getProductAddPage,
   addProducts,
@@ -369,5 +508,8 @@ module.exports = {
   editProduct,
   deleteSingleImage,
   softDelete,
- restore,updatestock
+  restore,
+  updatestock,
+  addProductOffer,
+  removeProductOffer
 };

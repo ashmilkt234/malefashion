@@ -98,10 +98,10 @@
       padding: 10px 20px;
       border-radius: 8px;
       font-weight: 600;
-      font-size: 14px;
+      font-size: 13.5px;
       border: none;
       cursor: pointer;
-      display: flex;
+      display: inline-flex;
       align-items: center;
       gap: 8px;
       transition: background 0.2s, transform 0.15s;
@@ -109,10 +109,10 @@
 
     .add-new-btn:hover {
       background: var(--accent-hover);
-      color: #fff;
       transform: translateY(-1px);
     }
 
+    /* ── Address Grid ─────────────────────── */
     .address-grid {
       display: grid;
       grid-template-columns: repeat(auto-fill, minmax(310px, 1fr));
@@ -120,33 +120,33 @@
     }
 
     .address-card {
+      background: #ffffff;
       border: 1.5px solid var(--border-color);
       border-radius: 12px;
       padding: 22px;
       position: relative;
-      background: #fff;
-      transition: border-color 0.2s, box-shadow 0.2s;
       display: flex;
       flex-direction: column;
+      transition: all 0.2s ease;
     }
 
     .address-card:hover {
       border-color: #cbd5e1;
-      box-shadow: 0 4px 16px rgba(0,0,0,0.05);
+      box-shadow: 0 4px 12px rgba(0,0,0,0.05);
     }
 
     .address-card.default {
       border-color: #0f172a;
-      background: #fafbfc;
+      background: #f8fafc;
     }
 
     .badge-default {
       position: absolute;
-      top: 16px;
-      right: 16px;
+      top: 18px;
+      right: 18px;
       background: #0f172a;
       color: #fff;
-      font-size: 10px;
+      font-size: 10.5px;
       padding: 3px 8px;
       border-radius: 4px;
       font-weight: 700;
@@ -205,10 +205,11 @@
 
     /* ── Form Overlay / Section ───────────── */
     .form-overlay {
-      background: #f8fafc;
-      padding: 28px;
+      background: #ffffff;
+      padding: 28px 32px;
       border-radius: 12px;
       border: 1px solid var(--border-color);
+      box-shadow: 0 4px 16px rgba(0,0,0,0.06);
       margin-top: 25px;
     }
 
@@ -218,26 +219,190 @@
       font-size: 13px;
       margin-bottom: 6px;
       color: var(--text-dark);
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .form-label .req {
+      color: #ef4444;
     }
 
     .form-control-modern {
       border-radius: 8px;
-      padding: 10px 14px;
+      padding: 11px 14px;
       border: 1.5px solid var(--border-color);
       font-size: 14px;
-      transition: border-color 0.2s, box-shadow 0.2s;
+      width: 100%;
+      background-color: #f8fafc;
+      transition: all 0.2s ease;
+      display: block !important;
+      height: 46px;
+    }
+
+    select.form-control-modern {
+      appearance: auto !important;
+      -webkit-appearance: menulist !important;
+      -moz-appearance: menulist !important;
+      cursor: pointer;
+      background-color: #f8fafc;
+      color: #1e293b;
+    }
+
+    /* Destroy any accidental nice-select clone */
+    .form-overlay .nice-select,
+    .nice-select.form-control-modern {
+      display: none !important;
     }
 
     .form-control-modern:focus {
       border-color: #0f172a;
-      box-shadow: 0 0 0 3px rgba(15,23,42,0.06);
+      background-color: #fff;
+      box-shadow: 0 0 0 3px rgba(15,23,42,0.08);
       outline: none;
+    }
+
+    .form-control-modern.is-invalid {
+      border-color: #ef4444 !important;
+      background-color: #fff5f5 !important;
+    }
+
+    .form-control-modern.is-valid {
+      border-color: #10b981;
+    }
+
+    .form-control-modern.field-readonly,
+    .form-control-modern.field-locked {
+      background-color: #f1f5f9 !important;
+      color: #475569;
+      cursor: not-allowed;
+    }
+
+    select.form-control-modern.field-locked {
+      pointer-events: none;
+    }
+
+    .form-overlay .row > [class*="col-"] {
+      margin-bottom: 16px;
+    }
+
+    .pincode-input-wrap {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+
+    .pincode-input-wrap .form-control-modern {
+      padding-right: 40px;
+    }
+
+    .pincode-spinner {
+      position: absolute;
+      right: 12px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--accent-color);
+      font-size: 14px;
+      display: none;
+      pointer-events: none;
+    }
+
+    .pincode-status {
+      font-size: 12px;
+      margin-top: 5px;
+      display: none;
+      align-items: center;
+      gap: 6px;
+      font-weight: 500;
+    }
+
+    .pincode-status.loading {
+      color: #475569;
+      display: flex;
+    }
+
+    .pincode-status.success {
+      color: #059669;
+      display: flex;
+    }
+
+    .pincode-status.warning {
+      color: #d97706;
+      display: flex;
+    }
+
+    .auto-badge {
+      font-size: 10px;
+      font-weight: 600;
+      color: #475569;
+      background: #e2e8f0;
+      padding: 1px 6px;
+      border-radius: 4px;
+      margin-left: auto;
+    }
+
+    .inline-banner {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 12px 16px;
+      border-radius: 8px;
+      font-size: 13.5px;
+      font-weight: 500;
+      margin-bottom: 18px;
+    }
+
+    .inline-banner.show {
+      display: flex;
+    }
+
+    .inline-banner.success {
+      background: #ecfdf5;
+      border: 1px solid #a7f3d0;
+      color: #065f46;
+    }
+
+    .inline-banner.error {
+      background: #fef2f2;
+      border: 1px solid #fecaca;
+      color: #991b1b;
+    }
+
+    .inline-banner-close {
+      background: none;
+      border: none;
+      color: inherit;
+      font-size: 18px;
+      line-height: 1;
+      cursor: pointer;
+      padding: 0 4px;
+      opacity: 0.75;
+    }
+
+    .inline-banner-close:hover {
+      opacity: 1;
+    }
+
+    .form-feedback-error {
+      font-size: 12px;
+      color: #ef4444;
+      margin-top: 4px;
+      display: none;
+      font-weight: 500;
+      line-height: 1.4;
+    }
+
+    .form-hint {
+      font-size: 11.5px;
+      color: var(--text-light);
+      margin-top: 3px;
     }
 
     .btn-save {
       background: var(--accent-color);
       color: #fff;
-      padding: 12px 30px;
+      padding: 13px 30px;
       border-radius: 8px;
       font-weight: 600;
       font-size: 14px;
@@ -245,15 +410,21 @@
       cursor: pointer;
       width: 100%;
       margin-top: 10px;
-      transition: background 0.2s;
+      transition: all 0.2s;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
     }
 
-    .btn-save:hover {
+    .btn-save:hover:not(:disabled) {
       background: var(--accent-hover);
+      box-shadow: 0 4px 14px rgba(15,23,42,0.15);
     }
 
-    footer {
-      flex-shrink: 0;
+    .btn-save:disabled {
+      opacity: 0.7;
+      cursor: not-allowed;
     }
 
     /* ── Responsive ───────────────────────── */
@@ -284,11 +455,11 @@
 </head>
 <body>
 
-  <!-- ✅ HEADER -->
+  <!--  HEADER -->
   <%- include('../partials/user/header', { hideHeaderTop: true }) %>
 
   <div class="page-wrapper">
-    <!-- ✅ SIDEBAR -->
+    <!--  SIDEBAR -->
     <%- include('../partials/user/profile-sidebar-header', { activePage: 'address' }) %>
 
     <main class="main-content">
@@ -300,9 +471,14 @@
           </button>
         </div>
 
+        <div id="addressPageAlert" class="inline-banner success" role="status" aria-live="polite">
+          <span><i class="fas fa-check-circle" style="margin-right: 6px;"></i><span id="addressPageAlertText"></span></span>
+          <button type="button" class="inline-banner-close" onclick="hidePageAlert()" aria-label="Dismiss">&times;</button>
+        </div>
+
         <div class="address-grid" id="addressGrid">
           <% if (!addresses || addresses.length === 0) { %>
-            <div style="grid-column: 1/-1; text-align: center; padding: 40px 20px; color: var(--text-light); border: 2px dashed var(--border-color); border-radius: 12px;">
+            <div id="emptyAddressState" style="grid-column: 1/-1; text-align: center; padding: 40px 20px; color: var(--text-light); border: 2px dashed var(--border-color); border-radius: 12px;">
               <i class="fas fa-map-marker-alt" style="font-size: 40px; margin-bottom: 12px; opacity: 0.3;"></i>
               <p style="font-size: 14px; margin-bottom: 15px;">No addresses found. Add an address to speed up checkout!</p>
               <button class="add-new-btn" style="margin: 0 auto;" onclick="toggleForm()">
@@ -317,11 +493,17 @@
                 <% } %>
                 <span class="address-name"><%= address.name %></span>
                 <p class="address-details">
-                  <%= address.address_line %><br>
-                  <% if (address.landmark) { %><%= address.landmark %><br><% } %>
+                  <% if (address.house_name && address.street) { %>
+                    <strong><%= address.house_name %></strong>, <%= address.street %><br>
+                  <% } else { %>
+                    <%= address.address_line %><br>
+                  <% } %>
+                  <% if (address.landmark) { %>Landmark: <%= address.landmark %><br><% } %>
                   <%= address.city %>, <%= address.district %><br>
                   <%= address.state %> - <%= address.pincode %><br>
+                  <%= address.country || 'India' %><br>
                   <i class="fas fa-phone" style="font-size: 11px; margin-right: 4px;"></i> <%= address.phone %>
+                  <% if (address.alternate_phone) { %> | Alt: <%= address.alternate_phone %><% } %>
                 </p>
                 <div class="address-actions">
                   <a href="/address/edit/<%= address._id %>" class="action-link">
@@ -344,55 +526,162 @@
         <!-- Add Address Form (Hidden by default) -->
         <div id="addressFormSection" class="form-overlay" style="display: none;">
           <div class="section-header" style="border-bottom: 1px solid var(--border-color); margin-bottom: 20px;">
-            <h3 class="section-title" style="font-size: 16px;"><i class="fas fa-plus-circle"></i> Add New Address</h3>
-            <button class="action-link" onclick="toggleForm()" style="border:none; background:none; cursor: pointer;">
+            <h3 class="section-title" style="font-size: 16px;"><i class="fas fa-plus-circle"></i> Add New Delivery Address</h3>
+            <button type="button" class="action-link" onclick="toggleForm()" style="border:none; background:none; cursor: pointer;">
               <i class="fas fa-times"></i> Cancel
             </button>
           </div>
-          <form action="/address/add" method="POST" id="newAddressForm" class="row g-3">
+
+          <form id="newAddressForm" class="row g-3" novalidate>
+            <!-- 1. Full Name -->
             <div class="col-md-6">
-              <label class="form-label">First Name *</label>
-              <input type="text" name="first_name" class="form-control form-control-modern" required placeholder="First name">
+              <label class="form-label" for="addr_name">Full Name <span class="req">*</span></label>
+              <input type="text" name="name" id="addr_name" class="form-control form-control-modern" placeholder="e.g. Rahul Sharma" maxlength="50" autocomplete="name">
+              <div class="form-feedback-error" id="err_name"></div>
+              <div class="form-hint">3–50 characters, letters and spaces only.</div>
             </div>
+
+            <!-- 2. Mobile Number -->
             <div class="col-md-6">
-              <label class="form-label">Last Name *</label>
-              <input type="text" name="last_name" class="form-control form-control-modern" required placeholder="Last name">
+              <label class="form-label" for="addr_phone">Mobile Number <span class="req">*</span></label>
+              <input type="tel" name="phone" id="addr_phone" class="form-control form-control-modern" placeholder="10-digit mobile number (starts with 6-9)" maxlength="10" inputmode="numeric" autocomplete="tel">
+              <div class="form-feedback-error" id="err_phone"></div>
+              <div class="form-hint">10 digits starting with 6, 7, 8, or 9.</div>
             </div>
+
+            <!-- 3. House / Building Name -->
             <div class="col-md-6">
-              <label class="form-label">Mobile Number *</label>
-              <input type="tel" name="phone" class="form-control form-control-modern" pattern="[0-9]{10}" maxlength="10" required placeholder="10-digit mobile number">
+              <label class="form-label" for="addr_house">House / Building Name <span class="req">*</span></label>
+              <input type="text" name="house_name" id="addr_house" class="form-control form-control-modern" placeholder="Flat / House No. / Apartment Name" maxlength="100">
+              <div class="form-feedback-error" id="err_house"></div>
+              <div class="form-hint">3–100 characters.</div>
             </div>
+
+            <!-- 4. Street / Locality -->
             <div class="col-md-6">
-              <label class="form-label">Pincode *</label>
-              <input type="text" name="pincode" class="form-control form-control-modern" pattern="[0-9]{6}" maxlength="6" required placeholder="6-digit PIN code">
+              <label class="form-label" for="addr_street">Street / Locality <span class="req">*</span></label>
+              <input type="text" name="street" id="addr_street" class="form-control form-control-modern" placeholder="Street, Sector, Area or Locality" maxlength="100">
+              <div class="form-feedback-error" id="err_street"></div>
+              <div class="form-hint">3–100 characters.</div>
             </div>
-            <div class="col-12">
-              <label class="form-label">Address (Flat, House no., Building, Street) *</label>
-              <textarea name="address_line" class="form-control form-control-modern" rows="2" required placeholder="Street address, building, etc."></textarea>
+
+            <!-- 5. Landmark -->
+            <div class="col-md-6">
+              <label class="form-label" for="addr_landmark">Landmark (Optional)</label>
+              <input type="text" name="landmark" id="addr_landmark" class="form-control form-control-modern" placeholder="e.g. Near City Mall / Opp. Metro Station" maxlength="100">
+              <div class="form-feedback-error" id="err_landmark"></div>
             </div>
+
+            <!-- 6. PIN Code -->
+            <div class="col-md-6">
+              <label class="form-label" for="addr_pincode">PIN Code <span class="req">*</span></label>
+              <div class="pincode-input-wrap">
+                <input type="text" name="pincode" id="addr_pincode" class="form-control form-control-modern" placeholder="6-digit PIN code" maxlength="6" inputmode="numeric" autocomplete="postal-code">
+                <span class="pincode-spinner" id="pincodeSpinner" aria-hidden="true">
+                  <i class="fas fa-spinner fa-spin"></i>
+                </span>
+              </div>
+              <div class="form-feedback-error" id="err_pincode"></div>
+              <div class="pincode-status" id="pincodeStatus" aria-live="polite"></div>
+              <div class="form-hint">Enter 6-digit Indian PIN code to auto-fill State &amp; District.</div>
+            </div>
+
+            <!-- Multiple Post Offices Selector (shown only when PIN returns multiple post offices) -->
+            <div class="col-12" id="postOfficeWrapper" style="display: none;">
+              <label class="form-label" for="addr_post_office">
+                Post Office / Area <span class="auto-badge" id="postOfficeCountBadge">Multiple Found</span>
+              </label>
+              <select id="addr_post_office" class="form-control form-control-modern no-nice-select">
+                <option value="">-- Select Post Office --</option>
+              </select>
+              <div class="form-hint">Select your post office to automatically update City.</div>
+            </div>
+
+            <!-- 7. City -->
             <div class="col-md-4">
-              <label class="form-label">City / Town *</label>
-              <input type="text" name="city" class="form-control form-control-modern" required placeholder="City">
+              <label class="form-label" for="addr_city">City <span class="req">*</span></label>
+              <input type="text" name="city" id="addr_city" class="form-control form-control-modern" placeholder="City" maxlength="50" autocomplete="address-level2">
+              <div class="form-feedback-error" id="err_city"></div>
             </div>
+
+            <!-- 8. District -->
             <div class="col-md-4">
-              <label class="form-label">District *</label>
-              <input type="text" name="district" class="form-control form-control-modern" required placeholder="District">
+              <label class="form-label" for="addr_district">District <span class="req">*</span> <span class="auto-badge" id="districtAutoBadge">Auto-filled</span></label>
+              <input type="text" name="district" id="addr_district" class="form-control form-control-modern field-readonly" placeholder="Auto-filled from PIN" maxlength="50" readonly>
+              <div class="form-feedback-error" id="err_district"></div>
             </div>
+
+            <!-- 9. State -->
             <div class="col-md-4">
-              <label class="form-label">State *</label>
-              <input type="text" name="state" class="form-control form-control-modern" required placeholder="State">
+              <label class="form-label" for="addr_state">State <span class="req">*</span> <span class="auto-badge" id="stateAutoBadge">Auto-filled</span></label>
+              <select name="state" id="addr_state" class="form-control form-control-modern no-nice-select field-locked" autocomplete="address-level1" tabindex="-1" aria-readonly="true" data-locked="true">
+                <option value="">-- Select State / UT --</option>
+                <% if (typeof indianStates !== 'undefined' && indianStates && indianStates.length > 0) { %>
+                  <% indianStates.forEach(st => { %>
+                    <option value="<%= st %>"><%= st %></option>
+                  <% }) %>
+                <% } else { %>
+                  <option value="Andhra Pradesh">Andhra Pradesh</option>
+                  <option value="Arunachal Pradesh">Arunachal Pradesh</option>
+                  <option value="Assam">Assam</option>
+                  <option value="Bihar">Bihar</option>
+                  <option value="Chhattisgarh">Chhattisgarh</option>
+                  <option value="Goa">Goa</option>
+                  <option value="Gujarat">Gujarat</option>
+                  <option value="Haryana">Haryana</option>
+                  <option value="Himachal Pradesh">Himachal Pradesh</option>
+                  <option value="Jharkhand">Jharkhand</option>
+                  <option value="Karnataka">Karnataka</option>
+                  <option value="Kerala">Kerala</option>
+                  <option value="Madhya Pradesh">Madhya Pradesh</option>
+                  <option value="Maharashtra">Maharashtra</option>
+                  <option value="Manipur">Manipur</option>
+                  <option value="Meghalaya">Meghalaya</option>
+                  <option value="Mizoram">Mizoram</option>
+                  <option value="Nagaland">Nagaland</option>
+                  <option value="Odisha">Odisha</option>
+                  <option value="Punjab">Punjab</option>
+                  <option value="Rajasthan">Rajasthan</option>
+                  <option value="Sikkim">Sikkim</option>
+                  <option value="Tamil Nadu">Tamil Nadu</option>
+                  <option value="Telangana">Telangana</option>
+                  <option value="Tripura">Tripura</option>
+                  <option value="Uttar Pradesh">Uttar Pradesh</option>
+                  <option value="Uttarakhand">Uttarakhand</option>
+                  <option value="West Bengal">West Bengal</option>
+                  <option value="Delhi">Delhi</option>
+                  <option value="Jammu and Kashmir">Jammu and Kashmir</option>
+                  <option value="Ladakh">Ladakh</option>
+                  <option value="Chandigarh">Chandigarh</option>
+                  <option value="Puducherry">Puducherry</option>
+                  <option value="Andaman and Nicobar Islands">Andaman and Nicobar Islands</option>
+                  <option value="Dadra and Nagar Haveli and Daman and Diu">Dadra and Nagar Haveli and Daman and Diu</option>
+                  <option value="Lakshadweep">Lakshadweep</option>
+                <% } %>
+              </select>
+              <div class="form-feedback-error" id="err_state"></div>
             </div>
+
+            <!-- 10. Country (Default India) -->
             <div class="col-md-6">
-              <label class="form-label">Landmark (Optional)</label>
-              <input type="text" name="landmark" class="form-control form-control-modern" placeholder="e.g. Near town hall">
+              <label class="form-label" for="addr_country">Country <span class="req">*</span></label>
+              <input type="text" name="country" id="addr_country" class="form-control form-control-modern" value="India" readonly style="background-color: #f1f5f9; cursor: not-allowed;">
+              <div class="form-feedback-error" id="err_country"></div>
             </div>
+
+            <!-- Optional Alternate Phone -->
             <div class="col-md-6">
-              <label class="form-label">Alternate Phone (Optional)</label>
-              <input type="tel" name="alternate_phone" class="form-control form-control-modern" pattern="[0-9]{10}" maxlength="10" placeholder="Optional 10-digit number">
+              <label class="form-label" for="addr_alt_phone">Alternate Phone (Optional)</label>
+              <input type="tel" name="alternate_phone" id="addr_alt_phone" class="form-control form-control-modern" placeholder="Optional 10-digit number" maxlength="10" inputmode="numeric">
+              <div class="form-feedback-error" id="err_alt_phone"></div>
             </div>
-            <input type="hidden" name="country" value="India">
-            <div class="col-12 mt-3">
-              <button type="submit" class="btn-save">
+
+            <div class="col-12 mt-2">
+              <div id="formServerAlert" class="inline-banner error" role="alert" aria-live="assertive">
+                <span><i class="fas fa-exclamation-circle" style="margin-right: 6px;"></i><span id="formServerAlertText"></span></span>
+                <button type="button" class="inline-banner-close" onclick="hideFormServerAlert()" aria-label="Dismiss">&times;</button>
+              </div>
+              <button type="submit" class="btn-save" id="saveAddrBtn">
                 <i class="fas fa-check"></i> Save Address
               </button>
             </div>
@@ -406,13 +695,45 @@
   <%- include('../partials/user/footer') %>
 
   <script>
+    function showPageAlert(msg) {
+      const banner = document.getElementById('addressPageAlert');
+      const textEl = document.getElementById('addressPageAlertText');
+      if (banner && textEl) {
+        textEl.textContent = msg;
+        banner.classList.add('show');
+      }
+    }
+
+    function hidePageAlert() {
+      const banner = document.getElementById('addressPageAlert');
+      if (banner) banner.classList.remove('show');
+    }
+
+    function showFormServerAlert(msg) {
+      const banner = document.getElementById('formServerAlert');
+      const textEl = document.getElementById('formServerAlertText');
+      if (banner && textEl) {
+        textEl.textContent = msg;
+        banner.classList.add('show');
+      }
+    }
+
+    function hideFormServerAlert() {
+      const banner = document.getElementById('formServerAlert');
+      if (banner) banner.classList.remove('show');
+    }
+
     function toggleForm() {
       const form = document.getElementById('addressFormSection');
       const btn = document.getElementById('showFormBtn');
       if (form.style.display === 'none') {
+        hidePageAlert();
+        hideFormServerAlert();
         form.style.display = 'block';
         if (btn) btn.style.display = 'none';
-        form.scrollIntoView({ behavior: 'smooth' });
+        form.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        const firstInput = document.getElementById('addr_name');
+        if (firstInput) setTimeout(() => firstInput.focus(), 200);
       } else {
         form.style.display = 'none';
         if (btn) btn.style.display = 'inline-flex';
@@ -423,6 +744,662 @@
     if (showBtn) {
       showBtn.addEventListener('click', toggleForm);
     }
+
+    // Validation helper
+    function setFieldError(inputId, errorId, errorMsg) {
+      const input = document.getElementById(inputId);
+      const errEl = document.getElementById(errorId);
+      if (input) {
+        input.classList.add('is-invalid');
+        input.classList.remove('is-valid');
+      }
+      if (errEl) {
+        errEl.textContent = errorMsg;
+        errEl.style.display = 'block';
+      }
+    }
+
+    function clearFieldError(inputId, errorId) {
+      const input = document.getElementById(inputId);
+      const errEl = document.getElementById(errorId);
+      if (input) {
+        input.classList.remove('is-invalid');
+      }
+      if (errEl) {
+        errEl.textContent = '';
+        errEl.style.display = 'none';
+      }
+    }
+
+    // ── PIN Code API Integration (https://api.postalpincode.in/pincode/{PINCODE}) ──
+    let pinAbortController = null;
+    let lastFetchedPincode = '';
+    let pinLookupInvalid = false;
+    let activePinPromise = null;
+    let currentPostOffices = [];
+
+    const STATE_ALIASES = {
+      'orissa': 'Odisha',
+      'pondicherry': 'Puducherry',
+      'uttaranchal': 'Uttarakhand',
+      'nct of delhi': 'Delhi',
+      'delhi': 'Delhi',
+      'jammu & kashmir': 'Jammu and Kashmir',
+      'jammu and kashmir': 'Jammu and Kashmir',
+      'andaman & nicobar islands': 'Andaman and Nicobar Islands',
+      'andaman and nicobar islands': 'Andaman and Nicobar Islands',
+      'dadra & nagar haveli': 'Dadra and Nagar Haveli and Daman and Diu',
+      'dadra and nagar haveli': 'Dadra and Nagar Haveli and Daman and Diu',
+      'daman & diu': 'Dadra and Nagar Haveli and Daman and Diu',
+      'daman and diu': 'Dadra and Nagar Haveli and Daman and Diu',
+      'dadra & nagar haveli and daman & diu': 'Dadra and Nagar Haveli and Daman and Diu',
+      'the dadra and nagar haveli and daman and diu': 'Dadra and Nagar Haveli and Daman and Diu'
+    };
+
+    function normalizeIndianState(rawState) {
+      if (!rawState) return '';
+      const cleaned = rawState.trim().replace(/\s+/g, ' ');
+      const lower = cleaned.toLowerCase();
+      if (STATE_ALIASES[lower]) return STATE_ALIASES[lower];
+
+      const stateSelect = document.getElementById('addr_state');
+      if (stateSelect) {
+        const ampNormalized = lower.replace(/&/g, 'and');
+        for (const opt of stateSelect.options) {
+          if (opt.value && (opt.value.toLowerCase() === lower || opt.value.toLowerCase() === ampNormalized)) {
+            return opt.value;
+          }
+        }
+      }
+      return cleaned;
+    }
+
+    function cleanLocationText(val) {
+      if (!val || val === 'NA' || val === 'Not Available') return '';
+      return val
+        .replace(/\s*\([^)]*\)\s*/g, ' ')
+        .replace(/&/g, 'and')
+        .replace(/[^A-Za-z\s.-]/g, ' ')
+        .replace(/\s+/g, ' ')
+        .trim();
+    }
+
+    function getCityFromPostOffice(po) {
+      if (!po) return '';
+      const candidates = [po.Name, po.Block, po.Division, po.Region, po.District];
+      for (const candidate of candidates) {
+        const cleaned = cleanLocationText(candidate);
+        if (cleaned.length >= 2 && cleaned.length <= 50 && /^[A-Za-z\s.-]+$/.test(cleaned)) {
+          return cleaned;
+        }
+      }
+      return '';
+    }
+
+    function getDistrictFromPostOffice(po) {
+      if (!po) return '';
+      const raw = (po.District || '').trim();
+      if (raw.length >= 2 && raw.length <= 50 && /^[A-Za-z\s.-]+$/.test(raw)) {
+        return raw;
+      }
+      const cleaned = cleanLocationText(raw);
+      return cleaned || raw;
+    }
+
+    function setPincodeStatus(type, htmlContent) {
+      const statusEl = document.getElementById('pincodeStatus');
+      if (!statusEl) return;
+      statusEl.className = 'pincode-status' + (type ? ' ' + type : '');
+      statusEl.innerHTML = htmlContent || '';
+    }
+
+    function setPincodeLoading(isLoading) {
+      const spinner = document.getElementById('pincodeSpinner');
+      if (spinner) {
+        spinner.style.display = isLoading ? 'inline-block' : 'none';
+      }
+      if (isLoading) {
+        setPincodeStatus('loading', '<i class="fas fa-circle-notch fa-spin"></i> Fetching post office details...');
+      }
+    }
+
+    function setLocationFieldsReadOnly(locked) {
+      const districtEl = document.getElementById('addr_district');
+      const stateEl = document.getElementById('addr_state');
+      const distBadge = document.getElementById('districtAutoBadge');
+      const stateBadge = document.getElementById('stateAutoBadge');
+
+      if (districtEl) {
+        districtEl.readOnly = locked;
+        districtEl.classList.toggle('field-readonly', locked);
+        districtEl.placeholder = locked ? 'Auto-filled from PIN' : 'District';
+      }
+      if (stateEl) {
+        stateEl.dataset.locked = locked ? 'true' : 'false';
+        stateEl.classList.toggle('field-locked', locked);
+        stateEl.tabIndex = locked ? -1 : 0;
+        stateEl.setAttribute('aria-readonly', locked ? 'true' : 'false');
+      }
+      if (distBadge) distBadge.style.display = locked ? 'inline-block' : 'none';
+      if (stateBadge) stateBadge.style.display = locked ? 'inline-block' : 'none';
+    }
+
+    function hidePostOfficeSelector() {
+      const wrapper = document.getElementById('postOfficeWrapper');
+      const select = document.getElementById('addr_post_office');
+      currentPostOffices = [];
+      if (wrapper) wrapper.style.display = 'none';
+      if (select) {
+        select.innerHTML = '<option value="">-- Select Post Office --</option>';
+      }
+    }
+
+    function applyPostOfficeDetails(po) {
+      if (!po) return;
+      const cityEl = document.getElementById('addr_city');
+      const districtEl = document.getElementById('addr_district');
+      const stateEl = document.getElementById('addr_state');
+
+      const matchedState = normalizeIndianState(po.State);
+      const districtVal = getDistrictFromPostOffice(po);
+      const cityVal = getCityFromPostOffice(po);
+
+      if (stateEl && matchedState) {
+        stateEl.value = matchedState;
+        clearFieldError('addr_state', 'err_state');
+      }
+      if (districtEl && districtVal) {
+        districtEl.value = districtVal;
+        clearFieldError('addr_district', 'err_district');
+      }
+      if (cityEl && cityVal) {
+        cityEl.value = cityVal;
+        clearFieldError('addr_city', 'err_city');
+      }
+    }
+
+    function resetPinAutoFill() {
+      if (pinAbortController) {
+        pinAbortController.abort();
+        pinAbortController = null;
+      }
+      activePinPromise = null;
+      lastFetchedPincode = '';
+      pinLookupInvalid = false;
+      setPincodeLoading(false);
+      setPincodeStatus('', '');
+      hidePostOfficeSelector();
+      setLocationFieldsReadOnly(true);
+      const districtEl = document.getElementById('addr_district');
+      const stateEl = document.getElementById('addr_state');
+      if (districtEl) {
+        districtEl.value = '';
+        clearFieldError('addr_district', 'err_district');
+      }
+      if (stateEl) {
+        stateEl.value = '';
+        clearFieldError('addr_state', 'err_state');
+      }
+    }
+
+    // Prevent keyboard modification on locked State select
+    document.getElementById('addr_state').addEventListener('keydown', function(e) {
+      if (this.dataset.locked === 'true' && e.key !== 'Tab') {
+        e.preventDefault();
+      }
+    });
+
+    document.getElementById('addr_post_office').addEventListener('change', function() {
+      const idx = parseInt(this.value, 10);
+      if (!Number.isNaN(idx) && currentPostOffices[idx]) {
+        applyPostOfficeDetails(currentPostOffices[idx]);
+      }
+    });
+
+    async function fetchPincodeDetails(pincode) {
+      if (!/^[1-9]\d{5}$/.test(pincode)) return;
+      if (pincode === lastFetchedPincode && !pinLookupInvalid) return;
+
+      if (pinAbortController) {
+        pinAbortController.abort();
+      }
+      const controller = new AbortController();
+      pinAbortController = controller;
+      const timeoutId = setTimeout(() => controller.abort('timeout'), 8000);
+
+      pinLookupInvalid = false;
+      setPincodeLoading(true);
+      clearFieldError('addr_pincode', 'err_pincode');
+      hidePostOfficeSelector();
+
+      const run = (async () => {
+        try {
+          const res = await fetch(`https://api.postalpincode.in/pincode/${encodeURIComponent(pincode)}`, {
+            method: 'GET',
+            signal: controller.signal
+          });
+
+          if (!res.ok) {
+            throw new Error(`HTTP ${res.status}`);
+          }
+
+          const payload = await res.json();
+          const result = Array.isArray(payload) ? payload[0] : payload;
+
+          // Ignore if user already changed the PIN code
+          if (document.getElementById('addr_pincode').value.trim() !== pincode) {
+            return;
+          }
+
+          setPincodeLoading(false);
+
+          if (result && result.Status === 'Success' && Array.isArray(result.PostOffice) && result.PostOffice.length > 0) {
+            lastFetchedPincode = pincode;
+            pinLookupInvalid = false;
+            currentPostOffices = result.PostOffice;
+
+            setLocationFieldsReadOnly(true);
+
+            // Prefer first Delivery branch, fallback to first record
+            let defaultIndex = currentPostOffices.findIndex(
+              (po) => (po.DeliveryStatus || '').toLowerCase() === 'delivery'
+            );
+            if (defaultIndex === -1) defaultIndex = 0;
+
+            const chosenPO = currentPostOffices[defaultIndex];
+            applyPostOfficeDetails(chosenPO);
+
+            if (currentPostOffices.length > 1) {
+              const wrapper = document.getElementById('postOfficeWrapper');
+              const select = document.getElementById('addr_post_office');
+              const badge = document.getElementById('postOfficeCountBadge');
+
+              if (select) {
+                select.innerHTML = '';
+                currentPostOffices.forEach((po, idx) => {
+                  const opt = document.createElement('option');
+                  opt.value = String(idx);
+                  const branchInfo = po.BranchType ? ` (${po.BranchType})` : '';
+                  opt.textContent = `${po.Name}${branchInfo}`;
+                  if (idx === defaultIndex) opt.selected = true;
+                  select.appendChild(opt);
+                });
+              }
+              if (badge) {
+                badge.textContent = `${currentPostOffices.length} Post Offices`;
+              }
+              if (wrapper) {
+                wrapper.style.display = 'block';
+              }
+              setPincodeStatus(
+                'success',
+                `<i class="fas fa-check-circle"></i> ${currentPostOffices.length} post offices found in ${chosenPO.District}, ${normalizeIndianState(chosenPO.State)}.`
+              );
+            } else {
+              hidePostOfficeSelector();
+              setPincodeStatus(
+                'success',
+                `<i class="fas fa-check-circle"></i> Post Office: ${chosenPO.Name}, ${chosenPO.District}, ${normalizeIndianState(chosenPO.State)}`
+              );
+            }
+          } else {
+            // Invalid PIN code returned by API
+            lastFetchedPincode = '';
+            pinLookupInvalid = true;
+            hidePostOfficeSelector();
+            setLocationFieldsReadOnly(true);
+            document.getElementById('addr_district').value = '';
+            document.getElementById('addr_state').value = '';
+            setPincodeStatus('', '');
+            setFieldError('addr_pincode', 'err_pincode', 'Invalid PIN code. No post office found for this PIN code.');
+          }
+        } catch (err) {
+          if (err.name === 'AbortError' && controller.signal.reason !== 'timeout') {
+            return;
+          }
+          // Ignore if user already edited PIN code
+          if (document.getElementById('addr_pincode').value.trim() !== pincode) {
+            return;
+          }
+          console.warn('PIN code lookup failed:', err);
+          setPincodeLoading(false);
+          lastFetchedPincode = '';
+          pinLookupInvalid = false;
+          hidePostOfficeSelector();
+          // Graceful fallback: allow manual entry if external API fails
+          setLocationFieldsReadOnly(false);
+          setPincodeStatus(
+            'warning',
+            '<i class="fas fa-exclamation-triangle"></i> Could not auto-fetch PIN details. Please select State and enter District &amp; City manually.'
+          );
+        } finally {
+          clearTimeout(timeoutId);
+          if (pinAbortController === controller) {
+            pinAbortController = null;
+          }
+          activePinPromise = null;
+        }
+      })();
+
+      activePinPromise = run;
+      return run;
+    }
+
+    // Real-time digit filtering for numeric fields
+    document.getElementById('addr_phone').addEventListener('input', function() {
+      this.value = this.value.replace(/\D/g, '').slice(0, 10);
+      clearFieldError('addr_phone', 'err_phone');
+    });
+
+    document.getElementById('addr_pincode').addEventListener('input', function() {
+      const cleaned = this.value.replace(/\D/g, '').slice(0, 6);
+      this.value = cleaned;
+      clearFieldError('addr_pincode', 'err_pincode');
+      hideFormServerAlert();
+
+      if (cleaned.length < 6) {
+        if (lastFetchedPincode || pinLookupInvalid || pinAbortController || document.getElementById('addr_district').value || document.getElementById('addr_state').value) {
+          resetPinAutoFill();
+        }
+        return;
+      }
+
+      if (!/^[1-9]\d{5}$/.test(cleaned)) {
+        resetPinAutoFill();
+        setFieldError('addr_pincode', 'err_pincode', 'Please enter a valid 6-digit PIN code.');
+        return;
+      }
+
+      fetchPincodeDetails(cleaned);
+    });
+
+    document.getElementById('addr_alt_phone').addEventListener('input', function() {
+      this.value = this.value.replace(/\D/g, '').slice(0, 10);
+      clearFieldError('addr_alt_phone', 'err_alt_phone');
+    });
+
+    // Real-time input clear listeners
+    [
+      ['addr_name', 'err_name'],
+      ['addr_house', 'err_house'],
+      ['addr_street', 'err_street'],
+      ['addr_landmark', 'err_landmark'],
+      ['addr_city', 'err_city'],
+      ['addr_district', 'err_district'],
+      ['addr_state', 'err_state']
+    ].forEach(([inpId, errId]) => {
+      const el = document.getElementById(inpId);
+      if (el) {
+        el.addEventListener('input', () => {
+          clearFieldError(inpId, errId);
+          hideFormServerAlert();
+        });
+        el.addEventListener('change', () => {
+          clearFieldError(inpId, errId);
+          hideFormServerAlert();
+        });
+      }
+    });
+
+    // Client-side address validation adhering to all rules; returns first invalid element or null
+    function validateAddressForm() {
+      let firstInvalidEl = null;
+      const markInvalid = (inputId, errorId, msg) => {
+        setFieldError(inputId, errorId, msg);
+        if (!firstInvalidEl) {
+          firstInvalidEl = document.getElementById(inputId);
+        }
+      };
+
+      const name = document.getElementById('addr_name').value.trim();
+      const phone = document.getElementById('addr_phone').value.trim();
+      const house = document.getElementById('addr_house').value.trim();
+      const street = document.getElementById('addr_street').value.trim();
+      const landmark = document.getElementById('addr_landmark').value.trim();
+      const pincode = document.getElementById('addr_pincode').value.trim();
+      const city = document.getElementById('addr_city').value.trim();
+      const district = document.getElementById('addr_district').value.trim();
+      const state = document.getElementById('addr_state').value.trim();
+      const altPhone = document.getElementById('addr_alt_phone').value.trim();
+
+      // 1. Full Name: 3 - 50 chars, letters and spaces only
+      if (!name) {
+        markInvalid('addr_name', 'err_name', 'Full Name is required.');
+      } else if (name.length < 3 || name.length > 50) {
+        markInvalid('addr_name', 'err_name', 'Full Name must be between 3 and 50 characters.');
+      } else if (!/^[A-Za-z\s]+$/.test(name)) {
+        markInvalid('addr_name', 'err_name', 'Full Name can only contain letters and spaces.');
+      }
+
+      // 2. Mobile Number: exactly 10 digits, starts with 6, 7, 8, or 9
+      if (!phone) {
+        markInvalid('addr_phone', 'err_phone', 'Mobile Number is required.');
+      } else if (!/^[6-9]\d{9}$/.test(phone)) {
+        markInvalid('addr_phone', 'err_phone', 'Please enter a valid 10-digit Indian mobile number starting with 6, 7, 8, or 9.');
+      }
+
+      // 3. House / Building Name: 3 - 100 chars
+      if (!house) {
+        markInvalid('addr_house', 'err_house', 'House / Building Name is required.');
+      } else if (house.length < 3 || house.length > 100) {
+        markInvalid('addr_house', 'err_house', 'House / Building Name must be between 3 and 100 characters.');
+      }
+
+      // 4. Street / Locality: 3 - 100 chars
+      if (!street) {
+        markInvalid('addr_street', 'err_street', 'Street / Locality is required.');
+      } else if (street.length < 3 || street.length > 100) {
+        markInvalid('addr_street', 'err_street', 'Street / Locality must be between 3 and 100 characters.');
+      }
+
+      // 5. Landmark (Optional): max 100 chars
+      if (landmark && landmark.length > 100) {
+        markInvalid('addr_landmark', 'err_landmark', 'Landmark cannot exceed 100 characters.');
+      }
+
+      // 6. PIN Code: exactly 6 digits, cannot start with 0, and must not be a known-invalid PIN
+      if (!pincode) {
+        markInvalid('addr_pincode', 'err_pincode', 'PIN Code is required.');
+      } else if (!/^[1-9]\d{5}$/.test(pincode)) {
+        markInvalid('addr_pincode', 'err_pincode', 'Please enter a valid 6-digit PIN code.');
+      } else if (pinLookupInvalid) {
+        markInvalid('addr_pincode', 'err_pincode', 'Invalid PIN code. No post office found for this PIN code.');
+      }
+
+      // 7. City: 2 - 50 chars, letters only
+      if (!city) {
+        markInvalid('addr_city', 'err_city', 'City is required.');
+      } else if (city.length < 2 || city.length > 50) {
+        markInvalid('addr_city', 'err_city', 'City must be between 2 and 50 characters.');
+      } else if (!/^[A-Za-z\s.-]+$/.test(city)) {
+        markInvalid('addr_city', 'err_city', 'City can only contain letters and spaces.');
+      }
+
+      // 8. District: 2 - 50 chars, letters only
+      if (!district) {
+        markInvalid('addr_district', 'err_district', 'District is required.');
+      } else if (district.length < 2 || district.length > 50) {
+        markInvalid('addr_district', 'err_district', 'District must be between 2 and 50 characters.');
+      } else if (!/^[A-Za-z\s.-]+$/.test(district)) {
+        markInvalid('addr_district', 'err_district', 'District can only contain letters and spaces.');
+      }
+
+      // 9. State: required valid selection
+      if (!state) {
+        markInvalid('addr_state', 'err_state', 'State is required.');
+      }
+
+      // Optional Alternate Phone
+      if (altPhone && !/^[6-9]\d{9}$/.test(altPhone)) {
+        markInvalid('addr_alt_phone', 'err_alt_phone', 'Alternate phone must be a 10-digit number starting with 6, 7, 8, or 9.');
+      }
+
+      return { isValid: !firstInvalidEl, firstInvalidEl };
+    }
+
+    function focusFirstInvalid(el) {
+      if (!el) return;
+      el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      try {
+        el.focus({ preventScroll: true });
+      } catch (_) {
+        el.focus();
+      }
+    }
+
+    function escapeHtml(str) {
+      if (!str) return '';
+      return String(str).replace(/[&<>'"]/g, (tag) => ({
+        '&': '&amp;',
+        '<': '&lt;',
+        '>': '&gt;',
+        "'": '&#39;',
+        '"': '&quot;'
+      }[tag] || tag));
+    }
+
+    function appendNewAddressCard(address) {
+      const grid = document.getElementById('addressGrid');
+      if (!grid || !address) return;
+
+      const emptyState = document.getElementById('emptyAddressState');
+      if (emptyState) emptyState.remove();
+
+      const card = document.createElement('div');
+      card.className = 'address-card' + (address.is_default ? ' default' : '');
+
+      const streetLine = (address.house_name && address.street)
+        ? `<strong>${escapeHtml(address.house_name)}</strong>, ${escapeHtml(address.street)}<br>`
+        : `${escapeHtml(address.address_line)}<br>`;
+
+      const landmarkLine = address.landmark ? `Landmark: ${escapeHtml(address.landmark)}<br>` : '';
+      const altPhonePart = address.alternate_phone ? ` | Alt: ${escapeHtml(address.alternate_phone)}` : '';
+      const setDefaultLink = !address.is_default
+        ? `<a href="javascript:void(0)" class="action-link" onclick="setDefault('${escapeHtml(address._id)}')"><i class="fas fa-check-circle"></i> Set Default</a>`
+        : '';
+
+      card.innerHTML = `
+        ${address.is_default ? '<span class="badge-default">Default</span>' : ''}
+        <span class="address-name">${escapeHtml(address.name)}</span>
+        <p class="address-details">
+          ${streetLine}
+          ${landmarkLine}
+          ${escapeHtml(address.city)}, ${escapeHtml(address.district)}<br>
+          ${escapeHtml(address.state)} - ${escapeHtml(address.pincode)}<br>
+          ${escapeHtml(address.country || 'India')}<br>
+          <i class="fas fa-phone" style="font-size: 11px; margin-right: 4px;"></i> ${escapeHtml(address.phone)}${altPhonePart}
+        </p>
+        <div class="address-actions">
+          <a href="/address/edit/${escapeHtml(address._id)}" class="action-link">
+            <i class="fas fa-edit"></i> Edit
+          </a>
+          <a href="javascript:void(0)" class="action-link delete" onclick="deleteAddress('${escapeHtml(address._id)}')">
+            <i class="fas fa-trash"></i> Delete
+          </a>
+          ${setDefaultLink}
+        </div>
+      `;
+
+      grid.appendChild(card);
+    }
+
+    // Handle AJAX submission preserving entered values on any failure
+    document.getElementById('newAddressForm').addEventListener('submit', async function(e) {
+      e.preventDefault();
+      hideFormServerAlert();
+
+      // If PIN lookup is still in flight, wait for it so auto-populated State/District are ready
+      if (activePinPromise) {
+        await activePinPromise;
+      }
+
+      const { isValid, firstInvalidEl } = validateAddressForm();
+      if (!isValid) {
+        focusFirstInvalid(firstInvalidEl);
+        return;
+      }
+
+      const saveBtn = document.getElementById('saveAddrBtn');
+      saveBtn.disabled = true;
+      saveBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Saving Address...';
+
+      const formData = {
+        name: document.getElementById('addr_name').value.trim(),
+        phone: document.getElementById('addr_phone').value.trim(),
+        house_name: document.getElementById('addr_house').value.trim(),
+        street: document.getElementById('addr_street').value.trim(),
+        landmark: document.getElementById('addr_landmark').value.trim(),
+        pincode: document.getElementById('addr_pincode').value.trim(),
+        city: document.getElementById('addr_city').value.trim(),
+        district: document.getElementById('addr_district').value.trim(),
+        state: document.getElementById('addr_state').value.trim(),
+        country: 'India',
+        alternate_phone: document.getElementById('addr_alt_phone').value.trim()
+      };
+
+      try {
+        const response = await fetch('/address/add', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'Accept': 'application/json'
+          },
+          body: JSON.stringify(formData)
+        });
+
+        const result = await response.json();
+
+        if (result.success) {
+          appendNewAddressCard(result.address);
+          this.reset();
+          resetPinAutoFill();
+          document.getElementById('addressFormSection').style.display = 'none';
+          const showFormBtn = document.getElementById('showFormBtn');
+          if (showFormBtn) showFormBtn.style.display = 'inline-flex';
+
+          showPageAlert(result.message || 'Address added successfully!');
+          document.querySelector('.address-section')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        } else {
+          // Map server field-specific errors directly below inputs without popup alerts
+          let firstServerInvalid = null;
+          if (result.errors) {
+            const fieldMap = [
+              ['name', 'addr_name', 'err_name'],
+              ['phone', 'addr_phone', 'err_phone'],
+              ['house_name', 'addr_house', 'err_house'],
+              ['street', 'addr_street', 'err_street'],
+              ['landmark', 'addr_landmark', 'err_landmark'],
+              ['pincode', 'addr_pincode', 'err_pincode'],
+              ['city', 'addr_city', 'err_city'],
+              ['district', 'addr_district', 'err_district'],
+              ['state', 'addr_state', 'err_state'],
+              ['country', 'addr_country', 'err_country'],
+              ['alternate_phone', 'addr_alt_phone', 'err_alt_phone']
+            ];
+            fieldMap.forEach(([key, inpId, errId]) => {
+              if (result.errors[key]) {
+                setFieldError(inpId, errId, result.errors[key]);
+                if (!firstServerInvalid) {
+                  firstServerInvalid = document.getElementById(inpId);
+                }
+              }
+            });
+          }
+
+          if (firstServerInvalid) {
+            focusFirstInvalid(firstServerInvalid);
+          } else {
+            showFormServerAlert(result.message || 'Could not save address. Please check your inputs and try again.');
+          }
+        }
+      } catch (err) {
+        console.error('Save address error:', err);
+        showFormServerAlert('Unable to connect to the server. Your entered details have been preserved—please try again.');
+      } finally {
+        saveBtn.disabled = false;
+        saveBtn.innerHTML = '<i class="fas fa-check"></i> Save Address';
+      }
+    });
 
     function deleteAddress(id) {
       Swal.fire({
@@ -452,11 +1429,17 @@
       form.submit();
     }
 
+    // Destroy NiceSelect if attached to address dropdown
+    if (window.jQuery && $.fn.niceSelect) {
+      $('#addr_state').niceSelect('destroy');
+    }
+
     // Alerts
     const params = new URLSearchParams(window.location.search);
     if (params.get("success")) Swal.fire('Saved!', 'Address added successfully', 'success');
     if (params.get("deleted")) Swal.fire('Deleted!', 'Address has been removed', 'success');
     if (params.get("updated")) Swal.fire('Updated!', 'Address updated successfully', 'success');
+    if (params.get("error")) Swal.fire('Notice', decodeURIComponent(params.get("error")), 'error');
   </script>
 </body>
 </html>

@@ -17,6 +17,7 @@
   <link rel="stylesheet" href="/css/header.css" type="text/css">
     <link rel="stylesheet" href="/css/shop.css">
     <link rel="shortcut icon" href="/img/hero/cr.jpg" type="image/png">
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
 </head>
 <body>
        
@@ -79,7 +80,7 @@
                 <!-- Price Filter -->
                 <div class="filter-section">
                     <h3 class="filter-title">
-                        <i class="fas fa-dollar-sign"></i> Price Range
+                        <i class="fas fa-indian-rupee-sign"></i> Price Range
                     </h3>
                     <form method="GET" action="/shop" class="price-filter-form">
                         <input type="number" name="minPrice" placeholder="Min Price" value="<%= minPrice || '' %>" />
@@ -168,7 +169,7 @@
                                             <% } %>
                                         <% } %>
                                     </div>
-                              <h5>$<%= products[i].salesPrice %></h5>
+                              <h5>₹<%= products[i].salesPrice %></h5>
  </div>
 <div class="product-actions">
 
@@ -292,18 +293,56 @@ async function addToCart(productId) {
 }
 
 async function addToWishlist(productId) {
-  const response = await fetch("/add-to-wishlist", {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ productId })
-  });
+  try {
+    const response = await fetch("/add-to-wishlist", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ productId })
+    });
 
-  const data = await response.json();
+    const data = await response.json();
 
-  if (data.success) {
-    alert("Added to wishlist ❤️");
-  } else {
-    alert(data.message);
+    if (data.success) {
+      const wishlistCountEl = document.getElementById("wishlist-count");
+      if (wishlistCountEl && data.count !== undefined) {
+        wishlistCountEl.textContent = data.count;
+      }
+      Swal.fire({
+        icon: "success",
+        title: "Added to Wishlist!",
+        text: "Product added to your wishlist ❤️",
+        showConfirmButton: false,
+        timer: 1500
+      });
+    } else {
+      if (data.message === "Login required") {
+        Swal.fire({
+          icon: "warning",
+          title: "Login Required",
+          text: "Please login to add items to your wishlist.",
+          showCancelButton: true,
+          confirmButtonText: "Login Now",
+          cancelButtonText: "Cancel",
+          confirmButtonColor: "#111"
+        }).then((result) => {
+          if (result.isConfirmed) {
+            window.location.href = "/login";
+          }
+        });
+      } else {
+        Swal.fire({
+          icon: "error",
+          title: "Oops...",
+          text: data.message || "Failed to add to wishlist"
+        });
+      }
+    }
+  } catch (err) {
+    Swal.fire({
+      icon: "error",
+      title: "Error",
+      text: "Something went wrong. Please try again."
+    });
   }
 }
 
@@ -326,18 +365,51 @@ async function removeFromWishlist(productId) {
 
 // Move to Cart
 async function moveToCart(productId) {
-  const response = await fetch("/move-to-cart", {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ productId })
-  });
+  try {
+    const response = await fetch("/move-to-cart", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ productId })
+    });
 
-  const data = await response.json();
+    const data = await response.json();
 
-  if (data.success) {
-    location.reload();
-  } else {
-    alert(data.message);
+    if (data.success) {
+      Swal.fire({
+        icon: "success",
+        title: "Moved to Cart!",
+        timer: 1200,
+        showConfirmButton: false
+      }).then(() => location.reload());
+    } else {
+      if (data.message === "Login required") {
+        Swal.fire({
+          icon: "warning",
+          title: "Login Required",
+          text: "Please login to move items to your cart.",
+          showCancelButton: true,
+          confirmButtonText: "Login Now",
+          cancelButtonText: "Cancel",
+          confirmButtonColor: "#111"
+        }).then((result) => {
+          if (result.isConfirmed) {
+            window.location.href = "/login";
+          }
+        });
+      } else {
+        Swal.fire({
+          icon: "error",
+          title: "Error",
+          text: data.message || "Failed to move to cart"
+        });
+      }
+    }
+  } catch (err) {
+    Swal.fire({
+      icon: "error",
+      title: "Error",
+      text: "Something went wrong."
+    });
   }
 }
     </script>

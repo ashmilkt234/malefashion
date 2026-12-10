@@ -11,6 +11,7 @@
     "connect-flash": "^0.1.1",
     "dotenv": "^16.5.0",
     "ejs": "^3.1.10",
+    "exceljs": "^4.4.0",
     "express": "^5.1.0",
     "express-session": "^1.18.1",
     "mongodb": "^6.17.0",
@@ -20,7 +21,9 @@
     "nodemailer": "^7.0.5",
     "passport": "^0.7.0",
     "passport-google-oauth20": "^2.0.0",
+    "pdfkit": "^0.21.0",
     "puppeteer": "^24.39.1",
+    "razorpay": "^2.9.8",
     "sharp": "^0.34.3"
   },
   "devDependencies": {
