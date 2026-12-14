@@ -260,8 +260,8 @@
             `;
 
             // Send AJAX request to delete from server
-            fetch('/admin/deleteSingleImage', {
-                method: 'POST',
+            fetch('/admin/deleteImage', {
+                method: 'DELETE',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({
                     imageNameToServer: imageName,

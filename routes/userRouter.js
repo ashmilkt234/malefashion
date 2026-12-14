@@ -98,14 +98,18 @@ router.post("/address/add", addressController.addAddress);
 router.get("/address/edit/:id", addressController.editAddressPage);
 router.post("/address/edit/:id", addressController.updateAddress);
 router.put("/address/edit/:id", addressController.updateAddress);
+router.delete("/address/:id/delete", addressController.deleteAddress);
 router.post("/address/:id/delete", addressController.deleteAddress);
+router.patch("/address/:id/default", addressController.setDefaultAddress);
 router.post("/address/:id/default", addressController.setDefaultAddress);
 
 
 //Cart
 router.get("/cart",cartController.loadCart);
 router.post("/cart/add",cartController.addToCart);
+router.delete("/cart/remove",cartController.removeFromCart);
 router.post("/cart/remove",cartController.removeFromCart);
+router.patch("/cart/update",cartController.updateCartQuantity);
 router.post("/cart/update",cartController.updateCartQuantity);
 router.put("/cart/update",cartController.updateCartQuantity);
 
@@ -114,6 +118,7 @@ router.put("/cart/update",cartController.updateCartQuantity);
 //wishlist
 router.get("/wishlist",wishlistController.loadWishlist);
 router.post("/add-to-wishlist",wishlistController.addToWishlist);
+router.delete("/remove-from-wishlist",wishlistController.removeFromWishlist);
 router.post("/remove-from-wishlist",wishlistController.removeFromWishlist);
 router.get("/wishlist/status",wishlistController.getWishlistStatus);
 router.post("/move-to-cart",wishlistController.moveToCart);
@@ -123,9 +128,11 @@ router.get("/checkout",checkoutController.loadCheckout);
 router.get("/payment",checkoutController.getPaymentPage);
 router.get("/payment-failed", checkoutController.getPaymentFailedPage);
 router.post("/apply-coupon", userAuth, checkoutController.applyCoupon);
+router.delete("/remove-coupon", userAuth, checkoutController.removeCoupon);
 router.post("/remove-coupon", userAuth, checkoutController.removeCoupon);
 router.get("/available-coupons", userAuth, checkoutController.getAvailableCoupons);
 router.post("/checkout/apply-coupon", userAuth, checkoutController.applyCoupon);
+router.delete("/checkout/remove-coupon", userAuth, checkoutController.removeCoupon);
 router.post("/checkout/remove-coupon", userAuth, checkoutController.removeCoupon);
 router.post("/place-order",checkoutController.placeOrder);
 router.post('/checkout/proceed', checkoutController.proceedToPayment);
@@ -141,9 +148,13 @@ router.get(["/coupons", "/coupon"], (req, res) => res.redirect("/admin/coupons")
 //order
 router.get("/order",orderController.listOrder);
 router.get("/order/:id",orderController.orderDetail);
+router.patch("/order/:id/cancel",orderController.cancelOrder);
 router.post("/order/:id/cancel",orderController.cancelOrder);
+router.patch("/order/:id/cancel-item",orderController.cancelItem);
 router.post("/order/:id/cancel-item",orderController.cancelItem);
+router.patch("/order/:id/return",orderController.returnOrder);
 router.post("/order/:id/return",orderController.returnOrder);
+router.patch("/order/:id/return-item",orderController.returnItem);
 router.post("/order/:id/return-item",orderController.returnItem);
 router.get("/order/:id/invoice",orderController.downloadInvoice);
 router.get("/order-success",orderController.orderSuccess);
@@ -158,6 +169,7 @@ router.post("/profile/resend-username-otp", userProfile.resendUsernameOtp);
 router.get('/profile/check-email', userProfile.checkEmailExist)
 router.post("/profile/resend-email-otp",userProfile.resendEmailOtp)
 router.post("/profile/upload",multerProfile.single("profilePicture"),userProfile.uploadProfilePicture);
+router.delete('/profile/remove-photo', userProfile.removeProfilePhoto);
 router.get('/profile/remove-photo', userProfile.removeProfilePhoto);
 
 // ─── Wallet ───────────────────────────────────────────────────────────────────

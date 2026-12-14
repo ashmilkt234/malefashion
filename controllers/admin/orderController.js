@@ -169,7 +169,7 @@ const updateOrder = async (req, res) => {
 
         // Refund if online paid
         if (order.paymentMethod && order.paymentMethod.toLowerCase() !== "cod" && order.paymentStatus === "Paid") {
-          const totalRefund = order.totalAmount || (refundAmount * 1.05 + (order.deliveryCharge || 50));
+          const totalRefund = refundAmount;
           await creditWallet(
             order.userId,
             totalRefund,
@@ -260,7 +260,7 @@ const cancelOrder = async (req, res) => {
 
     // Process refund if online payment (not COD)
     if (order.paymentMethod && order.paymentMethod.toLowerCase() !== "cod") {
-      const totalRefund = order.totalAmount || (refundAmount * 1.05 + 50);
+      const totalRefund = refundAmount;
       await creditWallet(
         order.userId,
         totalRefund,
@@ -330,7 +330,7 @@ const cancelItem = async (req, res) => {
 
     // Process refund if online payment (not COD)
     if (order.paymentMethod && order.paymentMethod.toLowerCase() !== "cod") {
-      const itemRefund = (item.price * item.quantity) * 1.05; // 5% tax
+      const itemRefund = item.price * item.quantity;
       await creditWallet(
         order.userId,
         itemRefund,
@@ -462,7 +462,7 @@ const approveItemReturn = async (req, res) => {
 
     // Refund item amount to wallet for online-paid orders
     if (order.paymentMethod && order.paymentMethod.toLowerCase() !== "cod" && order.paymentStatus === "Paid") {
-      const itemRefund = (item.price * item.quantity) * 1.05; // 5% tax
+      const itemRefund = item.price * item.quantity;
       await creditWallet(
         order.userId,
         itemRefund,

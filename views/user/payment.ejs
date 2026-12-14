@@ -361,10 +361,6 @@
           <span>₹<%= parseFloat(total || 0).toFixed(2) %></span>
         </div>
 
-        <button class="summary-continue" onclick="document.getElementById('proceedBtn').click()">
-          CONTINUE
-        </button>
-
       </div>
     </div>
 
@@ -746,9 +742,15 @@ async function openCouponModal() {
 }
 
 function applyFromModal(code) {
-  const modalEl = document.getElementById('couponModal');
-  const modalInstance = bootstrap.Modal.getInstance(modalEl);
-  if (modalInstance) modalInstance.hide();
+  try {
+    const modalEl = document.getElementById('couponModal');
+    if (typeof bootstrap !== 'undefined' && bootstrap.Modal) {
+      const modalInstance = bootstrap.Modal.getInstance(modalEl) || bootstrap.Modal.getOrCreateInstance(modalEl);
+      if (modalInstance) modalInstance.hide();
+    } else if (typeof $ !== 'undefined' && $.fn.modal) {
+      $(modalEl).modal('hide');
+    }
+  } catch (e) {}
   applyCoupon(code);
 }
 </script>

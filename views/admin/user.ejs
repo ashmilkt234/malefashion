@@ -134,7 +134,7 @@ document.addEventListener("click", (e) => {
       confirmButtonText: "Yes, Block"
     }).then(async (result) => {
       if (result.isConfirmed) {
-        await fetch(`/admin/user/${id}/block`, { method: "POST" });
+        await fetch(`/admin/user/${id}/block`, { method: "PATCH" });
         location.reload();
       }
     });
@@ -150,7 +150,7 @@ document.addEventListener("click", (e) => {
       confirmButtonText: "Yes, Unblock"
     }).then(async (result) => {
       if (result.isConfirmed) {
-        await fetch(`/admin/user/${id}/unblock`, { method: "POST" });
+        await fetch(`/admin/user/${id}/unblock`, { method: "PATCH" });
         location.reload();
       }
     });

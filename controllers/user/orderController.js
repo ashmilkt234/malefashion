@@ -106,7 +106,7 @@ const cancelOrder = async (req, res) => {
 
     // Process refund if online payment (not COD)
     if (order.paymentMethod && order.paymentMethod.toLowerCase() !== "cod" && order.paymentStatus === "Paid") {
-      const totalRefund = order.totalAmount || (refundAmount * 1.05 + 50);
+      const totalRefund = refundAmount;
       await creditWallet(
         order.userId,
         totalRefund,
@@ -178,7 +178,7 @@ const cancelItem=async(req,res)=>{
 
     // Process refund if online payment (not COD)
     if (order.paymentMethod && order.paymentMethod.toLowerCase() !== "cod" && order.paymentStatus === "Paid") {
-      const itemRefund = (item.price * item.quantity) * 1.05; // including 5% tax
+      const itemRefund = item.price * item.quantity;
       await creditWallet(
         order.userId,
         itemRefund,

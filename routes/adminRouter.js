@@ -36,7 +36,9 @@ router.get("/dashboard",adminAuth, adminDashboardController.loadDashboard);
 
 //  Users -----------------
 router.get("/user", adminAuth, adminUserController.userInfo);
+router.patch("/user/:id/block", adminAuth, adminUserController.userBlocked);
 router.post("/user/:id/block", adminAuth, adminUserController.userBlocked);
+router.patch("/user/:id/unblock", adminAuth, adminUserController.userunBlocked);
 router.post("/user/:id/unblock", adminAuth, adminUserController.userunBlocked);
 
 router.post("/logout", adminAuth, adminAuthController.logout);
@@ -46,6 +48,7 @@ router.post("/logout", adminAuth, adminAuthController.logout);
 router.get("/category", adminAuth, categoryController.categoryInfo); 
 router.post("/addCategory", adminAuth, categoryController.addCategory);
 router.post("/addCategoryOffer", adminAuth, categoryController.addCategoryOffer);
+router.delete("/removeCategoryOffer", adminAuth, categoryController.removeCategoryOffer);
 router.post("/removeCategoryOffer", adminAuth, categoryController.removeCategoryOffer);
 router.get("/addCategory", adminAuth, categoryController.loadAddCategory)
 router.get("/listCategory",adminAuth,categoryController.getListCategory)
@@ -53,7 +56,9 @@ router.get("/unlistCategory",adminAuth,categoryController.getUnlistCategory)
 router.get(["/category/edit/:id", "/edit/:id"], adminAuth, categoryController.loadEditCategory);
 router.post(["/category/edit/:id", "/edit/:id"], adminAuth, upload.none(), categoryController.editCategory);
 router.put(["/category/edit/:id", "/edit/:id"], adminAuth, upload.none(), categoryController.editCategory);
+router.delete("/category/delete/:id",adminAuth,categoryController.softDeletecategory)
 router.post("/category/delete/:id",adminAuth,categoryController.softDeletecategory)
+router.patch("/category/restore/:id",adminAuth,categoryController.restorecategory)
 router.post("/category/restore/:id",adminAuth,categoryController.restorecategory)
 // ----------------- Products -----------------
 
@@ -74,26 +79,37 @@ router.put("/editProduct/:id",adminAuth,uploads.array("productImage",3),productC
 router.delete("/deleteImage",adminAuth,productController.deleteSingleImage)
 
 
+router.delete("/product/:id/soft-delete",adminAuth,productController.softDelete)
 router.post("/product/:id/soft-delete",adminAuth,productController.softDelete)
 
+router.patch("/product/:id/restore",adminAuth,productController.restore)
 router.post("/product/:id/restore",adminAuth,productController.restore)
 
 router.post("/addProductOffer", adminAuth, productController.addProductOffer);
+router.delete("/removeProductOffer", adminAuth, productController.removeProductOffer);
 router.post("/removeProductOffer", adminAuth, productController.removeProductOffer);
 
 router.get("/orders", orderController.loadOrders)
 router.get("/orders/edit/:id",orderController.editOrderPage)
 router.post("/orders/edit/:id",orderController.updateOrder)
 router.put("/orders/edit/:id",orderController.updateOrder)
+router.patch("/orders/cancel/:id",orderController.cancelOrder)
 router.get("/orders/cancel/:id",orderController.cancelOrder)
+router.patch("/orders/approve-return/:id", orderController.approveReturn)
 router.post("/orders/approve-return/:id", orderController.approveReturn)
+router.patch("/orders/reject-return/:id", orderController.rejectReturn)
 router.post("/orders/reject-return/:id", orderController.rejectReturn)
+router.patch("/orders/:orderId/approve-item-return/:itemId", orderController.approveItemReturn)
 router.post("/orders/:orderId/approve-item-return/:itemId", orderController.approveItemReturn)
+router.patch("/orders/:orderId/reject-item-return/:itemId", orderController.rejectItemReturn)
 router.post("/orders/:orderId/reject-item-return/:itemId", orderController.rejectItemReturn)
+router.patch("/orders/:orderId/cancel-item/:itemId", orderController.cancelItem)
 router.post("/orders/:orderId/cancel-item/:itemId", orderController.cancelItem)
 
 router.get("/inventory", inventoryController.loadInventory)
+router.patch("/inventory/adjust", inventoryController.adjustStock)
 router.post("/inventory/adjust", inventoryController.adjustStock)
+router.patch("/orders/mark-returned/:id", orderController.markReturned);
 router.get("/orders/mark-returned/:id", orderController.markReturned);
 
 // ----------------- Coupons -----------------
@@ -104,7 +120,9 @@ router.post(["/coupons/add", "/coupon/add"], adminAuth, couponController.addCoup
 router.get(["/coupons/edit/:id", "/coupon/edit/:id"], adminAuth, couponController.loadEditCoupon);
 router.post(["/coupons/edit/:id", "/coupon/edit/:id"], adminAuth, couponController.editCoupon);
 router.put(["/coupons/edit/:id", "/coupon/edit/:id"], adminAuth, couponController.editCoupon);
+router.patch(["/coupons/toggle/:id", "/coupon/toggle/:id"], adminAuth, couponController.toggleCoupon);
 router.post(["/coupons/toggle/:id", "/coupon/toggle/:id"], adminAuth, couponController.toggleCoupon);
+router.delete(["/coupons/delete/:id", "/coupon/delete/:id"], adminAuth, couponController.deleteCoupon);
 router.post(["/coupons/delete/:id", "/coupon/delete/:id"], adminAuth, couponController.deleteCoupon);
 
 // ----------------- Sales Report -----------------

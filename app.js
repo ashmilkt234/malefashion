@@ -20,6 +20,9 @@ const blockCheck = require("./middleware/blockMiddleware")
 //connect to database
 db()
 //Middleware
+app.use("/uploads", express.static(path.join(__dirname, "public/uploads")));
+app.use(express.static(path.join(__dirname, "public")));
+
 app.use(express.json())
 app.use(express.urlencoded({ extended: true }))
 const adminSession = session({
@@ -77,10 +80,6 @@ app.use(blockCheck);
 app.use(attachUser)
 app.use(cartCountMiddleware)
 app.use(wishlistCountMiddleware)
-
-app.use("/uploads", express.static(path.join(__dirname, "public/uploads")));
-
-app.use(express.static(path.join(__dirname, "public")));
 
 
 
