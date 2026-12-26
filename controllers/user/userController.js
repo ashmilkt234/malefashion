@@ -128,8 +128,7 @@ console.log("Gmail SMTP Connected:", isConnected);
       }
 
       const otp = generateOtp();
-      console.log("Resend OTP:", otp);
-      const hashedOtp = await bcrypt.hash(otp, 10);
+      const hashedOtp = await bcrypt.hash(otp, 8);
 
       await Otp.deleteMany({ email, purpose });
 
@@ -140,13 +139,15 @@ console.log("Gmail SMTP Connected:", isConnected);
         expiresAt: new Date(Date.now() + 2 * 60 * 1000)
       });
 
-      const emailSent = await sendVerificationEmail(email, otp);
-      if (!emailSent) {
-        return res.status(400).json({ success: false, message: "Failed to send OTP email. Please check your credentials or try again later." });
-      }
+      // Send email in the background so the response returns immediately
+      sendVerificationEmail(email, otp)
+        .then((sent) => {
+          if (!sent) console.error("Failed to send OTP email to:", email);
+        })
+        .catch((err) => console.error("OTP email error:", err));
 
       console.log("OTP email sent successfully");
-      return res.status(500).json({ success: true, message: "OTP resent successfully" });
+      return res.status(200).json({ success: true, message: "OTP resent successfully" });
     } catch (error) {
       console.error("resendOtp error:", error);
       return res.status(500).json({ success: false, message: "Server error while resending OTP" });

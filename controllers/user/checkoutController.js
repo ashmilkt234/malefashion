@@ -179,8 +179,11 @@ const proceedToPayment = async (req, res) => {
     });
 
     console.log("[PROCEED] Session after save:", req.session.checkout);
-
-    res.status(500).json({ success: true, render: "/payment" });
+return res.status(200).json({
+  success: true,
+  render: "/payment"
+});
+  
   } catch (error) {
     console.error("Proceed to payment error:", error);
     res.status(500).json({ success: false, message: "Something went wrong" });
@@ -200,8 +203,11 @@ const placeOrder = async (req, res) => {
     if (!checkout.selectedAddress) {
       return res.status(400).json({ success: false, message: "No address selected" });
     }
-
-    const address = await Address.findById(checkout.selectedAddress);
+const address = await Address.findOne({
+  _id: checkout.selectedAddress,
+  user_id: userId
+});
+   
     if (!address) {
       return res.status(400).json({ success: false, message: "Invalid address" });
     }
@@ -847,14 +853,7 @@ const getPaymentFailedPage = async (req, res) => {
     });
   }
 };
-const paymentFailed = async (req, res) => {
-  try {
-    res.render('user/payment-failed');
-  } catch (error) {
-    console.error('Payment failed page error:', error);
-    res.status(500).send('Internal Server Error');
-  }
-};
+
 
 module.exports = {
   loadCheckout,
@@ -867,6 +866,6 @@ module.exports = {
   verifyRazorpayPayment,
   applyCoupon: couponController.applyCoupon,
   removeCoupon: couponController.removeCoupon,
-  getAvailableCoupons: couponController.getAvailableCoupons,paymentFailed 
+  getAvailableCoupons: couponController.getAvailableCoupons,
 
 };

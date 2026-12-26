@@ -140,7 +140,6 @@ router.post('/checkout/add-address', checkoutController.addAddressFromCheckout);
 router.post("/razorpay/create-order", checkoutController.createRazorpayOrder);
 router.post("/razorpay/verify-payment", checkoutController.verifyRazorpayPayment);
 
-router.get('/payment-failed',checkoutController.paymentFailed )
 
 // coupon fallback
 router.get(["/coupons", "/coupon"], (req, res) => res.redirect("/admin/coupons"));

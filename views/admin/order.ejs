@@ -86,8 +86,24 @@
             <%= new Date(order.createdAt).toLocaleDateString() %>
           </td>
 
-          <td>
-            <%= order.items[0]?.productId?.productName || 'Product' %>
+          <td class="text-start">
+            <% if (order.items && order.items.length > 0) { %>
+              <% order.items.forEach((item, idx) => { %>
+                <% const prod = item.productId; %>
+                <% const img = prod?.productImage?.[0] || prod?.images?.[0] || ''; %>
+                <div class="d-flex align-items-center gap-2 <%= idx > 0 ? 'mt-1 pt-1 border-top' : '' %>">
+                  <% if (img) { %>
+                    <img src="<%= img.startsWith('/') || img.startsWith('http') ? img : '/uploads/product-images/' + img %>" alt="Product" style="width: 36px; height: 36px; object-fit: cover; border-radius: 4px;">
+                  <% } %>
+                  <div class="small">
+                    <div class="fw-semibold"><%= prod?.productName || 'Product' %></div>
+                    <div class="text-muted" style="font-size: 0.75rem;">Size: <%= item.size || 'M' %> | Qty: <%= item.quantity %></div>
+                  </div>
+                </div>
+              <% }) %>
+            <% } else { %>
+              Product
+            <% } %>
           </td>
 
           <td>
@@ -125,6 +141,18 @@
 
           <!-- ACTIONS -->
           <td class="d-flex justify-content-center gap-2 flex-wrap">
+
+            <button type="button" class="btn btn-sm btn-info text-white"
+              onclick='viewOrderProducts(<%- JSON.stringify(order.items.map(i => ({
+                name: i.productId?.productName || "Product",
+                image: i.productId?.productImage?.[0] || i.productId?.images?.[0] || "",
+                size: i.size || "M",
+                quantity: i.quantity,
+                price: i.price || i.productId?.salesPrice || 0,
+                status: i.status || order.status
+              }))) %>, "<%= order.orderID %>")'>
+              View
+            </button>
 
             <a href="/admin/orders/edit/<%= order._id %>" 
                class="btn btn-sm btn-warning">
@@ -208,6 +236,35 @@
 <script>
 function goBack() {
   window.history.back();
+}
+
+function viewOrderProducts(items, orderID) {
+  const rows = items.map(item => {
+    const imgSrc = item.image
+      ? (item.image.startsWith('/') || item.image.startsWith('http') ? item.image : '/uploads/product-images/' + item.image)
+      : '';
+    const imgTag = imgSrc
+      ? `<img src="${imgSrc}" alt="${item.name}" style="width:48px;height:48px;object-fit:cover;border-radius:6px;">`
+      : `<div style="width:48px;height:48px;background:#eee;border-radius:6px;display:flex;align-items:center;justify-content:center;font-size:11px;color:#888;">No Img</div>`;
+
+    return `
+      <div style="display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid #eee;text-align:left;">
+        ${imgTag}
+        <div style="flex:1;">
+          <div style="font-weight:600;font-size:14px;">${item.name}</div>
+          <div style="font-size:12px;color:#666;">Size: ${item.size} | Qty: ${item.quantity} | Price: ₹${item.price}</div>
+          <div style="font-size:12px;color:#444;">Status: <strong>${item.status}</strong></div>
+        </div>
+      </div>
+    `;
+  }).join('');
+
+  Swal.fire({
+    title: `Products in ${orderID}`,
+    html: `<div style="max-height:360px;overflow-y:auto;">${rows || '<p>No products found.</p>'}</div>`,
+    width: 520,
+    confirmButtonText: 'Close'
+  });
 }
 
 function confirmCancel(url) {
